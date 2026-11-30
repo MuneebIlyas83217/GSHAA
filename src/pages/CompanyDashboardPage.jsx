@@ -1,0 +1,564 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon
+} from 'lucide-react';
+import { apiFetch, getToken } from '../utils/api';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
+import VerificationBadge from '../components/VerificationBadge';
+
+/* ─── Shared styled primitives ─── */
+const Card = ({ children, className = '' }) => (
+  <div className={`bg-white border border-cream-200 rounded-2xl shadow-card ${className}`}>{children}</div>
+);
+
+const SectionTitle = ({ children }) => (
+  <div className="text-xs font-medium text-purple-700 mb-1">{children}</div>
+);
+
+const Btn = ({ children, onClick, type = 'button', variant = 'primary', disabled, className = '' }) => {
+  const base = 'btn-press inline-flex items-center justify-center gap-1.5 font-semibold text-sm px-4 py-2 rounded-xl disabled:opacity-40';
+  const variants = {
+    primary:  'bg-purple-700 hover:bg-purple-600 text-white',
+    dark:     'bg-purple-950 hover:bg-purple-900 text-cream-50',
+    lavender: 'bg-lavender-200 hover:bg-lavender-300 text-purple-950',
+    sage:     'bg-sage-600 hover:bg-sage-700 text-white',
+    ghost:    'bg-cream-50 hover:bg-cream-100 text-purple-900 border border-cream-200',
+    danger:   'bg-rose-700 hover:bg-rose-800 text-white',
+  };
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${variants[variant]} ${className}`}>
+      {children}
+    </button>
+  );
+};
+
+const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
+
+export default function CompanyDashboardPage() {
+  const { user } = useAuth();
+  const [tab, setTab] = useState('profile');
+  const [company, setCompany] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [verifications, setVerifications] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], technologies: [], industries: [] });
+  const [msg, setMsgState] = useState({ type: '', text: '' });
+
+  function setMsg(next) {
+    setMsgState(next);
+    if (next?.text) {
+      if (next.type === 'success') toast.success(next.text);
+      else if (next.type === 'error') toast.error(next.text);
+      else toast.info(next.text);
+    }
+  }
+
+  const [newProd, setNewProd] = useState({ name: '', description: '', categoryName: '', pricingModel: 'Subscription', demoLink: '' });
+  const [docType, setDocType] = useState('ntn');
+  const [docNumber, setDocNumber] = useState('');
+  const [docFile, setDocFile] = useState(null);
+  const [noteInputs, setNoteInputs] = useState({});
+  const [notifPrefs, setNotifPrefs] = useState(user?.notificationPrefs || { emailOnInquiry: true, emailOnModeration: true, weeklyDigest: false });
+
+  async function loadAll() {
+    try {
+      const [prof, inq, ver, rep, tax] = await Promise.all([
+        apiFetch('/companies/me/profile'),
+        apiFetch('/inquiries/me'),
+        apiFetch('/verification/me'),
+        apiFetch('/reports/my-company'),
+        apiFetch('/taxonomy')
+      ]);
+      setCompany(prof.company);
+      setProducts(prof.products || []);
+      setInquiries(inq.inquiries || []);
+      setVerifications(ver.records || []);
+      setReports(rep.reports || []);
+      setTaxonomy(tax);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  useEffect(() => {
+    document.title = 'Company Dashboard — GSHA Directory';
+    loadAll();
+  }, []);
+
+  async function saveProfile(e) {
+    e.preventDefault(); setMsg({ type: '', text: '' });
+    try {
+      const res = await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(company) });
+      setCompany(res.company);
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function uploadLogoImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMsg({ type: '', text: '' });
+    const fd = new FormData();
+    fd.append('logo', file);
+    try {
+      const res = await apiFetch('/companies/me/logo', { method: 'POST', body: fd });
+      setCompany(res.company);
+      setMsg({ type: 'success', text: 'Company logo uploaded and saved.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function removeLogoImage() {
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await apiFetch('/companies/me/logo', { method: 'DELETE' });
+      setCompany(res.company);
+      setMsg({ type: 'success', text: 'Company logo removed.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function addProduct(e) {
+    e.preventDefault();
+    try {
+      const res = await apiFetch('/companies/me/products', { method: 'POST', body: JSON.stringify(newProd) });
+      setProducts([...products, res.product]);
+      setNewProd({ name: '', description: '', categoryName: '', pricingModel: 'Subscription', demoLink: '' });
+      setMsg({ type: 'success', text: 'Product added.' });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function deleteProduct(id) {
+    await apiFetch(`/companies/me/products/${id}`, { method: 'DELETE' });
+    setProducts(products.filter(p => p._id !== id));
+    toast.info('Product removed.');
+  }
+
+  async function updateInquiry(id, status, noteText = '') {
+    const res = await apiFetch(`/inquiries/me/${id}`, { method: 'PATCH', body: JSON.stringify({ status, noteText }) });
+    setInquiries(inquiries.map(i => i._id === id ? res.inquiry : i));
+    if (noteText) setNoteInputs({ ...noteInputs, [id]: '' });
+    toast.success(noteText ? 'Internal note added.' : `Inquiry marked as ${status}.`);
+  }
+
+  async function uploadVerification(e) {
+    e.preventDefault();
+    if (!docFile) return;
+    const fd = new FormData();
+    fd.append('document', docFile);
+    fd.append('documentType', docType);
+    fd.append('documentNumber', docNumber);
+    try {
+      const res = await apiFetch('/verification/submit', { method: 'POST', body: fd });
+      setVerifications([res.record, ...verifications]);
+      setDocNumber(''); setDocFile(null);
+      setMsg({ type: 'success', text: 'Verification document submitted to GSHA review queue.' });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function submitAppeal(reportId, appealText) {
+    const res = await apiFetch(`/reports/${reportId}/appeal`, { method: 'POST', body: JSON.stringify({ appealText }) });
+    setReports(reports.map(r => r._id === reportId ? res.report : r));
+    setMsg({ type: 'success', text: 'Appeal submitted for governance review.' });
+  }
+
+  async function saveNotifPrefs() {
+    await apiFetch('/auth/notifications', { method: 'PUT', body: JSON.stringify(notifPrefs) });
+    setMsg({ type: 'success', text: 'Notification preferences saved.' });
+  }
+
+  async function exportMyData() {
+    const res = await fetch('/api/auth/export-data', { headers: { Authorization: `Bearer ${getToken()}` } });
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'gsha-company-data.json'; a.click();
+    toast.success('Exported company data (JSON).');
+  }
+
+  async function requestDeletion() {
+    const res = await apiFetch('/auth/request-deletion', { method: 'POST', body: JSON.stringify({ reason: 'Company dashboard request' }) });
+    setMsg({ type: 'success', text: res.message });
+  }
+
+  if (!company) return (
+    <div className="max-w-6xl mx-auto p-10">
+      <div className="space-y-4"><div className="skeleton h-20 rounded-2xl" /><div className="skeleton h-64 rounded-2xl" /></div>
+    </div>
+  );
+
+  const statusColors = {
+    approved: 'text-sage-700',
+    pending_review: 'text-purple-800',
+    more_info_requested: 'text-amber-700',
+    rejected: 'text-rose-700',
+    suspended: 'text-rose-800',
+    draft: 'text-lavender-700',
+  };
+
+  const tabs = [
+    { id: 'profile',      label: 'Profile Editor',       Icon: Building2 },
+    { id: 'products',     label: `Products (${products.length})`, Icon: Package },
+    { id: 'inquiries',    label: `Inquiries (${inquiries.length})`, Icon: Inbox },
+    { id: 'verification', label: 'Verification',          Icon: ShieldCheck },
+    { id: 'settings',     label: 'Settings & Privacy',    Icon: Settings },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+      {/* Page header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <SectionTitle>Company dashboard</SectionTitle>
+          <h1 className="text-2xl font-semibold text-purple-950">{company.name}</h1>
+          <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-medium">
+            <span className={statusColors[company.listingStatus] || 'text-purple-800'}>
+              {company.listingStatus.replace(/_/g, ' ')}
+            </span>
+            <VerificationBadge level={company.verificationLevel} />
+            <span className="text-lavender-700">
+              Membership: {company.membershipStatus}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Pending edits alert */}
+      {company.hasPendingEdits && (
+        <div className="bg-lavender-100 border border-lavender-300 text-purple-900 rounded-xl p-4 mb-5 flex items-center gap-3 text-sm">
+          <AlertTriangle className="w-5 h-5 text-purple-700 shrink-0" />
+          <span>You have material profile edits awaiting moderator approval. Your approved listing remains live in the meantime.</span>
+        </div>
+      )}
+
+      {/* Status message */}
+      {msg.text && (
+        <div className={`p-4 rounded-xl text-sm mb-5 flex items-center gap-2.5 border ${
+          msg.type === 'success' ? 'bg-sage-50 text-sage-800 border-sage-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+        }`}>
+          {msg.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+          {msg.text}
+        </div>
+      )}
+
+      {/* Tab nav */}
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-cream-200 pb-4">
+        {tabs.map(({ id, label, Icon }) => (
+          <button key={id} onClick={() => setTab(id)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+              tab === id
+                ? 'bg-purple-700 text-white shadow-sm'
+                : 'bg-white border border-cream-200 text-purple-900 hover:bg-cream-100'
+            }`}>
+            <Icon className="w-4 h-4" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── TAB: PROFILE ── */}
+      {tab === 'profile' && (
+        <form onSubmit={saveProfile} className="space-y-5">
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="w-20 h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden border border-cream-200">
+                {company.logoUrl ? (
+                  <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+                ) : (
+                  company.name.slice(0, 2).toUpperCase()
+                )}
+              </div>
+              <div className="flex-1 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-600 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    Upload Logo Image
+                    <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg" onChange={uploadLogoImage} className="hidden" />
+                  </label>
+                  {company.logoUrl && (
+                    <button
+                      type="button"
+                      onClick={removeLogoImage}
+                      className="text-xs font-semibold text-rose-700 hover:text-rose-800 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 transition-colors"
+                    >
+                      Remove Logo
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-lavender-700">PNG, JPG, WEBP, or SVG up to 2MB. Displayed on directory cards and your company profile.</p>
+                <input
+                  type="text"
+                  placeholder="Or paste an image URL (https://...)"
+                  className={InputCls}
+                  value={company.logoUrl || ''}
+                  onChange={e => setCompany({ ...company, logoUrl: e.target.value })}
+                />
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-5">Basic Information</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              {[['name','Company Name'],['tagline','Tagline'],['website','Website URL'],['phone','Phone'],['whatsapp','WhatsApp (digits + country code)']].map(([key, label]) => (
+                <div key={key}>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
+                  <input type="text" className={InputCls} value={company[key] || ''}
+                    onChange={e => setCompany({ ...company, [key]: e.target.value })} />
+                </div>
+              ))}
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Team Size Band</label>
+                <select className={InputCls} value={company.teamSizeBand}
+                  onChange={e => setCompany({ ...company, teamSizeBand: e.target.value })}>
+                  {['1-10','11-50','51-200','201-500','500+'].map(b => <option key={b}>{b}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">Company Description</label>
+              <textarea rows={4} className={InputCls} value={company.description || ''}
+                onChange={e => setCompany({ ...company, description: e.target.value })} />
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Technologies</h2>
+            <div className="flex flex-wrap gap-2">
+              {taxonomy.technologies.map(tech => {
+                const active = company.technologies?.includes(tech);
+                return (
+                  <button type="button" key={tech} onClick={() => {
+                    const next = active ? company.technologies.filter(t => t !== tech) : [...(company.technologies||[]), tech];
+                    setCompany({ ...company, technologies: next });
+                  }} className={`tag border transition-colors ${active ? 'bg-purple-900 text-cream-50 border-purple-900' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
+                    {tech}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Industries Served</h2>
+            <div className="flex flex-wrap gap-2">
+              {taxonomy.industries.map(ind => {
+                const active = company.industries?.includes(ind);
+                return (
+                  <button type="button" key={ind} onClick={() => {
+                    const next = active ? company.industries.filter(i => i !== ind) : [...(company.industries||[]), ind];
+                    setCompany({ ...company, industries: next });
+                  }} className={`tag border transition-colors ${active ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
+                    {ind}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Btn type="submit" variant="primary">Save Profile Changes</Btn>
+        </form>
+      )}
+
+      {/* ── TAB: PRODUCTS ── */}
+      {tab === 'products' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <form onSubmit={addProduct} className="space-y-3">
+            <Card className="p-5">
+              <h2 className="font-semibold text-purple-950 mb-4 text-sm">Add Software Product</h2>
+              {[['name','Product Name *','text',true],['demoLink','Demo URL','text',false]].map(([key,ph,type,req]) => (
+                <div key={key} className="mb-3">
+                  <input type={type} required={req} placeholder={ph} className={InputCls} value={newProd[key]}
+                    onChange={e => setNewProd({...newProd,[key]:e.target.value})} />
+                </div>
+              ))}
+              <select className={`${InputCls} mb-3`} value={newProd.categoryName}
+                onChange={e => setNewProd({...newProd,categoryName:e.target.value})}>
+                <option value="">Select Category</option>
+                {taxonomy.productCategories.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+              </select>
+              <select className={`${InputCls} mb-3`} value={newProd.pricingModel}
+                onChange={e => setNewProd({...newProd,pricingModel:e.target.value})}>
+                {['Free','Freemium','Subscription','One-time','Custom'].map(m => <option key={m}>{m}</option>)}
+              </select>
+              <textarea rows={3} required placeholder="Product description *" className={`${InputCls} mb-4`}
+                value={newProd.description} onChange={e => setNewProd({...newProd,description:e.target.value})} />
+              <Btn type="submit" variant="primary" className="w-full">Add Product</Btn>
+            </Card>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {products.length === 0 && (
+              <Card className="p-10 text-center">
+                <Package className="w-8 h-8 text-lavender-300 mx-auto mb-3" />
+                <p className="text-sm text-lavender-700">No products listed yet.</p>
+              </Card>
+            )}
+            {products.map(p => (
+              <Card key={p._id} className="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <div className="font-bold text-purple-950 flex items-center gap-2">
+                    {p.name}
+                    <span className="tag bg-cream-50 border border-cream-200 text-purple-800 text-[10px]">{p.pricingModel}</span>
+                  </div>
+                  {p.categoryName && <div className="text-xs text-purple-700 font-semibold mt-0.5 mb-1">{p.categoryName}</div>}
+                  <p className="text-sm text-lavender-700 leading-relaxed">{p.description}</p>
+                </div>
+                <button onClick={() => deleteProduct(p._id)} className="text-lavender-400 hover:text-rose-600 transition-colors p-1 shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB: INQUIRIES ── */}
+      {tab === 'inquiries' && (
+        <div className="space-y-4">
+          {inquiries.length === 0 && (
+            <Card className="p-12 text-center">
+              <Inbox className="w-8 h-8 text-lavender-300 mx-auto mb-3" />
+              <p className="text-sm text-lavender-700">No inquiries received yet.</p>
+            </Card>
+          )}
+          {inquiries.map(inq => (
+            <Card key={inq._id} className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                <div>
+                  <h3 className="font-bold text-purple-950">{inq.subject}</h3>
+                  <div className="text-xs text-lavender-700 mt-0.5">
+                    <strong>{inq.buyerName}</strong> ({inq.buyerCountry}) · {inq.buyerEmail} · {inq.buyerPhone} · Prefers: <span className="font-semibold uppercase">{inq.preferredContactMethod}</span>
+                  </div>
+                </div>
+                <select value={inq.status} onChange={e => updateInquiry(inq._id, e.target.value)}
+                  className="border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500">
+                  {['new','contacted','won','lost'].map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
+                </select>
+              </div>
+              <p className="text-sm text-purple-900 bg-cream-50 border border-cream-100 rounded-xl p-3 mb-3 leading-relaxed">{inq.message}</p>
+              {inq.notes?.length > 0 && (
+                <div className="space-y-1.5 mb-3">
+                  {inq.notes.map((n, idx) => (
+                    <div key={idx} className="text-xs text-purple-800 pl-3 border-l-2 border-lavender-400">
+                      <strong>{n.authorName || 'Team'}:</strong> {n.text}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <input type="text" placeholder="Add internal note…" value={noteInputs[inq._id] || ''}
+                  onChange={e => setNoteInputs({...noteInputs,[inq._id]:e.target.value})}
+                  className="flex-1 border border-cream-200 rounded-xl px-3 py-2 text-xs text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500" />
+                <Btn variant="ghost" onClick={() => updateInquiry(inq._id, inq.status, noteInputs[inq._id])} className="text-xs">Add Note</Btn>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* ── TAB: VERIFICATION ── */}
+      {tab === 'verification' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <form onSubmit={uploadVerification}>
+            <Card className="p-6 space-y-4 h-fit">
+              <h2 className="font-semibold text-purple-950 flex items-center gap-2 text-sm">
+                <Upload className="w-4 h-4 text-purple-700" /> Submit Business Document
+              </h2>
+              <p className="text-xs text-lavender-700 leading-relaxed">
+                Stored in restricted access storage only — never publicly visible. 2-year retention limit.
+              </p>
+              <select className={InputCls} value={docType} onChange={e => setDocType(e.target.value)}>
+                <option value="ntn">FBR NTN Certificate</option>
+                <option value="secp">SECP Incorporation Certificate</option>
+                <option value="pseb">PSEB Registration</option>
+                <option value="utility_bill">Gujranwala Office Utility Bill</option>
+              </select>
+              <input type="text" placeholder="Registration / NTN Number" className={InputCls} value={docNumber} onChange={e => setDocNumber(e.target.value)} />
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" required onChange={e => setDocFile(e.target.files?.[0]||null)} className="text-xs text-purple-900" />
+              <Btn type="submit" variant="primary">Upload for Moderator Review</Btn>
+
+              {verifications.length > 0 && (
+                <div className="pt-4 border-t border-cream-200 space-y-2">
+                  <div className="text-xs font-medium text-lavender-600">Submitted Records</div>
+                  {verifications.map(v => (
+                    <div key={v._id} className="flex justify-between items-center p-3 border border-cream-200 rounded-xl text-xs">
+                      <div>
+                        <div className="font-semibold uppercase text-purple-950">{v.documentType} — {v.originalName}</div>
+                        <div className="text-lavender-700">Status: <span className="font-semibold">{v.status}</span> {v.reason ? `· ${v.reason}` : ''}</div>
+                      </div>
+                      <div className="text-lavender-600 shrink-0">Retained until {new Date(v.retentionExpiresAt).toLocaleDateString()}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </form>
+
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Reports & Takedown Appeals</h2>
+            {reports.length === 0 ? (
+              <p className="text-xs text-lavender-700">No reports or takedowns against your listing.</p>
+            ) : (
+              reports.map(r => (
+                <div key={r._id} className="border border-cream-200 rounded-xl p-4 space-y-2">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span className="uppercase text-rose-700">{r.reason}</span>
+                    <span className="text-lavender-700">Status: {r.status}</span>
+                  </div>
+                  <p className="text-xs text-purple-900">{r.details}</p>
+                  {r.status !== 'appealed' && r.status !== 'dismissed' && (
+                    <button onClick={() => { const t = window.prompt('Enter your appeal explanation:'); if(t) submitAppeal(r._id,t); }}
+                      className="text-xs font-semibold text-purple-700 underline underline-offset-2">
+                      Submit Governance Appeal
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: SETTINGS ── */}
+      {tab === 'settings' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Email Notifications</h2>
+            {[
+              ['emailOnInquiry', 'Email me immediately on new buyer inquiries'],
+              ['emailOnModeration', 'Email me on moderation and verification updates'],
+              ['weeklyDigest', 'Weekly sector digest email'],
+            ].map(([key, label]) => (
+              <label key={key} className="flex items-center gap-3 text-sm text-purple-900 cursor-pointer">
+                <input type="checkbox" checked={notifPrefs[key]}
+                  onChange={e => setNotifPrefs({...notifPrefs,[key]:e.target.checked})}
+                  className="w-4 h-4 accent-purple-700" />
+                {label}
+              </label>
+            ))}
+            <Btn onClick={saveNotifPrefs} variant="primary">Save Preferences</Btn>
+          </Card>
+
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Privacy & Data Rights</h2>
+            <p className="text-xs text-lavender-700 leading-relaxed">
+              You can export your account and company data in full, or submit a data deletion request at any time per GSHA privacy rules.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Btn onClick={exportMyData} variant="ghost">
+                <Download className="w-4 h-4" /> Export Data (JSON)
+              </Btn>
+              <Btn onClick={requestDeletion} variant="danger" className="text-xs">
+                Request Account Deletion
+              </Btn>
+            </div>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

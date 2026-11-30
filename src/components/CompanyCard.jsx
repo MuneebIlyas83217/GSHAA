@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MapPin, Users, ArrowRight, Bookmark, MessageCircle, Package, Calendar } from 'lucide-react';
+import { toast } from 'sonner';
+import VerificationBadge from './VerificationBadge';
+import { useAuth } from '../context/AuthContext';
+
+export default function CompanyCard({ company }) {
+  const { user, toggleShortlist } = useAuth();
+  const [imgErr, setImgErr] = useState(false);
+  const isSaved = user?.shortlist?.some((id) => String(id) === String(company._id));
+
+  const primaryArea = company.locations?.[0]?.area || '';
+  const locationLabel = primaryArea ? `${primaryArea}, Gujranwala` : (company.city || 'Gujranwala');
+
+  return (
+    <div className="h-full group bg-white border border-cream-200 rounded-2xl p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between">
+      {/* Header row */}
+      <div>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Avatar */}
+            <div className="w-11 h-11 rounded-xl bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+              {company.logoUrl && !imgErr ? (
+                <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-xl" />
+              ) : (
+                company.name.slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <Link
+                to={`/companies/${company.slug}`}
+                className="font-semibold text-purple-950 text-base leading-snug hover:text-purple-700 transition-colors duration-150 line-clamp-1 block"
+              >
+                {company.name}
+              </Link>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-lavender-700 mt-1 tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} /> {locationLabel}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.teamSizeBand}
+                </span>
+                {company.foundingYear && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.foundingYear}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Shortlist */}
+          {user && (
+            <button
+              onClick={async () => {
+                await toggleShortlist(company._id);
+                toast.success(isSaved ? `Removed ${company.name} from shortlist` : `Saved ${company.name} to shortlist`);
+              }}
+              className={`btn-press p-1.5 rounded-lg border shrink-0 ${
+                isSaved
+                  ? 'bg-lavender-100 border-lavender-300 text-purple-700'
+                  : 'border-cream-200 text-lavender-500 hover:border-lavender-300 hover:text-purple-700'
+              }`}
+              title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
+            >
+              <Bookmark className="w-4 h-4" strokeWidth={1.5} fill={isSaved ? 'currentColor' : 'none'} />
+            </button>
+          )}
+        </div>
+
+        {/* Badge */}
+        <div className="mb-3">
+          <VerificationBadge level={company.verificationLevel} />
+        </div>
+
+        {/* Tagline */}
+        <p className="text-sm text-lavender-800/85 leading-relaxed line-clamp-2 mb-4">{company.tagline || company.description}</p>
+
+        {/* Services */}
+        {company.services?.length > 0 && (
+          <div className="mb-4">
+            <div className="text-xs font-medium text-lavender-700 mb-2">Services</div>
+            <div className="flex flex-wrap gap-1.5">
+              {company.services.slice(0, 3).map((srv, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1 bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2.5 py-1 rounded-md font-medium tabular-nums"
+                >
+                  {srv.name}
+                  {srv.focusShare ? <span className="text-lavender-700">· {srv.focusShare}%</span> : null}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Products line */}
+        {company.products?.length > 0 && (
+          <div className="flex items-center gap-1.5 text-xs text-purple-700 font-medium mb-3">
+            <Package className="w-4 h-4" strokeWidth={1.5} />
+            {company.products.map((p) => p.name).slice(0, 2).join(' · ')}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="pt-3.5 border-t border-cream-100 flex items-center justify-between gap-2 mt-1">
+        {company.whatsapp ? (
+          <a
+            href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g, '')}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-700 hover:text-sage-600 transition-colors duration-150"
+          >
+            <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+            WhatsApp
+          </a>
+        ) : (
+          <span />
+        )}
+
+        <Link
+          to={`/companies/${company.slug}`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-800 group-hover:text-purple-700 transition-colors duration-150"
+        >
+          View Profile
+          <ArrowRight className="w-4 h-4 hover-nudge" strokeWidth={1.5} />
+        </Link>
+      </div>
+    </div>
+  );
+}

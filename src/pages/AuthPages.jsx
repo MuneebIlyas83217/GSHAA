@@ -1,0 +1,502 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ShieldCheck, KeyRound, Building2, UserCheck, Eye, EyeOff, MailCheck, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
+import { apiFetch } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
+
+const COMPANY_DEMO_ACCOUNTS = [
+  { label: 'Company User',       email: 'nadeem@techmentor.pk' },
+  { label: 'Super Admin',        email: 'admin@gsha.pk' },
+  { label: 'Committee Mod',      email: 'zain@growmify.com' },
+  { label: 'Membership Officer', email: 'membership@gsha.pk' },
+  { label: 'Content Editor',     email: 'editor@gsha.pk' },
+  { label: 'Auditor',            email: 'auditor@gsha.pk' },
+];
+
+const BUYER_DEMO_ACCOUNTS = [
+  { label: 'Demo Buyer', email: 'buyer@example.com' },
+];
+
+function FormInput({ label, type = 'text', value, onChange, placeholder, required, minLength, children }) {
+  const [show, setShow] = useState(false);
+  const isPass = type === 'password';
+  return (
+    <div>
+      <label className="block text-xs font-medium text-purple-900 mb-1.5">{label}</label>
+      <div className="relative">
+        <input
+          type={isPass && show ? 'text' : type}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          required={required}
+          minLength={minLength}
+          className="w-full border border-cream-200 rounded-xl px-4 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400 pr-10"
+        />
+        {isPass && (
+          <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-lavender-500 hover:text-purple-800">
+            {show ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
+          </button>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function FormCard({ eyebrow, title, subtitle, children, maxWidth = 'max-w-md' }) {
+  return (
+    <div className={`${maxWidth} mx-auto px-4 py-12 animate-fadein`}>
+      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
+        {eyebrow && (
+          <div className="inline-flex items-center gap-1.5 text-purple-700 text-xs font-medium mb-3">
+            {eyebrow}
+          </div>
+        )}
+        <h1 className="text-2xl font-semibold text-purple-950 mb-1">{title}</h1>
+        {subtitle && <p className="text-sm text-lavender-700 mb-6 leading-relaxed">{subtitle}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo }) {
+  const { loginSuccess } = useAuth();
+  const navigate = useNavigate();
+  const [otp, setOtp] = useState('');
+  const [devOtp, setDevOtp] = useState(initialDevOtp || '');
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  async function handleVerify(e) {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      const res = await apiFetch('/auth/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email, otp })
+      });
+      toast.success('Email verified! Welcome to GSHA Directory');
+      loginSuccess(res.token, res.user);
+      navigate(redirectTo);
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    setError('');
+    setInfo('');
+    setResending(true);
+    try {
+      const res = await apiFetch('/auth/resend-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email })
+      });
+      setInfo(res.message);
+      toast.success(res.message);
+      if (res.devOtp) setDevOtp(res.devOtp);
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setResending(false);
+    }
+  }
+
+  return (
+    <FormCard
+      eyebrow={<><MailCheck className="w-3.5 h-3.5" /> Email OTP Verification</>}
+      title="Check your email"
+      subtitle={`We sent a 6-digit verification code via email to ${email} for your ${accountLabel} account.`}
+    >
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-4 font-medium">{error}</div>}
+      {info && <div className="p-3 bg-sage-50 border border-sage-200 text-sage-800 text-xs rounded-xl mb-4 font-medium">{info}</div>}
+      {devOtp && (
+        <div className="p-3 bg-lavender-100 border border-lavender-300 text-purple-900 text-xs rounded-xl mb-4">
+          SMTP not configured in dev — use OTP: <code className="font-mono font-bold bg-white px-1.5 py-0.5 rounded">{devOtp}</code>
+        </div>
+      )}
+
+      <form onSubmit={handleVerify} className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">6-Digit OTP Code</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            required
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+            placeholder="000000"
+            className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || otp.length !== 6}
+          className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
+        >
+          {loading ? 'Verifying…' : 'Verify OTP & Continue'}
+        </button>
+      </form>
+
+      <div className="mt-5 pt-4 border-t border-cream-200 flex items-center justify-between text-xs">
+        <span className="text-lavender-700">Didn't receive the code?</span>
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={resending}
+          className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-600 disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
+          {resending ? 'Sending…' : 'Resend OTP'}
+        </button>
+      </div>
+    </FormCard>
+  );
+}
+
+export function LoginPage() {
+  const { loginSuccess } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode = searchParams.get('type') === 'buyer' ? 'buyer' : 'company';
+
+  const [mode, setMode]         = useState(initialMode);
+  const [email, setEmail]       = useState('');
+  const [password, setPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [error, setError]   = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const paramType = searchParams.get('type');
+    if (paramType === 'buyer' || paramType === 'company') {
+      setMode(paramType);
+    }
+  }, [searchParams]);
+
+  function switchMode(nextMode) {
+    setMode(nextMode);
+    setError('');
+    setMfaRequired(false);
+    setSearchParams({ type: nextMode });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault(); setError(''); setLoading(true);
+    try {
+      const res = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          password,
+          accountType: mode,
+          totpCode: mfaRequired ? totpCode : undefined
+        })
+      });
+      if (res.mfaRequired) {
+        setMfaRequired(true);
+        setLoading(false);
+        toast.info('Enter your 6-digit MFA authenticator code');
+        return;
+      }
+      loginSuccess(res.token, res.user);
+      toast.success(`Signed in as ${res.user.name}`);
+      const r = res.user.role;
+      if (['super_admin','moderator','governance_committee','membership_officer','content_editor','auditor'].includes(r)) navigate('/admin');
+      else if (res.user.companyId) navigate('/dashboard');
+      else navigate('/directory');
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    }
+    finally { setLoading(false); }
+  }
+
+  const isBuyer = mode === 'buyer';
+  const demoList = isBuyer ? BUYER_DEMO_ACCOUNTS : COMPANY_DEMO_ACCOUNTS;
+
+  return (
+    <FormCard
+      eyebrow={isBuyer ? <><UserCheck className="w-3.5 h-3.5" /> Buyer Sign In</> : <><ShieldCheck className="w-3.5 h-3.5" /> Company & Staff Sign In</>}
+      title={isBuyer ? 'Buyer Sign In' : 'Company & Staff Sign In'}
+      subtitle={
+        isBuyer
+          ? 'Sign in to your buyer account to manage shortlisted companies and inquiries.'
+          : 'Access your software house dashboard or GSHA governance console.'
+      }
+    >
+      {/* Account Type Toggle */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-cream-100 border border-cream-200 rounded-xl mb-6">
+        <button
+          type="button"
+          onClick={() => switchMode('buyer')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
+            isBuyer ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-900 hover:bg-cream-50'
+          }`}
+        >
+          Buyer Sign In
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode('company')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
+            !isBuyer ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-900 hover:bg-cream-50'
+          }`}
+        >
+          Company / Staff
+        </button>
+      </div>
+
+      {error && (
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5 font-medium">{error}</div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormInput
+          label={isBuyer ? 'Buyer Email' : 'Business Email'}
+          type="email"
+          required
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder={isBuyer ? 'you@example.com' : 'you@company.pk'}
+        />
+        <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
+
+        {mfaRequired && (
+          <div className="bg-lavender-100 border border-lavender-300 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-purple-900 mb-2">
+              <KeyRound className="w-3.5 h-3.5" /> Two-Factor Authentication Required
+            </div>
+            <input
+              type="text"
+              required
+              value={totpCode}
+              onChange={e => setTotpCode(e.target.value)}
+              placeholder="6-digit authenticator code"
+              className="w-full border border-lavender-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            />
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm mt-2 disabled:opacity-60"
+        >
+          {loading ? 'Signing in…' : isBuyer ? 'Sign In as Buyer' : 'Sign In as Company / Staff'}
+        </button>
+      </form>
+
+      <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between items-center text-xs font-semibold">
+        {isBuyer ? (
+          <>
+            <span className="text-lavender-700">New buyer?</span>
+            <Link to="/register-buyer" className="text-purple-700 hover:text-purple-600">Create Buyer Account (Sign Up) →</Link>
+          </>
+        ) : (
+          <>
+            <span className="text-lavender-700">New software house?</span>
+            <Link to="/register-company" className="text-purple-700 hover:text-purple-600">Register Company (Sign Up) →</Link>
+          </>
+        )}
+      </div>
+
+      {/* Demo accounts */}
+      <div className="mt-6 pt-5 border-t border-cream-200">
+        <div className="text-xs font-medium text-lavender-700 mb-2.5">
+          {isBuyer ? 'Demo Buyer Account' : 'Demo Company & Staff Accounts'} · Password: Gsha@2026
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {demoList.map(acc => (
+            <button
+              key={acc.email}
+              type="button"
+              onClick={() => { setEmail(acc.email); setPassword('Gsha@2026'); toast.info(`Filled ${acc.label} credentials`); }}
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-cream-50 border border-cream-200 hover:bg-lavender-100 hover:border-lavender-300 text-purple-900 font-medium transition-colors"
+            >
+              {acc.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </FormCard>
+  );
+}
+
+export function RegisterCompanyPage() {
+  const [form, setForm] = useState({ name:'', email:'', password:'', companyName:'', city:'Gujranwala', website:'', phone:'', tagline:'', consentGiven:false });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [otpPending, setOtpPending] = useState(null);
+
+  async function handleSubmit(e) {
+    e.preventDefault(); setError(''); setLoading(true);
+    try {
+      const res = await apiFetch('/auth/register-company', { method:'POST', body:JSON.stringify(form) });
+      toast.success('6-digit verification OTP sent to your business email');
+      setOtpPending({ email: res.user.email, devOtp: res.devOtp });
+    } catch (err) { setError(err.message); toast.error(err.message); }
+    finally { setLoading(false); }
+  }
+
+  if (otpPending) {
+    return (
+      <OtpVerificationStep
+        email={otpPending.email}
+        initialDevOtp={otpPending.devOtp}
+        accountLabel="Company"
+        redirectTo="/dashboard"
+      />
+    );
+  }
+
+  const F = (key) => ({ value: form[key], onChange: e => setForm({...form, [key]: e.target.value}) });
+
+  return (
+    <div className="max-w-lg mx-auto px-4 py-10 animate-fadein">
+      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
+        <div className="inline-flex items-center gap-1.5 text-purple-700 text-xs font-medium mb-3">
+          <Building2 className="w-3.5 h-3.5" /> Company Sign Up · Free Year 1 Listing
+        </div>
+        <h1 className="text-2xl font-semibold text-purple-950 tracking-tight mb-1">Register Your Software House</h1>
+        <p className="text-sm text-lavender-700 mb-6 leading-relaxed">
+          We will send a 6-digit OTP to verify your business email. Listings are held in pending review until a GSHA moderator verifies Gujranwala eligibility.
+        </p>
+
+        {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormInput label="Your Full Name" required {...F('name')} placeholder="e.g. Ahmed Raza" />
+            <FormInput label="Company Name" required {...F('companyName')} placeholder="e.g. Techmentor" />
+          </div>
+          <FormInput label="Business Email" type="email" required {...F('email')} placeholder="you@company.pk" />
+          <FormInput label="Password" type="password" required minLength={6} {...F('password')} placeholder="Min 6 characters" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormInput label="City" required {...F('city')} placeholder="Gujranwala" />
+            <FormInput label="Phone / WhatsApp" {...F('phone')} placeholder="+92-55-..." />
+          </div>
+          <FormInput label="Website URL" {...F('website')} placeholder="https://..." />
+          <FormInput label="Company Tagline" {...F('tagline')} placeholder="One-line description" />
+
+          <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
+            <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
+            <span>
+              Our company is based in Gujranwala. I consent to GSHA storing and displaying our listing per the{' '}
+              <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
+              <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
+            </span>
+          </label>
+
+          <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
+            {loading ? 'Sending OTP…' : 'Sign Up & Send Email OTP'}
+          </button>
+        </form>
+
+        <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between text-xs font-semibold">
+          <Link to="/login?type=company" className="text-purple-700 hover:text-purple-600">Already registered? Company Sign In</Link>
+          <Link to="/register-buyer" className="text-lavender-700 hover:text-purple-900">Buyer Sign Up →</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RegisterBuyerPage() {
+  const [form, setForm] = useState({ name:'', email:'', password:'', consentGiven:false });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [otpPending, setOtpPending] = useState(null);
+
+  async function handleSubmit(e) {
+    e.preventDefault(); setError(''); setLoading(true);
+    try {
+      const res = await apiFetch('/auth/register-buyer', { method:'POST', body:JSON.stringify(form) });
+      toast.success('6-digit verification OTP sent to your email');
+      setOtpPending({ email: res.user.email, devOtp: res.devOtp });
+    } catch (err) { setError(err.message); toast.error(err.message); }
+    finally { setLoading(false); }
+  }
+
+  if (otpPending) {
+    return (
+      <OtpVerificationStep
+        email={otpPending.email}
+        initialDevOtp={otpPending.devOtp}
+        accountLabel="Buyer"
+        redirectTo="/directory"
+      />
+    );
+  }
+
+  const F = (key) => ({ value: form[key], onChange: e => setForm({...form, [key]: e.target.value}) });
+
+  return (
+    <FormCard
+      eyebrow={<><UserCheck className="w-3.5 h-3.5" /> Buyer Sign Up</>}
+      title="Create Buyer Account"
+      subtitle="Save shortlisted companies and track your project inquiries. We will verify your email with a 6-digit OTP."
+    >
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormInput label="Full Name" required {...F('name')} placeholder="Your full name" />
+        <FormInput label="Buyer Email" type="email" required {...F('email')} placeholder="you@example.com" />
+        <FormInput label="Password" type="password" required minLength={6} {...F('password')} placeholder="Min 6 characters" />
+        <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
+          <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
+          <span>I agree to the GSHA Terms and Privacy Policy.</span>
+        </label>
+        <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
+          {loading ? 'Sending OTP…' : 'Sign Up as Buyer & Send OTP'}
+        </button>
+      </form>
+
+      <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between text-xs font-semibold">
+        <Link to="/login?type=buyer" className="text-purple-700 hover:text-purple-600">Already have a Buyer account? Sign In</Link>
+        <Link to="/register-company" className="text-lavender-700 hover:text-purple-900">Company Sign Up →</Link>
+      </div>
+    </FormCard>
+  );
+}
+
+export function VerifyEmailPage() {
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState('Verifying email…');
+
+  React.useEffect(() => {
+    const token = searchParams.get('token');
+    if (!token) { setStatus('Missing verification token.'); return; }
+    apiFetch('/auth/verify-email', { method:'POST', body:JSON.stringify({ token }) })
+      .then(res => setStatus(res.message))
+      .catch(err => setStatus(err.message));
+  }, [searchParams]);
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-16 text-center animate-fadein">
+      <div className="bg-white border border-cream-200 rounded-2xl p-10 shadow-card">
+        <div className="w-14 h-14 rounded-2xl bg-lavender-100 border border-lavender-200 flex items-center justify-center mx-auto mb-5">
+          <ShieldCheck className="w-7 h-7 text-purple-700" />
+        </div>
+        <h1 className="text-xl font-semibold text-purple-950 mb-2">Email Verification</h1>
+        <p className="text-sm text-lavender-700 mb-7">{status}</p>
+        <Link to="/login" className="inline-flex px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-sm font-bold transition-colors">
+          Continue to Sign In
+        </Link>
+      </div>
+    </div>
+  );
+}

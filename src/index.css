@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    background-color: #f4f5f7;
+    color: #141418;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    line-height: 1.2;
+    color: #0b0b0e;
+  }
+
+  /* Refined cloud grey & electric violet scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f4f5f7; }
+  ::-webkit-scrollbar-thumb { background: #c5cad4; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #6d28d9; }
+
+  /* Electric violet focus ring */
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,0.32); }
+
+  input, textarea, select {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Elevated cloud-grey bordered surface */
+  .surface {
+    background: #ffffff;
+    border: 1px solid #dcdfe6;
+    border-radius: 1rem;
+  }
+
+  .surface-dark {
+    background: #0b0b0e;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 1rem;
+  }
+
+  /* Polished pill tag */
+  .tag {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium;
+  }
+
+  /* Solid electric violet accent rule */
+  .accent-line {
+    display: block;
+    height: 2px;
+    background: #6d28d9;
+    border-radius: 99px;
+  }
+
+  /* Section divider */
+  .divider {
+    @apply border-t border-cream-200;
+  }
+
+  /* Tactile button press feedback (Emil Kowalski: 100-160ms ease-out, scale 0.97) */
+  .btn-press {
+    transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .btn-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  .tracking-tightest { letter-spacing: -0.03em; }
+
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* Single ease-out entrance using strong custom curve */
+  .animate-fadein {
+    animation: fadein 280ms var(--ease-out) both;
+  }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Modal entrance & exit: never from scale(0), always >= 0.96 + opacity */
+  .animate-modal {
+    animation: modal-in 200ms var(--ease-out) both;
+  }
+
+  .animate-modal-exit {
+    animation: modal-out 180ms var(--ease-out) both;
+  }
+
+  @keyframes modal-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes modal-out {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(0.96); }
+  }
+
+  .animate-backdrop {
+    animation: backdrop-in 200ms var(--ease-out) both;
+  }
+
+  .animate-backdrop-exit {
+    animation: backdrop-out 180ms var(--ease-out) both;
+  }
+
+  @keyframes backdrop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes backdrop-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+
+  /* Scroll-triggered section reveal (once-only via IntersectionObserver) */
+  .reveal-section {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  }
+
+  .reveal-section[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered list item entrance (capped at 6 items, 40ms step) */
+  .stagger-item {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: stagger-in 320ms var(--ease-out) both;
+  }
+
+  .stagger-item:nth-child(1) { animation-delay: 0ms; }
+  .stagger-item:nth-child(2) { animation-delay: 40ms; }
+  .stagger-item:nth-child(3) { animation-delay: 80ms; }
+  .stagger-item:nth-child(4) { animation-delay: 120ms; }
+  .stagger-item:nth-child(5) { animation-delay: 160ms; }
+  .stagger-item:nth-child(6) { animation-delay: 200ms; }
+  .stagger-item:nth-child(n+7) { animation-delay: 200ms; }
+
+  @keyframes stagger-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pointer-gated arrow nudge on fine pointers only */
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .hover-nudge {
+      transform: translateX(2px);
+    }
+  }
+  .hover-nudge {
+    transition: transform 150ms var(--ease-out);
+  }
+
+  /* Reduced motion: keep gentler opacity transition, drop movement */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fadein,
+    .animate-modal,
+    .stagger-item {
+      animation-name: fade-only;
+      animation-delay: 0ms !important;
+    }
+    .animate-modal-exit {
+      animation-name: backdrop-out;
+    }
+    .reveal-section {
+      transform: none;
+      transition: opacity 240ms ease;
+    }
+    .btn-press:active:not(:disabled),
+    .group:hover .hover-nudge {
+      transform: none;
+    }
+    .hero-3d-float {
+      animation: none;
+      transform: none !important;
+    }
+    .hero-3d-layer {
+      transform: none;
+    }
+  }
+
+  /* Hero 3D floating & perspective tilt */
+  .hero-3d-stage {
+    perspective: 1100px;
+  }
+
+  .hero-3d-float {
+    transform-style: preserve-3d;
+    animation: hero-float-3d 7s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .hero-3d-layer {
+    transform: translateZ(22px);
+    transform-style: preserve-3d;
+  }
+
+  @keyframes hero-float-3d {
+    0%, 100% {
+      transform: rotateX(2deg) rotateY(-4deg) translateY(0px);
+    }
+    50% {
+      transform: rotateX(-2deg) rotateY(4deg) translateY(-8px);
+    }
+  }
+
+  @keyframes fade-only {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Shimmer skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, #eaecf0 25%, #f4f5f7 50%, #eaecf0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 0.75rem;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+}

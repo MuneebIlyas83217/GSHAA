@@ -1,0 +1,279 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { Search, SlidersHorizontal, Info, RefreshCw, ChevronDown } from 'lucide-react';
+import { toast } from 'sonner';
+import { apiFetch } from '../utils/api';
+import CompanyCard from '../components/CompanyCard';
+
+export default function DirectoryPage() {
+  const { serviceSlug, productSlug, citySlug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [q, setQ]                           = useState(searchParams.get('q') || '');
+  const [service, setService]               = useState(serviceSlug || searchParams.get('service') || '');
+  const [productCategory, setProductCategory] = useState(productSlug || searchParams.get('productCategory') || '');
+  const [industry, setIndustry]             = useState(searchParams.get('industry') || '');
+  const [location, setLocation]             = useState(citySlug && citySlug !== 'gujranwala' ? citySlug : searchParams.get('location') || '');
+  const [technology, setTechnology]         = useState(searchParams.get('technology') || '');
+  const [teamSize, setTeamSize]             = useState(searchParams.get('teamSize') || '');
+  const [verificationLevel, setVerificationLevel] = useState(searchParams.get('verificationLevel') || '');
+  const [sort, setSort]                     = useState(searchParams.get('sort') || 'alphabetical');
+  const [rotSeed, setRotSeed]               = useState(() => Math.floor(Math.random() * 100) + 1);
+
+  const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], industries: [], technologies: [], locations: [] });
+  const [results, setResults] = useState({ companies: [], total: 0, orderingNotice: '' });
+  const [loading, setLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilterCount = [service, productCategory, location, industry, technology, teamSize, verificationLevel].filter(Boolean).length;
+
+  useEffect(() => {
+    if (serviceSlug) setService(serviceSlug);
+    if (productSlug) setProductCategory(productSlug);
+  }, [serviceSlug, productSlug]);
+
+  useEffect(() => {
+    apiFetch('/taxonomy').then(setTaxonomy).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    document.title = serviceSlug
+      ? `${serviceSlug.replace(/-/g, ' ')} Companies in Gujranwala — GSHA`
+      : citySlug
+      ? `Software Houses in ${citySlug} — GSHA Directory`
+      : 'Browse Directory — GSHA Gujranwala';
+
+    const params = new URLSearchParams();
+    if (q)                 params.set('q', q);
+    if (service)           params.set('service', service);
+    if (productCategory)   params.set('productCategory', productCategory);
+    if (industry)          params.set('industry', industry);
+    if (location)          params.set('location', location);
+    if (technology)        params.set('technology', technology);
+    if (teamSize)          params.set('teamSize', teamSize);
+    if (verificationLevel) params.set('verificationLevel', verificationLevel);
+    if (sort)              params.set('sort', sort);
+    if (sort === 'random') params.set('seed', String(rotSeed));
+
+    setLoading(true);
+    apiFetch(`/companies?${params.toString()}`)
+      .then(setResults)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [q, service, productCategory, industry, location, technology, teamSize, verificationLevel, sort, rotSeed, serviceSlug, citySlug]);
+
+  function clearFilters() {
+    setQ(''); setService(''); setProductCategory(''); setIndustry('');
+    setLocation(''); setTechnology(''); setTeamSize(''); setVerificationLevel('');
+    setSort('alphabetical'); setSearchParams({});
+    toast.info('Filters reset');
+  }
+
+  const SelectField = ({ label, value, onChange, options, placeholder }) => (
+    <div>
+      <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
+      <div className="relative">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full appearance-none border border-cream-200 rounded-lg px-3 py-2 text-sm bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent pr-8"
+        >
+          <option value="">{placeholder}</option>
+          {options.map((o) =>
+            typeof o === 'string'
+              ? <option key={o} value={o}>{o}</option>
+              : <option key={o.value} value={o.value}>{o.label}</option>
+          )}
+        </select>
+        <ChevronDown className="w-4 h-4 text-lavender-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+      {/* Page header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-3 mb-5">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 tracking-tight">
+          {serviceSlug ? `${serviceSlug.replace(/-/g, ' ')} — Gujranwala Directory` : 'Gujranwala Software Houses Directory'}
+        </h1>
+        <span className="text-xs sm:text-sm font-medium text-lavender-700 tabular-nums">
+          {results.total} {results.total === 1 ? 'company' : 'companies'}
+        </span>
+      </div>
+
+      {/* Neutrality notice */}
+      <div className="bg-white border border-cream-200 rounded-2xl px-4 py-3 mb-6 flex items-center gap-2.5 text-xs sm:text-sm text-lavender-700 shadow-card">
+        <Info className="w-4 h-4 text-purple-700 shrink-0" strokeWidth={1.5} />
+        <span>{results.orderingNotice || 'Neutral Ordering — no rankings, ratings, or paid placement.'}</span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Sidebar filters (collapsible on mobile) */}
+        <aside className="bg-white border border-cream-200 rounded-2xl p-4 lg:p-5 h-fit shadow-card">
+          {/* Mobile toggle header */}
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            aria-expanded={filtersOpen}
+            className="w-full flex lg:hidden items-center justify-between text-left"
+          >
+            <span className="font-semibold text-purple-950 text-sm flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="bg-purple-700 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
+                  {activeFilterCount}
+                </span>
+              )}
+            </span>
+            <span className="flex items-center gap-3">
+              {activeFilterCount > 0 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => { e.stopPropagation(); clearFilters(); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); clearFilters(); } }}
+                  className="text-xs text-purple-700 hover:text-purple-600 font-semibold"
+                >
+                  Reset
+                </span>
+              )}
+              <ChevronDown
+                className={`w-4 h-4 text-lavender-700 transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`}
+                strokeWidth={1.5}
+              />
+            </span>
+          </button>
+
+          {/* Desktop header */}
+          <div className="hidden lg:flex items-center justify-between">
+            <h2 className="font-semibold text-purple-950 text-sm flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} /> Filters
+            </h2>
+            <button onClick={clearFilters} className="text-xs text-purple-700 hover:text-purple-600 font-semibold">Reset</button>
+          </div>
+
+          <div className={`${filtersOpen ? 'block mt-4 pt-4 border-t border-cream-200' : 'hidden'} lg:block lg:mt-5 space-y-4`}>
+
+          <SelectField
+            label="Service Line"
+            value={service}
+            onChange={setService}
+            options={taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }))}
+            placeholder="All Services"
+          />
+          <SelectField
+            label="Product Category"
+            value={productCategory}
+            onChange={setProductCategory}
+            options={taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }))}
+            placeholder="All Product Categories"
+          />
+          <SelectField
+            label="Gujranwala Area"
+            value={location}
+            onChange={setLocation}
+            options={taxonomy.locations}
+            placeholder="All Areas"
+          />
+          <SelectField
+            label="Industry"
+            value={industry}
+            onChange={setIndustry}
+            options={taxonomy.industries}
+            placeholder="All Industries"
+          />
+          <SelectField
+            label="Technology"
+            value={technology}
+            onChange={setTechnology}
+            options={taxonomy.technologies}
+            placeholder="All Technologies"
+          />
+          <SelectField
+            label="Team Size"
+            value={teamSize}
+            onChange={setTeamSize}
+            options={['1-10', '11-50', '51-200', '201-500', '500+'].map(b => ({ value: b, label: `${b} employees` }))}
+            placeholder="Any Size"
+          />
+          <SelectField
+            label="Verification Level"
+            value={verificationLevel}
+            onChange={setVerificationLevel}
+            options={[
+              { value: 'association_member', label: 'Association Member' },
+              { value: 'business_verified',  label: 'Business Verified' },
+              { value: 'email_verified',     label: 'Email Verified' },
+            ]}
+            placeholder="Any Level"
+          />
+          </div>
+        </aside>
+
+        {/* Results column */}
+        <div className="lg:col-span-3 space-y-5">
+          {/* Search + sort bar */}
+          <div className="bg-white border border-cream-200 rounded-xl p-3.5 flex flex-col sm:flex-row gap-3 items-center shadow-card">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 text-lavender-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Filter by keyword, company, or product…"
+                className="w-full pl-9 pr-3 py-2 border border-cream-200 rounded-lg text-sm text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-semibold text-lavender-700 whitespace-nowrap">Order:</span>
+              <div className="relative">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="appearance-none border border-cream-200 rounded-lg px-3 py-2 text-sm bg-white text-purple-900 pr-7 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                >
+                  <option value="alphabetical">A → Z</option>
+                  <option value="z-a">Z → A</option>
+                  <option value="newest">Newest Listed</option>
+                  <option value="random">Neutral Random</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-lavender-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+              {sort === 'random' && (
+                <button onClick={() => setRotSeed(Math.floor(Math.random() * 1000)+1)} className="p-2 border border-cream-200 rounded-lg hover:bg-cream-50 text-purple-700">
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Results grid */}
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[1,2,3,4].map(n => <div key={n} className="skeleton h-56 rounded-2xl" />)}
+            </div>
+          ) : results.companies.length === 0 ? (
+            <div className="bg-white border border-cream-200 rounded-2xl p-10 text-center shadow-card">
+              <p className="font-bold text-purple-950 mb-1">No matching companies found</p>
+              <p className="text-sm text-lavender-700 mb-5">Try clearing some filters or broadening your keyword.</p>
+              <button onClick={clearFilters} className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-sm font-semibold rounded-full transition-colors">
+                Clear All Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 auto-rows-fr">
+              {results.companies.map((comp) => (
+                <div key={comp._id} className="stagger-item h-full">
+                  <CompanyCard company={comp} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

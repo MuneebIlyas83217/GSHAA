@@ -1,0 +1,67 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { apiFetch } from '../utils/api';
+
+function renderInline(text) {
+  // Parse **bold** segments into <strong> elements without raw HTML injection
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-purple-950">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+export default function ContentPageView() {
+  const { slug } = useParams();
+  const [page, setPage] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiFetch(`/content/${slug}`)
+      .then(d => { setPage(d.page); document.title = `${d.page.title} — GSHA Directory`; })
+      .catch(err => setError(err.message));
+  }, [slug]);
+
+  if (error) return <div className="max-w-3xl mx-auto p-10 text-rose-700 text-sm">{error}</div>;
+  if (!page)  return <div className="max-w-3xl mx-auto p-10 text-lavender-600 text-sm">Loading…</div>;
+
+  const lines = page.content.split('\n');
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="text-xs font-medium text-purple-700 mb-1.5">GSHA governance document</div>
+        <div className="flex items-end gap-4 justify-between">
+          <h1 className="text-3xl font-semibold text-purple-950">{page.title}</h1>
+          <span className="text-xs font-mono text-lavender-700 font-medium shrink-0 tabular-nums">Version {page.version}</span>
+        </div>
+        <div className="accent-line mt-3 w-24" />
+      </div>
+
+      {/* Body */}
+      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-10 shadow-card">
+        <div className="space-y-3 text-[15px] text-purple-900/90 leading-relaxed">
+          {lines.map((line, i) => {
+            if (line.startsWith('## '))
+              return <h2 key={i} className="text-xl font-semibold text-purple-950 tracking-tight pt-5 pb-1">{renderInline(line.slice(3))}</h2>;
+            if (line.startsWith('### '))
+              return <h3 key={i} className="text-base font-bold text-purple-900 pt-3">{renderInline(line.slice(4))}</h3>;
+            if (/^\d+\.\s/.test(line))
+              return <div key={i} className="pl-5 flex gap-2"><span className="text-purple-700 font-bold shrink-0">{line.match(/^\d+/)[0]}.</span><span>{renderInline(line.replace(/^\d+\.\s/, ''))}</span></div>;
+            if (line.startsWith('- '))
+              return <div key={i} className="pl-5 flex gap-2"><span className="text-lavender-500 shrink-0 mt-1">·</span><span>{renderInline(line.slice(2))}</span></div>;
+            if (!line.trim()) return <div key={i} className="h-2" />;
+            return <p key={i}>{renderInline(line)}</p>;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
