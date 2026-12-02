@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CookieConsentBanner from './components/CookieConsentBanner';
@@ -14,6 +15,17 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import ContentPageView from './pages/ContentPageView';
 import ShortlistPage from './pages/ShortlistPage';
 import ContactPage from './pages/ContactPage';
+
+const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
+
+function ProtectedRoute({ children, allowedRoles, requireCompany = false }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login?type=company" replace />;
+  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
+  if (requireCompany && !user.companyId) return <Navigate to="/" replace />;
+  return children;
+}
 
 export default function App() {
   return (
@@ -33,9 +45,30 @@ export default function App() {
               <Route path="/register-company" element={<RegisterCompanyPage />} />
               <Route path="/register-buyer" element={<RegisterBuyerPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route path="/shortlist" element={<ShortlistPage />} />
-              <Route path="/dashboard" element={<CompanyDashboardPage />} />
-              <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route
+                path="/shortlist"
+                element={
+                  <ProtectedRoute>
+                    <ShortlistPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute requireCompany>
+                    <CompanyDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={STAFF_ROLES}>
+                    <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/page/:slug" element={<ContentPageView />} />
               <Route path="/contact" element={<ContactPage />} />
             </Routes>

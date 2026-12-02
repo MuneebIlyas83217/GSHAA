@@ -184,6 +184,18 @@ export default function CompanyDashboardPage() {
     setMsg({ type: 'success', text: res.message });
   }
 
+  if (!user?.companyId) return (
+    <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
+      <Card className="p-8">
+        <Building2 className="w-10 h-10 text-purple-700 mx-auto mb-3" strokeWidth={1.5} />
+        <h1 className="text-xl font-semibold text-purple-950 mb-2">Company Account Required</h1>
+        <p className="text-sm text-lavender-700">
+          Sign in with a company account to manage your software house profile, products, and inquiries.
+        </p>
+      </Card>
+    </div>
+  );
+
   if (!company) return (
     <div className="max-w-6xl mx-auto p-10">
       <div className="space-y-4"><div className="skeleton h-20 rounded-2xl" /><div className="skeleton h-64 rounded-2xl" /></div>

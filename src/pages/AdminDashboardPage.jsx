@@ -13,9 +13,31 @@ const Card = ({ children, className = '' }) => (
 
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
+const ROLE_TABS = {
+  super_admin: ['moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users'],
+  moderator: ['moderation', 'taxonomy', 'analytics', 'audit'],
+  governance_committee: ['moderation', 'analytics', 'audit'],
+  membership_officer: ['memberships', 'import', 'analytics'],
+  content_editor: ['content', 'taxonomy'],
+  auditor: ['audit', 'analytics'],
+};
+
+const ALL_TABS = [
+  { id: 'moderation', label: 'Moderation Queue', Icon: Shield },
+  { id: 'memberships', label: 'Memberships', Icon: Users },
+  { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
+  { id: 'import', label: 'Bulk CSV Import', Icon: FileUp },
+  { id: 'analytics', label: 'Sector Analytics', Icon: BarChart3 },
+  { id: 'audit', label: 'Audit Log', Icon: History },
+  { id: 'content', label: 'Legal & Policies', Icon: FileText },
+  { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
+];
+
 export default function AdminDashboardPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState('moderation');
+  const allowedTabIds = ROLE_TABS[user?.role] || [];
+  const tabs = ALL_TABS.filter((t) => allowedTabIds.includes(t.id));
+  const [tab, setTab] = useState(() => (ROLE_TABS[user?.role]?.[0] || 'moderation'));
   const [msg, setMsgState] = useState({ type: '', text: '' });
 
   function setMsg(next) {
@@ -82,9 +104,17 @@ export default function AdminDashboardPage() {
   }
 
   useEffect(() => {
+    if (allowedTabIds.length > 0 && !allowedTabIds.includes(tab)) {
+      setTab(allowedTabIds[0]);
+    }
+  }, [user?.role, tab, allowedTabIds]);
+
+  useEffect(() => {
     document.title = 'Admin & Governance — GSHA Directory';
-    loadTab(tab);
-  }, [tab]);
+    if (allowedTabIds.includes(tab)) {
+      loadTab(tab);
+    }
+  }, [tab, user?.role]);
 
   async function decideListing(id, decision) {
     let reason = '';
@@ -218,16 +248,19 @@ export default function AdminDashboardPage() {
     }
   }
 
-  const tabs = [
-    { id: 'moderation', label: 'Moderation Queue', Icon: Shield },
-    { id: 'memberships', label: 'Memberships', Icon: Users },
-    { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
-    { id: 'import', label: 'Bulk CSV Import', Icon: FileUp },
-    { id: 'analytics', label: 'Sector Analytics', Icon: BarChart3 },
-    { id: 'audit', label: 'Audit Log', Icon: History },
-    { id: 'content', label: 'Legal & Policies', Icon: FileText },
-    { id: 'users', label: 'Roles & MFA', Icon: KeyRound }
-  ];
+  if (!user || allowedTabIds.length === 0) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
+        <Card className="p-8">
+          <Shield className="w-10 h-10 text-purple-700 mx-auto mb-3" strokeWidth={1.5} />
+          <h1 className="text-xl font-semibold text-purple-950 mb-2">Staff Access Required</h1>
+          <p className="text-sm text-lavender-700">
+            Your current account role does not have access to the GSHA Governance Console.
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">

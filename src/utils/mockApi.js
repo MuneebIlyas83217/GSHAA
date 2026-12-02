@@ -50,6 +50,11 @@ function attachProducts(company) {
   };
 }
 
+function requireRole(user, roles) {
+  if (!user) throw new Error('Authentication required');
+  if (!roles.includes(user.role)) throw new Error('Forbidden: insufficient role permissions');
+}
+
 export async function mockApiFetch(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const [rawPath, queryStr = ''] = path.split('?');
@@ -192,6 +197,7 @@ export async function mockApiFetch(path, options = {}) {
     return { page };
   }
   if (rawPath.startsWith('/content/') && method === 'PUT') {
+    requireRole(user, ['super_admin', 'content_editor']);
     const slug = rawPath.replace('/content/', '');
     const idx = state.pages.findIndex((p) => p.slug === slug);
     if (idx === -1) throw new Error('Page not found');
@@ -330,6 +336,7 @@ export async function mockApiFetch(path, options = {}) {
 
   // Admin endpoints
   if (rawPath === '/admin/moderation-queue' && method === 'GET') {
+    requireRole(user, ['super_admin', 'moderator', 'governance_committee']);
     const reports = state.reports.map((r) => {
       const comp = state.companies.find((c) => c._id === r.companyId);
       return {
@@ -345,7 +352,11 @@ export async function mockApiFetch(path, options = {}) {
     };
   }
   if (rawPath.startsWith('/admin/listings/') && rawPath.endsWith('/decide') && method === 'POST') {
+    requireRole(user, ['super_admin', 'moderator', 'governance_committee']);
     const id = rawPath.split('/')[3];
+    if (user.affiliatedCompanyIds?.includes(id) || user.companyId === id) {
+      throw new Error('Conflict of Interest (PL-ADM-04): Cannot moderate your own affiliated company');
+    }
     const comp = state.companies.find((c) => c._id === id);
     if (comp) {
       if (body.decision === 'approve') comp.listingStatus = 'approved';
@@ -355,11 +366,13 @@ export async function mockApiFetch(path, options = {}) {
     return { message: 'Decision recorded.' };
   }
   if (rawPath.startsWith('/admin/reports/') && method === 'POST') {
+    requireRole(user, ['super_admin', 'moderator', 'governance_committee']);
     const id = rawPath.split('/')[3];
     state.reports = state.reports.filter((r) => r._id !== id);
     return { message: 'Report updated.' };
   }
   if (rawPath.startsWith('/admin/memberships/') && method === 'PATCH') {
+    requireRole(user, ['super_admin', 'membership_officer']);
     const id = rawPath.split('/')[3];
     const comp = state.companies.find((c) => c._id === id);
     if (comp) {
@@ -369,9 +382,11 @@ export async function mockApiFetch(path, options = {}) {
     return { company: comp };
   }
   if (rawPath === '/admin/memberships' && method === 'GET') {
+    requireRole(user, ['super_admin', 'membership_officer']);
     return { companies: state.companies };
   }
   if (rawPath === '/admin/analytics' && method === 'GET') {
+    requireRole(user, ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor']);
     const verCounts = {};
     const sizeCounts = {};
     for (const c of state.companies) {
@@ -390,9 +405,11 @@ export async function mockApiFetch(path, options = {}) {
     };
   }
   if (rawPath === '/admin/audit-logs' && method === 'GET') {
+    requireRole(user, ['super_admin', 'moderator', 'governance_committee', 'auditor']);
     return { logs: state.auditLogs };
   }
   if (rawPath === '/admin/users' && method === 'GET') {
+    requireRole(user, ['super_admin']);
     return { users: state.users };
   }
 
