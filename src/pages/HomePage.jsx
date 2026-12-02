@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
+  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight, ChevronLeft,
   Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
@@ -25,7 +25,15 @@ export default function HomePage() {
   const [query, setQuery] = useState('');
   const [companies, setCompanies] = useState([]);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
+  const carouselRef = useRef(null);
   const navigate = useNavigate();
+
+  function scrollCarousel(direction) {
+    const el = carouselRef.current;
+    if (!el) return;
+    const step = Math.max(280, el.clientWidth * 0.75);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
 
   function handleCardMove(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -262,29 +270,50 @@ export default function HomePage() {
         </section>
       </Reveal>
 
-      {/* ─── DIRECTORY PREVIEW ───────────────────── */}
+      {/* ─── DIRECTORY PREVIEW (CAROUSEL) ─────────── */}
       <Reveal>
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-          <div className="flex items-end justify-between mb-6">
+          <div className="flex items-end justify-between gap-4 mb-6">
             <div>
               <div className="text-xs font-medium text-lavender-700 mb-1">Alphabetical · Neutral ordering</div>
               <h2 className="text-2xl font-semibold text-purple-950">Listed Software Houses</h2>
             </div>
-            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150">
-              Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollCarousel(-1)}
+                aria-label="Previous companies"
+                className="btn-press p-2 rounded-full bg-white border border-cream-200 hover:border-purple-400 text-purple-950 shadow-card"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel(1)}
+                aria-label="Next companies"
+                className="btn-press p-2 rounded-full bg-white border border-cream-200 hover:border-purple-400 text-purple-950 shadow-card"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+              <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150 ml-2">
+                Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+            </div>
           </div>
 
           {companies.length === 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[1,2,3,4,5,6].map(n => (
-                <div key={n} className="skeleton h-56 rounded-2xl" />
+            <div className="flex gap-5 overflow-hidden">
+              {[1,2,3].map(n => (
+                <div key={n} className="skeleton h-56 rounded-2xl shrink-0 w-[85%] sm:w-[48%] lg:w-[32%]" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
+            <div
+              ref={carouselRef}
+              className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+            >
               {companies.map((comp) => (
-                <div key={comp._id} className="stagger-item h-full">
+                <div key={comp._id} className="stagger-item snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
                   <CompanyCard company={comp} />
                 </div>
               ))}

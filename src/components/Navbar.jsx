@@ -49,7 +49,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-3 z-40 px-4 sm:px-6 lg:px-8 pointer-events-none transition-transform duration-300 ease-out ${
+      className={`sticky top-0 md:top-3 z-40 px-0 md:px-6 lg:px-8 pointer-events-none transition-transform duration-300 ease-out ${
         hidden ? '-translate-y-[140%]' : 'translate-y-0'
       }`}
     >
@@ -58,9 +58,7 @@ export default function Navbar() {
           background:
             'linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(244,245,247,0.64) 55%, rgba(237,233,254,0.62) 100%)',
         }}
-        className={`pointer-events-auto max-w-7xl mx-auto px-5 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(11,11,14,0.14),0_4px_16px_-6px_rgba(109,40,217,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[border-radius] duration-200 ${
-          open ? 'rounded-2xl' : 'rounded-full'
-        }`}
+        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(11,11,14,0.14),0_4px_16px_-6px_rgba(109,40,217,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
       >
         <div className="flex items-center justify-between h-14 sm:h-16">
 
