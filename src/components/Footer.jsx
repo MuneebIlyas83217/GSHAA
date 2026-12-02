@@ -30,7 +30,7 @@ export default function Footer() {
               <img
                 src="/gsha-logo.png"
                 alt="GSHA Logo"
-                className="w-12 h-12 rounded-xl object-contain bg-white p-1 shrink-0"
+                className="w-16 h-16 rounded-xl object-contain bg-white p-0.5 shrink-0"
               />
               <span className="font-semibold text-cream-50 text-base">GSHA — Gujranwala Software Houses</span>
             </div>
