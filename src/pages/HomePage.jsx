@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight, ChevronLeft,
+  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
   Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
@@ -25,14 +25,55 @@ export default function HomePage() {
   const [query, setQuery] = useState('');
   const [companies, setCompanies] = useState([]);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
   const carouselRef = useRef(null);
   const navigate = useNavigate();
 
-  function scrollCarousel(direction) {
+  const totalSlides = companies.length > 0 ? Math.min(5, companies.length) + 1 : 0;
+
+  function goToSlide(idx) {
     const el = carouselRef.current;
-    if (!el) return;
-    const step = Math.max(280, el.clientWidth * 0.75);
-    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    if (!el || !el.children[idx]) return;
+    setActiveSlide(idx);
+    el.scrollTo({
+      left: el.children[idx].offsetLeft - el.offsetLeft,
+      behavior: 'smooth',
+    });
+  }
+
+  useEffect(() => {
+    if (totalSlides <= 1 || carouselPaused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % totalSlides;
+        const el = carouselRef.current;
+        if (el && el.children[next]) {
+          el.scrollTo({
+            left: el.children[next].offsetLeft - el.offsetLeft,
+            behavior: 'smooth',
+          });
+        }
+        return next;
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [totalSlides, carouselPaused]);
+
+  function handleCarouselScroll() {
+    const el = carouselRef.current;
+    if (!el || !el.children.length) return;
+    const scrollLeft = el.scrollLeft;
+    let closest = 0;
+    let minDiff = Infinity;
+    for (let i = 0; i < el.children.length; i++) {
+      const diff = Math.abs((el.children[i].offsetLeft - el.offsetLeft) - scrollLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = i;
+      }
+    }
+    setActiveSlide(closest);
   }
 
   function handleCardMove(e) {
@@ -273,27 +314,9 @@ export default function HomePage() {
               <div className="text-xs font-medium text-lavender-700 mb-1">Alphabetical · Neutral ordering</div>
               <h2 className="text-2xl font-semibold text-purple-950">Listed Software Houses</h2>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(-1)}
-                aria-label="Previous companies"
-                className="btn-press p-2 rounded-full bg-white border border-cream-200 hover:border-purple-400 text-purple-950 shadow-card"
-              >
-                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(1)}
-                aria-label="Next companies"
-                className="btn-press p-2 rounded-full bg-white border border-cream-200 hover:border-purple-400 text-purple-950 shadow-card"
-              >
-                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-              <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150 ml-2">
-                Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </Link>
-            </div>
+            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150">
+              Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            </Link>
           </div>
 
           {companies.length === 0 ? (
@@ -304,37 +327,66 @@ export default function HomePage() {
             </div>
           ) : (
             <div
-              ref={carouselRef}
-              className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+              onTouchStart={() => setCarouselPaused(true)}
+              onTouchEnd={() => setCarouselPaused(false)}
             >
-              {companies.slice(0, 5).map((comp) => (
-                <div key={comp._id} className="stagger-item snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
-                  <CompanyCard company={comp} />
-                </div>
-              ))}
-
-              {/* See More slide */}
-              <Link
-                to="/directory"
-                className="group snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-purple-950 hover:bg-purple-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between text-white transition-colors duration-150 shadow-card"
+              <div
+                ref={carouselRef}
+                onScroll={handleCarouselScroll}
+                className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
               >
-                <div>
-                  <div className="w-11 h-11 rounded-full bg-purple-600/25 border border-purple-400/30 flex items-center justify-center mb-5">
-                    <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
+                {companies.slice(0, 5).map((comp) => (
+                  <div key={comp._id} className="stagger-item snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
+                    <CompanyCard company={comp} />
                   </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">
-                    Explore all listed companies
-                  </h3>
-                  <p className="text-sm text-cream-200/80 leading-relaxed">
-                    Browse the complete GSHA directory, filter by services, stack, or verification level.
-                  </p>
-                </div>
+                ))}
 
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-purple-400 group-hover:text-purple-300 mt-6">
-                  <span>See More</span>
-                  <ArrowRight className="w-4 h-4 hover-nudge" strokeWidth={1.5} />
-                </div>
-              </Link>
+                {/* See More slide */}
+                <Link
+                  to="/directory"
+                  className="group snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-purple-950 hover:bg-purple-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between text-white transition-colors duration-150 shadow-card"
+                >
+                  <div>
+                    <div className="w-11 h-11 rounded-full bg-purple-600/25 border border-purple-400/30 flex items-center justify-center mb-5">
+                      <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
+                    </div>
+                    <h3 className="text-xl font-semibold text-white mb-2">
+                      Explore all listed companies
+                    </h3>
+                    <p className="text-sm text-cream-200/80 leading-relaxed">
+                      Browse the complete GSHA directory, filter by services, stack, or verification level.
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-purple-400 group-hover:text-purple-300 mt-6">
+                    <span>See More</span>
+                    <ArrowRight className="w-4 h-4 hover-nudge" strokeWidth={1.5} />
+                  </div>
+                </Link>
+              </div>
+
+              {/* Diamond navigation points */}
+              <div className="flex items-center justify-center gap-3 mt-6" role="tablist" aria-label="Company carousel navigation">
+                {Array.from({ length: totalSlides }).map((_, idx) => {
+                  const isActive = activeSlide === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => goToSlide(idx)}
+                      aria-label={idx === totalSlides - 1 ? 'Go to See More slide' : `Go to company ${idx + 1}`}
+                      aria-selected={isActive}
+                      className={`rotate-45 transition-all duration-300 ${
+                        isActive
+                          ? 'w-3 h-3 bg-purple-700 shadow-[0_0_0_3px_rgba(124,58,237,0.22)] scale-110'
+                          : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>
