@@ -59,9 +59,12 @@ export async function mockApiFetch(path, options = {}) {
 
   // Taxonomy
   if (rawPath === '/taxonomy' && method === 'GET') {
+    const serviceCategories = state.serviceCategories.filter((c) => !c.isRetired);
+    const productCategories = state.productCategories.filter((c) => !c.isRetired);
     return {
-      serviceCategories: state.serviceCategories.filter((c) => !c.isRetired),
-      productCategories: state.productCategories.filter((c) => !c.isRetired),
+      categories: [...serviceCategories, ...productCategories],
+      serviceCategories,
+      productCategories,
       industries: INDUSTRIES,
       technologies: TECHNOLOGIES,
       locations: LOCATIONS,
@@ -237,7 +240,8 @@ export async function mockApiFetch(path, options = {}) {
 
   // Verification
   if (rawPath === '/verification/me' && method === 'GET') {
-    return { verifications: state.verifications.filter((v) => v.companyId === user?.companyId) };
+    const records = state.verifications.filter((v) => v.companyId === user?.companyId);
+    return { records, verifications: records };
   }
   if (rawPath === '/verification/submit' && method === 'POST') {
     return { message: 'Verification request submitted (demo mode).' };
@@ -326,22 +330,63 @@ export async function mockApiFetch(path, options = {}) {
 
   // Admin endpoints
   if (rawPath === '/admin/moderation-queue' && method === 'GET') {
+    const reports = state.reports.map((r) => {
+      const comp = state.companies.find((c) => c._id === r.companyId);
+      return {
+        ...r,
+        companyId: comp ? { _id: comp._id, name: comp.name } : { _id: r.companyId, name: r.companyName || 'Company' },
+      };
+    });
     return {
-      pendingCompanies: state.companies.filter((c) => c.listingStatus === 'pending_review'),
+      pendingListings: state.companies.filter((c) => c.listingStatus === 'pending_review'),
       pendingEdits: [],
       pendingVerifications: state.verifications,
-      openReports: state.reports,
+      reports,
     };
+  }
+  if (rawPath.startsWith('/admin/listings/') && rawPath.endsWith('/decide') && method === 'POST') {
+    const id = rawPath.split('/')[3];
+    const comp = state.companies.find((c) => c._id === id);
+    if (comp) {
+      if (body.decision === 'approve') comp.listingStatus = 'approved';
+      else if (body.decision === 'reject') comp.listingStatus = 'rejected';
+      else if (body.decision === 'more_info') comp.listingStatus = 'more_info_requested';
+    }
+    return { message: 'Decision recorded.' };
+  }
+  if (rawPath.startsWith('/admin/reports/') && method === 'POST') {
+    const id = rawPath.split('/')[3];
+    state.reports = state.reports.filter((r) => r._id !== id);
+    return { message: 'Report updated.' };
+  }
+  if (rawPath.startsWith('/admin/memberships/') && method === 'PATCH') {
+    const id = rawPath.split('/')[3];
+    const comp = state.companies.find((c) => c._id === id);
+    if (comp) {
+      if (body.membershipStatus) comp.membershipStatus = body.membershipStatus;
+      if (body.membershipFeeStatus) comp.membershipFeeStatus = body.membershipFeeStatus;
+    }
+    return { company: comp };
   }
   if (rawPath === '/admin/memberships' && method === 'GET') {
     return { companies: state.companies };
   }
   if (rawPath === '/admin/analytics' && method === 'GET') {
+    const verCounts = {};
+    const sizeCounts = {};
+    for (const c of state.companies) {
+      verCounts[c.verificationLevel] = (verCounts[c.verificationLevel] || 0) + 1;
+      sizeCounts[c.teamSizeBand] = (sizeCounts[c.teamSizeBand] || 0) + 1;
+    }
     return {
-      totalCompanies: state.companies.length,
-      approvedCompanies: state.companies.filter((c) => c.listingStatus === 'approved').length,
-      totalInquiries: state.inquiries.length,
-      totalProducts: state.products.length,
+      summary: {
+        totalCompanies: state.companies.length,
+        approvedCompanies: state.companies.filter((c) => c.listingStatus === 'approved').length,
+        totalInquiries: state.inquiries.length,
+        totalProducts: state.products.length,
+      },
+      verificationBreakdown: Object.entries(verCounts).map(([_id, count]) => ({ _id, count })),
+      teamSizeBreakdown: Object.entries(sizeCounts).map(([_id, count]) => ({ _id, count })),
     };
   }
   if (rawPath === '/admin/audit-logs' && method === 'GET') {
