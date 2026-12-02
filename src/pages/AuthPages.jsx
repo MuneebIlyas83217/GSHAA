@@ -45,15 +45,10 @@ function FormInput({ label, type = 'text', value, onChange, placeholder, require
   );
 }
 
-function FormCard({ eyebrow, title, subtitle, children, maxWidth = 'max-w-md' }) {
+function FormCard({ title, subtitle, children, maxWidth = 'max-w-md' }) {
   return (
     <div className={`${maxWidth} mx-auto px-4 py-12 animate-fadein`}>
       <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
-        {eyebrow && (
-          <div className="inline-flex items-center gap-1.5 text-purple-700 text-xs font-medium mb-3">
-            {eyebrow}
-          </div>
-        )}
         <h1 className="text-2xl font-semibold text-purple-950 mb-1">{title}</h1>
         {subtitle && <p className="text-sm text-lavender-700 mb-6 leading-relaxed">{subtitle}</p>}
         {children}
@@ -369,9 +364,6 @@ export function RegisterCompanyPage() {
   return (
     <div className="max-w-lg mx-auto px-4 py-10 animate-fadein">
       <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
-        <div className="inline-flex items-center gap-1.5 text-purple-700 text-xs font-medium mb-3">
-          <Building2 className="w-3.5 h-3.5" /> Company Sign Up · Free Year 1 Listing
-        </div>
         <h1 className="text-2xl font-semibold text-purple-950 tracking-tight mb-1">Register Your Software House</h1>
         <p className="text-sm text-lavender-700 mb-6 leading-relaxed">
           We will send a 6-digit OTP to verify your business email. Listings are held in pending review until a GSHA moderator verifies Gujranwala eligibility.

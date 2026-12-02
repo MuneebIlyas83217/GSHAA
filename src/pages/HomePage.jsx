@@ -146,7 +146,7 @@ export default function HomePage() {
                         transition: 'transform 450ms var(--ease-out)',
                       }
                 }
-                className="hero-3d-float bg-white border border-cream-200 rounded-2xl p-6 shadow-[0_24px_48px_-16px_rgba(11,11,14,0.14),0_12px_28px_-10px_rgba(109,40,217,0.16)]"
+                className="hero-3d-float bg-white border border-purple-200/70 rounded-2xl p-6 shadow-[0_24px_60px_-12px_rgba(109,40,217,0.42),0_12px_30px_-8px_rgba(124,58,237,0.28)]"
               >
                 <div className="flex items-center justify-between text-xs text-lavender-700 mb-4 pb-3 border-b border-cream-200">
                   <span className="font-medium text-purple-950">Live registry record</span>
@@ -192,20 +192,14 @@ export default function HomePage() {
                       {featuredSample.tagline || featuredSample.description}
                     </p>
 
-                    <div className="space-y-2.5 mb-4">
-                      {(featuredSample.services || []).slice(0, 2).map((srv, idx) => (
-                        <div key={idx}>
-                          <div className="flex justify-between text-xs font-medium mb-1">
-                            <span className="text-purple-900">{srv.name}</span>
-                            <span className="font-mono tabular-nums text-purple-700">{srv.focusShare || 0}%</span>
-                          </div>
-                          <div className="w-full bg-cream-200 rounded-full h-1.5">
-                            <div
-                              className="bg-purple-700 h-1.5 rounded-full"
-                              style={{ width: `${Math.min(100, srv.focusShare || 0)}%` }}
-                            />
-                          </div>
-                        </div>
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {(featuredSample.services || []).slice(0, 3).map((srv, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center bg-white border border-cream-200 text-purple-900 text-xs px-2.5 py-1 rounded-md font-medium"
+                        >
+                          {srv.name}
+                        </span>
                       ))}
                     </div>
 

@@ -88,7 +88,6 @@ export default function CompanyCard({ company }) {
                   className="inline-flex items-center gap-1 bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2.5 py-1 rounded-md font-medium tabular-nums"
                 >
                   {srv.name}
-                  {srv.focusShare ? <span className="text-lavender-700">· {srv.focusShare}%</span> : null}
                 </span>
               ))}
             </div>

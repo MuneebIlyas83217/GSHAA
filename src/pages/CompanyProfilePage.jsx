@@ -194,17 +194,11 @@ export default function CompanyProfilePage() {
 
           {/* Services */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-base font-semibold text-purple-950 mb-4">Services & Focus Share</h2>
-            <div className="space-y-4">
+            <h2 className="text-base font-semibold text-purple-950 mb-4">Services</h2>
+            <div className="space-y-3">
               {(company.services||[]).map((srv, idx) => (
                 <div key={idx} className="p-4 border border-cream-200 rounded-xl bg-cream-50/70">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-semibold text-purple-950 text-sm">{srv.name}</span>
-                    <span className="text-xs font-mono font-semibold text-purple-700 tabular-nums">{srv.focusShare||0}%</span>
-                  </div>
-                  <div className="w-full bg-cream-200 rounded-full h-1.5 mb-2">
-                    <div className="bg-purple-700 h-1.5 rounded-full" style={{ width:`${Math.min(100,srv.focusShare||0)}%` }} />
-                  </div>
+                  <div className="font-semibold text-purple-950 text-sm mb-1">{srv.name}</div>
                   {srv.description && <p className="text-xs text-lavender-700">{srv.description}</p>}
                 </div>
               ))}
