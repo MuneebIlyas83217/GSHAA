@@ -145,7 +145,7 @@ export default function Navbar() {
 
           {/* Mobile toggle */}
           <button
-            className="md:hidden p-2 rounded-lg text-lavender-700 hover:text-purple-950 hover:bg-cream-100 transition-colors duration-150"
+            className="md:hidden p-2 rounded-lg text-purple-700 hover:text-purple-600 hover:bg-purple-50 transition-colors duration-150"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
           >
