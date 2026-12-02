@@ -19,7 +19,6 @@ const SERVICE_LINKS = [
 ];
 
 const COMPANY_LINKS = [
-  ['Browse All Companies', '/directory'],
   ['Companies in Gujranwala', '/city/gujranwala'],
   ['List Your Company', '/register-company'],
   ['Company Sign In', '/login?type=company'],
@@ -186,11 +185,16 @@ export default function Navbar() {
               footerLink={['All Services & Companies', '/directory']}
               wide
             />
-            <NavDropdown
-              id="companies"
-              label="Companies"
-              items={COMPANY_LINKS}
-            />
+            <Link
+              to="/directory"
+              className={`text-sm font-medium transition-colors duration-150 ${
+                location.pathname === '/directory' || location.pathname.startsWith('/companies/') || location.pathname.startsWith('/city/')
+                  ? 'text-purple-700 font-semibold'
+                  : 'text-lavender-700 hover:text-purple-950'
+              }`}
+            >
+              Companies
+            </Link>
             <NavDropdown
               id="about"
               label="About Us"
@@ -284,7 +288,6 @@ export default function Navbar() {
           <div className="lg:hidden border-t border-cream-200 py-4 space-y-1.5 animate-fadein max-h-[78vh] overflow-y-auto">
             {[
               { id: 'services', label: 'Browse Services', items: SERVICE_LINKS },
-              { id: 'companies', label: 'Companies', items: COMPANY_LINKS },
               { id: 'about', label: 'About Us & Policies', items: ABOUT_POLICY_LINKS },
             ].map((section) => {
               const expanded = mobileSection === section.id;
@@ -314,6 +317,13 @@ export default function Navbar() {
                 </div>
               );
             })}
+
+            <Link
+              to="/directory"
+              className="block px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
+            >
+              Companies
+            </Link>
 
             <Link
               to="/contact"
