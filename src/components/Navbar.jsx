@@ -60,14 +60,14 @@ export default function Navbar() {
         }}
         className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(11,11,14,0.14),0_4px_16px_-6px_rgba(109,40,217,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
       >
-        <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="flex items-center justify-between h-16 sm:h-[4.25rem]">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+          <Link to="/" className="flex items-center gap-3 shrink-0 group">
             <img
               src="/gsha-logo.png"
               alt="GSHA Logo"
-              className="w-9 h-9 rounded-lg object-contain shrink-0"
+              className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0"
             />
             <div className="leading-none">
               <div className="font-semibold text-purple-950 text-sm sm:text-base">GSHA Directory</div>
