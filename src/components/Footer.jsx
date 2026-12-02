@@ -28,7 +28,7 @@ export default function Footer() {
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/gsha-logo.jpg"
+                src="/gsha-logo.png"
                 alt="GSHA Logo"
                 className="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shrink-0"
               />

@@ -65,9 +65,9 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <img
-              src="/gsha-logo.jpg"
+              src="/gsha-logo.png"
               alt="GSHA Logo"
-              className="w-9 h-9 rounded-lg object-contain bg-white border border-cream-200 p-0.5 shrink-0"
+              className="w-9 h-9 rounded-lg object-contain shrink-0"
             />
             <div className="leading-none">
               <div className="font-semibold text-purple-950 text-sm sm:text-base">GSHA Directory</div>
