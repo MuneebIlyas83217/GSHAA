@@ -31,9 +31,9 @@ export default function Footer() {
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/gsha-logo.png"
+                src="/gsha-logo-footer.png"
                 alt="GSHA Logo"
-                className="w-16 h-16 rounded-xl object-contain bg-white p-0.5 shrink-0"
+                className="w-16 h-16 scale-110 object-contain shrink-0"
               />
               <span className="font-semibold text-cream-50 text-base">GSHA — Gujranwala Software Houses</span>
             </div>
