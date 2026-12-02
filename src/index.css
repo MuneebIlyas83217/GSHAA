@@ -20,8 +20,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
-    background-color: #F1F5F9;
-    color: #1E293B;
+    background-color: #f4f5f7;
+    color: #141418;
     font-size: 15px;
     line-height: 1.6;
   }
@@ -29,17 +29,17 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
     line-height: 1.2;
-    color: #0F172A;
+    color: #0b0b0e;
   }
 
-  /* Refined soft silver & electric cyan scrollbar */
+  /* Refined cloud grey & electric violet scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: #F1F5F9; }
-  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+  ::-webkit-scrollbar-track { background: #f4f5f7; }
+  ::-webkit-scrollbar-thumb { background: #c5cad4; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #6d28d9; }
 
-  /* Electric cyan focus ring */
-  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(6,182,212,0.35); }
+  /* Electric violet focus ring */
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,0.32); }
 
   input, textarea, select {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
@@ -47,15 +47,15 @@
 }
 
 @layer components {
-  /* Elevated soft-silver bordered surface */
+  /* Elevated cloud-grey bordered surface */
   .surface {
     background: #ffffff;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #dcdfe6;
     border-radius: 1rem;
   }
 
   .surface-dark {
-    background: #1E293B;
+    background: #0b0b0e;
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 1rem;
   }
@@ -65,11 +65,11 @@
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium;
   }
 
-  /* Solid electric cyan accent rule */
+  /* Solid electric violet accent rule */
   .accent-line {
     display: block;
     height: 2px;
-    background: #06B6D4;
+    background: #6d28d9;
     border-radius: 99px;
   }
 
@@ -251,7 +251,7 @@
 
   /* Shimmer skeleton */
   .skeleton {
-    background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+    background: linear-gradient(90deg, #eaecf0 25%, #f4f5f7 50%, #eaecf0 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite;
     border-radius: 0.75rem;

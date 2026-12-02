@@ -4,40 +4,40 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Soft Silver surfaces, borders, and light accents
+        // Cloud Grey surfaces, borders, and light accents
         cream: {
-          50:  '#F1F5F9',
-          100: '#E2E8F0',
-          200: '#CBD5E1',
-          300: '#94A3B8',
-          400: '#64748B',
-          700: '#475569',
+          50:  '#f4f5f7',
+          100: '#eaecf0',
+          200: '#dcdfe6',
+          300: '#c5cad4',
+          400: '#9aa1b0',
+          700: '#525866',
         },
-        // Charcoal Slate typography/dark surfaces + Electric Cyan/Teal primary actions
+        // Jet Black typography/dark surfaces + Electric Violet primary actions
         purple: {
-          950: '#0F172A',
-          900: '#1E293B',
-          800: '#334155',
-          700: '#0891B2',
-          600: '#06B6D4',
-          500: '#22D3EE',
-          400: '#67E8F9',
-          300: '#A5F3FC',
-          200: '#CFFAFE',
-          100: '#ECFEFF',
-          50:  '#F0FDFA',
+          950: '#0b0b0e',
+          900: '#141418',
+          800: '#27272f',
+          700: '#6d28d9',
+          600: '#7c3aed',
+          500: '#8b5cf6',
+          400: '#a78bfa',
+          300: '#c4b5fd',
+          200: '#ddd6fe',
+          100: '#ede9fe',
+          50:  '#f5f3ff',
         },
-        // Cool Slate secondary text & Electric Cyan highlights
+        // Cool Slate Grey secondary text & Electric Violet highlights
         lavender: {
-          800: '#334155',
-          700: '#475569',
-          600: '#64748B',
-          500: '#06B6D4',
-          400: '#22D3EE',
-          300: '#06B6D4',
-          200: '#0891B2',
-          100: '#ECFEFF',
-          50:  '#F8FAFC',
+          800: '#3f4451',
+          700: '#525866',
+          600: '#6b7280',
+          500: '#8b5cf6',
+          400: '#a78bfa',
+          300: '#7c3aed',
+          200: '#6d28d9',
+          100: '#f3edff',
+          50:  '#faf8ff',
         },
         // Dusty Sage for verification & approved status
         sage: {
@@ -63,10 +63,10 @@ export default {
         tight:    '-0.01em',
       },
       boxShadow: {
-        card:         '0 1px 3px 0 rgba(30,41,59,0.06), 0 1px 2px -1px rgba(30,41,59,0.04)',
-        'card-hover': '0 10px 26px -4px rgba(6,182,212,0.16), 0 2px 8px -2px rgba(30,41,59,0.06)',
+        card:         '0 1px 3px 0 rgba(11,11,14,0.06), 0 1px 2px -1px rgba(11,11,14,0.04)',
+        'card-hover': '0 10px 26px -4px rgba(109,40,217,0.14), 0 2px 8px -2px rgba(11,11,14,0.06)',
         'inner-top':  'inset 0 1px 0 rgba(255,255,255,0.08)',
-        glow:         '0 0 0 3px rgba(6,182,212,0.32)',
+        glow:         '0 0 0 3px rgba(124,58,237,0.32)',
       },
       borderRadius: {
         '2.5xl': '1.125rem',

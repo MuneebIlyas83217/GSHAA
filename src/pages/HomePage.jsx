@@ -113,7 +113,7 @@ export default function HomePage() {
         className="bg-cream-50 border-b border-cream-200"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(30,41,59,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(30,41,59,0.045) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(11,11,14,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,11,14,0.035) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
         }}
       >
@@ -187,7 +187,7 @@ export default function HomePage() {
                         transition: 'transform 450ms var(--ease-out)',
                       }
                 }
-                className="hero-3d-float bg-white border border-purple-200/80 rounded-2xl p-6 shadow-[0_24px_60px_-12px_rgba(6,182,212,0.34),0_12px_30px_-8px_rgba(30,41,59,0.18)]"
+                className="hero-3d-float bg-white border border-purple-200/70 rounded-2xl p-6 shadow-[0_24px_60px_-12px_rgba(109,40,217,0.42),0_12px_30px_-8px_rgba(124,58,237,0.28)]"
               >
                 <div className="flex items-center justify-between text-xs text-lavender-700 mb-4 pb-3 border-b border-cream-200">
                   <span className="font-medium text-purple-950">Live registry record</span>
@@ -380,8 +380,8 @@ export default function HomePage() {
                       aria-selected={isActive}
                       className={`rotate-45 transition-all duration-300 ${
                         isActive
-                          ? 'w-3 h-3 bg-purple-600 shadow-[0_0_0_3px_rgba(6,182,212,0.24)] scale-110'
-                          : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-500'
+                          ? 'w-3 h-3 bg-purple-700 shadow-[0_0_0_3px_rgba(124,58,237,0.22)] scale-110'
+                          : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
                       }`}
                     />
                   );
