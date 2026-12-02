@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, getToken } from '../utils/api';
 import { toast } from 'sonner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '' }) => (

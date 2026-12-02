@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 const ADMIN_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
@@ -157,9 +157,9 @@ export default function Navbar() {
       <div
         style={{
           background:
-            'linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(241,245,249,0.78) 55%, rgba(236,254,255,0.76) 100%)',
+            'linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(244,245,247,0.64) 55%, rgba(237,233,254,0.62) 100%)',
         }}
-        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-slate-900/5 shadow-[0_12px_36px_-12px_rgba(30,41,59,0.14),0_4px_16px_-6px_rgba(6,182,212,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
+        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(11,11,14,0.14),0_4px_16px_-6px_rgba(109,40,217,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
       >
         <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
 

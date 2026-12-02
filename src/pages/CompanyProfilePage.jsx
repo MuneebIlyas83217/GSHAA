@@ -7,7 +7,7 @@ import {
 import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
 import VerificationBadge from '../components/VerificationBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();

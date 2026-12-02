@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck, KeyRound, Building2, UserCheck, Eye, EyeOff, MailCheck, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 const COMPANY_DEMO_ACCOUNTS = [
   { label: 'Company User',       email: 'nadeem@techmentor.pk' },
