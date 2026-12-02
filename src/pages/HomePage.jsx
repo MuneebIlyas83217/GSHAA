@@ -81,10 +81,7 @@ export default function HomePage() {
 
             {/* Left: Copy + Search */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-purple-700 mb-5">
-                <span className="w-2 h-2 rounded-full bg-purple-600 shrink-0" />
-                Gujranwala Software Houses Association · Official Registry
-              </div>
+             
 
               <h1 className="text-4xl sm:text-5xl font-semibold text-purple-950 tracking-tightest leading-[1.08] mb-5 text-balance">
                 Discover{' '}
