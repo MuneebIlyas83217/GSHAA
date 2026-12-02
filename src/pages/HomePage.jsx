@@ -87,7 +87,11 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl font-semibold text-purple-950 tracking-tightest leading-[1.08] mb-5 text-balance">
-                Discover verified software houses in Gujranwala
+                Discover{' '}
+                <span className="bg-gradient-to-r from-purple-700 via-purple-600 to-purple-500 bg-clip-text text-transparent">
+                  verified software houses
+                </span>{' '}
+                in Gujranwala
               </h1>
 
               <p className="text-lavender-700 text-base sm:text-lg max-w-xl mb-8 leading-relaxed">
@@ -312,11 +316,34 @@ export default function HomePage() {
               ref={carouselRef}
               className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
             >
-              {companies.map((comp) => (
+              {companies.slice(0, 5).map((comp) => (
                 <div key={comp._id} className="stagger-item snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
                   <CompanyCard company={comp} />
                 </div>
               ))}
+
+              {/* See More slide */}
+              <Link
+                to="/directory"
+                className="group snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-purple-950 hover:bg-purple-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between text-white transition-colors duration-150 shadow-card"
+              >
+                <div>
+                  <div className="w-11 h-11 rounded-full bg-purple-600/25 border border-purple-400/30 flex items-center justify-center mb-5">
+                    <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Explore all listed companies
+                  </h3>
+                  <p className="text-sm text-cream-200/80 leading-relaxed">
+                    Browse the complete GSHA directory, filter by services, stack, or verification level.
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-purple-400 group-hover:text-purple-300 mt-6">
+                  <span>See More</span>
+                  <ArrowRight className="w-4 h-4 hover-nudge" strokeWidth={1.5} />
+                </div>
+              </Link>
             </div>
           )}
         </section>

@@ -63,10 +63,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-14 sm:h-16">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 shrink-0 group">
-            <div className="w-8 h-8 rounded-full bg-purple-950 group-hover:bg-purple-700 flex items-center justify-center transition-colors duration-150">
-              <span className="font-semibold text-white text-sm leading-none">G</span>
-            </div>
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <img
+              src="/gsha-logo.jpg"
+              alt="GSHA Logo"
+              className="w-9 h-9 rounded-lg object-contain bg-white border border-cream-200 p-0.5 shrink-0"
+            />
             <div className="leading-none">
               <div className="font-semibold text-purple-950 text-sm sm:text-base">GSHA Directory</div>
               <div className="text-[11px] sm:text-xs text-lavender-700 mt-0.5">Gujranwala Software Houses</div>

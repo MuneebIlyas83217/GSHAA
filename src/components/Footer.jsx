@@ -27,9 +27,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-lavender-300 flex items-center justify-center">
-                <span className="font-semibold text-purple-950 text-sm">G</span>
-              </div>
+              <img
+                src="/gsha-logo.jpg"
+                alt="GSHA Logo"
+                className="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shrink-0"
+              />
               <span className="font-semibold text-cream-50 text-base">GSHA — Gujranwala Software Houses</span>
             </div>
             <p className="text-sm text-cream-100/85 max-w-sm leading-relaxed">
