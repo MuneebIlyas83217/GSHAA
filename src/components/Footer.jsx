@@ -10,11 +10,14 @@ const SERVICES_LINKS = [
 ];
 
 const GOVERNANCE_LINKS = [
+  ['About Us', '/page/about-us'],
   ['Verification Levels', '/page/verification-levels'],
   ['Eligibility Criteria', '/page/eligibility'],
   ['Terms of Use', '/page/terms'],
   ['Privacy Policy', '/page/privacy'],
   ['Code of Conduct', '/page/code-of-conduct'],
+  ['Review Policy', '/page/review-policy'],
+  ['Contact Us', '/contact'],
 ];
 
 export default function Footer() {

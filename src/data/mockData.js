@@ -467,6 +467,26 @@ export const INITIAL_REPORTS = [
 
 export const INITIAL_CONTENT_PAGES = [
   {
+    slug: 'about-us',
+    title: 'About GSHA — Gujranwala Software Houses Association',
+    version: 1,
+    content: `## Who We Are
+
+The **Gujranwala Software Houses Association (GSHA)** is the official industry body representing software houses, SaaS builders, and IT engineering teams based in Gujranwala, Pakistan.
+
+### Our Mission
+- **Global Visibility**: Connect Gujranwala's software engineering talent with local and international B2B buyers.
+- **Transparent Verification**: Verify real office presence, domain ownership, and business registration so buyers can engage with confidence.
+- **Neutral Governance**: Maintain a level playing field with zero paid placement, zero star ratings, and strict conflict-of-interest rules.
+
+### Policies & Governance Rules
+- **Verification Levels**: Transparent tiers from Email Verified and Business Verified to Association Member.
+- **Eligibility Criteria**: Open to active software and IT firms operating in Gujranwala.
+- **Code of Conduct**: Honest representation of capabilities, client confidentiality, and professional inquiry handling.
+- **Privacy & Data Protection**: Restricted-access storage for verification documents with a 2-year retention policy and user data export rights.
+- **Neutral Ordering & Review Policy**: Alphabetical or neutral random rotation only — no paid rankings or third-party reviews.`,
+  },
+  {
     slug: 'verification-levels',
     title: 'Verification Levels & Trust Badges',
     version: 1,

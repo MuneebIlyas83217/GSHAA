@@ -13,6 +13,7 @@ import CompanyDashboardPage from './pages/CompanyDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import ContentPageView from './pages/ContentPageView';
 import ShortlistPage from './pages/ShortlistPage';
+import ContactPage from './pages/ContactPage';
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
               <Route path="/dashboard" element={<CompanyDashboardPage />} />
               <Route path="/admin" element={<AdminDashboardPage />} />
               <Route path="/page/:slug" element={<ContentPageView />} />
+              <Route path="/contact" element={<ContactPage />} />
             </Routes>
           </main>
           <Footer />
