@@ -333,7 +333,7 @@ export function LoginPage() {
 }
 
 export function RegisterCompanyPage() {
-  const [form, setForm] = useState({ name:'', email:'', password:'', companyName:'', city:'Gujranwala', website:'', phone:'', tagline:'', consentGiven:false });
+  const [form, setForm] = useState({ companyName:'', email:'', city:'Gujranwala', consentGiven:false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
@@ -372,18 +372,9 @@ export function RegisterCompanyPage() {
         {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormInput label="Your Full Name" required {...F('name')} placeholder="e.g. Ahmed Raza" />
-            <FormInput label="Company Name" required {...F('companyName')} placeholder="e.g. Techmentor" />
-          </div>
+          <FormInput label="Company Name" required {...F('companyName')} placeholder="e.g. Techmentor" />
           <FormInput label="Business Email" type="email" required {...F('email')} placeholder="you@company.pk" />
-          <FormInput label="Password" type="password" required minLength={6} {...F('password')} placeholder="Min 6 characters" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormInput label="City" required {...F('city')} placeholder="Gujranwala" />
-            <FormInput label="Phone / WhatsApp" {...F('phone')} placeholder="+92-55-..." />
-          </div>
-          <FormInput label="Website URL" {...F('website')} placeholder="https://..." />
-          <FormInput label="Company Tagline" {...F('tagline')} placeholder="One-line description" />
+          <FormInput label="City" required {...F('city')} placeholder="Gujranwala" />
 
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
             <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
