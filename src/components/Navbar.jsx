@@ -150,17 +150,15 @@ export default function Navbar() {
   return (
     <header
       ref={navRef}
-      className={`sticky top-0 md:top-3 z-40 px-0 md:px-6 lg:px-8 pointer-events-none transition-transform duration-300 ease-out ${
-        hidden ? '-translate-y-[140%]' : 'translate-y-0'
+      style={{
+        background:
+          'linear-gradient(135deg, rgba(253,249,241,0.96) 0%, rgba(250,243,230,0.92) 55%, rgba(248,230,220,0.78) 100%)',
+      }}
+      className={`sticky top-0 z-40 w-full backdrop-blur-xl backdrop-saturate-150 border-b border-sand-200 shadow-[0_6px_24px_-12px_rgba(4,36,54,0.12)] transition-transform duration-300 ease-out ${
+        hidden ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
-      <div
-        style={{
-          background:
-            'linear-gradient(135deg, rgba(253,249,241,0.94) 0%, rgba(250,243,230,0.84) 55%, rgba(240,207,192,0.58) 100%)',
-        }}
-        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(4,36,54,0.16),0_4px_16px_-6px_rgba(160,64,29,0.10),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
-      >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
 
           {/* Logo */}
