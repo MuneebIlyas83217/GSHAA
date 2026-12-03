@@ -402,19 +402,11 @@ export default function HomePage() {
         <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           
           <div className="relative overflow-hidden bg-ink-900 rounded-2xl p-8 sm:p-12 border border-ink-800">
-            <img
-              src="/hero-gujranwala.jpg"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-            />
+         
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(105deg, rgba(4,36,54,0.86) 0%, rgba(4,36,54,0.70) 55%, rgba(4,36,54,0.46) 100%)',
-              }}
+           
             />
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
              
