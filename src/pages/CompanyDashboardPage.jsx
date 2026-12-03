@@ -187,7 +187,7 @@ export default function CompanyDashboardPage() {
   if (!user?.companyId) return (
     <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
       <Card className="p-8">
-        <Building2 className="w-10 h-10 text-purple-700 mx-auto mb-3" strokeWidth={1.5} />
+        <Building2 className="w-10 h-10 text-ink-900 mx-auto mb-3" strokeWidth={1.5} />
         <h1 className="text-xl font-semibold text-purple-950 mb-2">Company Account Required</h1>
         <p className="text-sm text-lavender-700">
           Sign in with a company account to manage your software house profile, products, and inquiries.
@@ -414,7 +414,7 @@ export default function CompanyDashboardPage() {
                 <div>
                   <div className="font-bold text-purple-950 flex items-center gap-2">
                     {p.name}
-                    <span className="tag bg-cream-50 border border-cream-200 text-purple-800 text-[10px]">{p.pricingModel}</span>
+                    <span className="tag bg-cream-50 border border-cream-200 text-ink-900 text-[10px]">{p.pricingModel}</span>
                   </div>
                   {p.categoryName && <div className="text-xs text-purple-700 font-semibold mt-0.5 mb-1">{p.categoryName}</div>}
                   <p className="text-sm text-lavender-700 leading-relaxed">{p.description}</p>
@@ -455,7 +455,7 @@ export default function CompanyDashboardPage() {
               {inq.notes?.length > 0 && (
                 <div className="space-y-1.5 mb-3">
                   {inq.notes.map((n, idx) => (
-                    <div key={idx} className="text-xs text-purple-800 pl-3 border-l-2 border-lavender-400">
+                    <div key={idx} className="text-xs text-ink-900 pl-3 border-l-2 border-ink-300">
                       <strong>{n.authorName || 'Team'}:</strong> {n.text}
                     </div>
                   ))}

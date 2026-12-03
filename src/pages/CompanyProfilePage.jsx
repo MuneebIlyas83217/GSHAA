@@ -134,8 +134,8 @@ export default function CompanyProfilePage() {
               <div className="flex flex-wrap items-center gap-3 mb-3">
                 <VerificationBadge level={company.verificationLevel} />
                 {company.membershipStatus === 'member' && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-purple-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-700 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-900">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
                     GSHA Member
                   </span>
                 )}
@@ -209,7 +209,7 @@ export default function CompanyProfilePage() {
           {products.length > 0 && (
             <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-base font-semibold text-purple-950 mb-4 flex items-center gap-2">
-                <Package className="w-4 h-4 text-purple-700" /> Software Products
+                <Package className="w-4 h-4 text-ink-900" /> Software Products
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {products.map(prod => (
@@ -245,7 +245,7 @@ export default function CompanyProfilePage() {
             <div>
               <div className="text-xs font-medium text-lavender-600 mb-3">Industries Served</div>
               <div className="flex flex-wrap gap-1.5">
-                {(company.industries||[]).map(ind => <span key={ind} className="tag bg-lavender-100 border border-lavender-200 text-purple-800">{ind}</span>)}
+                {(company.industries||[]).map(ind => <span key={ind} className="tag bg-sand-100 border border-sand-200 text-ink-900">{ind}</span>)}
               </div>
             </div>
           </section>

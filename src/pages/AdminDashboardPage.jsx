@@ -252,7 +252,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
         <Card className="p-8">
-          <Shield className="w-10 h-10 text-purple-700 mx-auto mb-3" strokeWidth={1.5} />
+          <Shield className="w-10 h-10 text-ink-900 mx-auto mb-3" strokeWidth={1.5} />
           <h1 className="text-xl font-semibold text-purple-950 mb-2">Staff Access Required</h1>
           <p className="text-sm text-lavender-700">
             Your current account role does not have access to the GSHA Governance Console.
@@ -443,9 +443,9 @@ export default function AdminDashboardPage() {
               {memberships.map((c) => (
                 <tr key={c._id}>
                   <td className="py-3 pr-4 font-semibold text-purple-950">{c.name}</td>
-                  <td className="py-3 pr-4 text-xs text-purple-800">{c.verificationLevel}</td>
-                  <td className="py-3 pr-4 text-xs text-purple-800">{c.membershipStatus}</td>
-                  <td className="py-3 pr-4 text-xs text-purple-800">{c.membershipFeeStatus}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{c.verificationLevel}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{c.membershipStatus}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{c.membershipFeeStatus}</td>
                   <td className="py-3 flex flex-wrap gap-2">
                     <button onClick={() => updateMembership(c._id, 'member', 'paid')} className="px-2.5 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
                     <button onClick={() => updateMembership(c._id, 'lapsed', 'overdue')} className="px-2.5 py-1 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
@@ -521,7 +521,7 @@ export default function AdminDashboardPage() {
             {Object.entries(analytics.summary).map(([k, v]) => (
               <Card key={k} className="p-4">
                 <div className="text-xs text-lavender-700 capitalize">{k.replace(/([A-Z])/g, ' $1')}</div>
-                <div className="text-2xl font-semibold text-purple-800 mt-1 tabular-nums">{v}</div>
+                <div className="text-2xl font-semibold text-ink-900 mt-1 tabular-nums">{v}</div>
               </Card>
             ))}
           </div>
@@ -659,8 +659,8 @@ export default function AdminDashboardPage() {
                 {usersList.map((u) => (
                   <tr key={u._id}>
                     <td className="py-2.5 pr-3 font-semibold text-purple-950">{u.name}</td>
-                    <td className="py-2.5 pr-3 text-purple-800">{u.email}</td>
-                    <td className="py-2.5 pr-3 text-purple-800">{u.companyId?.name || '—'}</td>
+                    <td className="py-2.5 pr-3 text-ink-900">{u.email}</td>
+                    <td className="py-2.5 pr-3 text-ink-900">{u.companyId?.name || '—'}</td>
                     <td className="py-2.5">
                       <select
                         value={u.role}

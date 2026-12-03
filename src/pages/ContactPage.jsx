@@ -34,7 +34,7 @@ export default function ContactPage() {
         {/* Info cards */}
         <div className="lg:col-span-2 space-y-4">
           <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-xl bg-sand-100 text-ink-900 flex items-center justify-center mb-3">
               <Mail className="w-4 h-4" strokeWidth={1.5} />
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Email Secretariat</h2>
@@ -45,7 +45,7 @@ export default function ContactPage() {
           </div>
 
           <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-xl bg-sand-100 text-ink-900 flex items-center justify-center mb-3">
               <MapPin className="w-4 h-4" strokeWidth={1.5} />
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Location</h2>
@@ -55,7 +55,7 @@ export default function ContactPage() {
           </div>
 
           <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-xl bg-sand-100 text-ink-900 flex items-center justify-center mb-3">
               <Clock className="w-4 h-4" strokeWidth={1.5} />
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Response Time</h2>

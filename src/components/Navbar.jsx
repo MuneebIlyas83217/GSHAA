@@ -230,15 +230,15 @@ export default function Navbar() {
             ) : (
               <>
                 {user.shortlist?.length > 0 && (
-                  <Link to="/shortlist" className="inline-flex items-center gap-1.5 text-sm text-lavender-700 hover:text-purple-950 transition-colors duration-150 px-2 py-1.5 tabular-nums">
-                    <Bookmark className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
+                  <Link to="/shortlist" className="inline-flex items-center gap-1.5 text-sm text-lavender-700 hover:text-ink-900 transition-colors duration-150 px-2 py-1.5 tabular-nums">
+                    <Bookmark className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
                     <span>{user.shortlist.length}</span>
                   </Link>
                 )}
 
                 {user.companyId && (
-                  <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-purple-950 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
-                    <Building2 className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
+                  <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-ink-900 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
+                    <Building2 className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
                     Dashboard
                   </Link>
                 )}
@@ -251,8 +251,8 @@ export default function Navbar() {
                 )}
 
                 {!user.companyId && !isAdmin && (
-                  <Link to="/shortlist" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-purple-950 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
-                    <LayoutDashboard className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
+                  <Link to="/shortlist" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-ink-900 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
+                    <LayoutDashboard className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
                     My Account
                   </Link>
                 )}

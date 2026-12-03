@@ -13,7 +13,7 @@ const ink = {
   500: '#2f6579',
   600: '#1c4d60',
   700: '#113c4d',
-  800: '#082f40',
+  800: '#1e3a4c',
   900: '#042436',
   950: '#021a27',
 };
@@ -23,7 +23,7 @@ const rust = {
   100: '#f8e6dc',
   200: '#f0cfc0',
   300: '#e6b49e',
-  400: '#df9c7c',
+  400: '#ff875e',
   500: '#c25f37',
   600: '#b34a24',
   700: '#a0401d',
@@ -33,10 +33,10 @@ const rust = {
 
 const sand = {
   50:  '#fdf9f1',
-  100: '#faf3e6',
-  200: '#ede3d2',
-  300: '#decfb8',
-  400: '#c9b497',
+  100: '#f8f4ec',
+  200: '#f1ede6',
+  300: '#e2dcd2',
+  400: '#c9a57a',
   500: '#b49d7d',
   600: '#9a8465',
   700: '#6e6252',
@@ -44,27 +44,27 @@ const sand = {
 
 const muted = {
   50:  '#fbfaf6',
-  100: '#f5efe3',
-  200: '#e9dfcd',
+  100: '#f8f4ec',
+  200: '#f1ede6',
   300: '#dccfb8',
   400: '#c3b69e',
   500: '#b5653f',
-  600: '#7a8580',
-  700: '#5a6763',
-  800: '#3c4844',
-  900: '#222a27',
+  600: '#73787d',
+  700: '#5a6065',
+  800: '#3c4246',
+  900: '#222629',
 };
 
 const olive = {
-  50:  '#f2f7ef',
-  100: '#e4efe0',
-  200: '#c9ddc2',
-  400: '#86a87c',
-  500: '#5f8a55',
-  600: '#4c7345',
-  700: '#3d5c37',
-  800: '#30482c',
-  900: '#223620',
+  50:  '#eef7f2',
+  100: '#dceee4',
+  200: '#b9dcc9',
+  400: '#5ca382',
+  500: '#348763',
+  600: '#1f6e4a',
+  700: '#1f6e4a',
+  800: '#175438',
+  900: '#103b27',
 };
 
 export default {
@@ -78,6 +78,15 @@ export default {
         sand,
         muted,
         olive,
+        tertiary: {
+          DEFAULT: '#321d01',
+          container: '#4a3211',
+        },
+        brass: '#c9a57a',
+        brandError: {
+          DEFAULT: '#ba1a1a',
+          container: '#ffdad6',
+        },
         // Legacy token names remapped to the new palette so existing pages
         // inherit the theme without touching every component.
         cream: sand,

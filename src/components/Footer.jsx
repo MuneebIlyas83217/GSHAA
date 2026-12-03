@@ -91,7 +91,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-sand-300/70">
-          <span>© {new Date().getFullYear()} Gujranwala Software Houses Association · gsha.pk</span>
+          <span>© {new Date().getFullYear()} Gujranwala Software Houses Association · GSHA.pk</span>
           <span className="hidden sm:block">Free community-funded listing — Year 1</span>
         </div>
       </div>
