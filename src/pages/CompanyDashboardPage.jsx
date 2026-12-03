@@ -329,6 +329,34 @@ export default function CompanyDashboardPage() {
                   {['1-10','11-50','51-200','201-500','500+'].map(b => <option key={b}>{b}</option>)}
                 </select>
               </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Area *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Satellite Town, Model Town, GT Road"
+                  className={InputCls}
+                  value={company.locations?.[0]?.area || ''}
+                  onChange={e => {
+                    const first = { ...(company.locations?.[0] || { city: 'Gujranwala', isPrimary: true }), area: e.target.value };
+                    setCompany({ ...company, locations: [first, ...(company.locations?.slice(1) || [])] });
+                  }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Office Address *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Suite 12, IT Plaza, GT Road, Gujranwala"
+                  className={InputCls}
+                  value={company.locations?.[0]?.address || ''}
+                  onChange={e => {
+                    const first = { ...(company.locations?.[0] || { city: 'Gujranwala', isPrimary: true }), address: e.target.value };
+                    setCompany({ ...company, locations: [first, ...(company.locations?.slice(1) || [])] });
+                  }}
+                />
+              </div>
             </div>
             <div className="mt-4">
               <label className="block text-xs font-medium text-lavender-700 mb-1.5">Company Description</label>

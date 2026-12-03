@@ -378,14 +378,14 @@ export function RegisterCompanyPage() {
             <label className="block text-xs font-medium text-lavender-700 mb-1.5">City</label>
             <div className="w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-cream-50 text-ink-900 font-medium flex items-center justify-between">
               <span>Gujranwala</span>
-              <span className="text-[11px] text-lavender-600 font-normal">Verified during review</span>
+              {/* <span className="text-[11px] text-lavender-600 font-normal"></span> */}
             </div>
           </div>
 
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
             <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
             <span>
-              Our company is based in Gujranwala. I consent to GSHA storing and displaying our listing per the{' '}
+              I consent to GSHA storing and displaying our listing per the{' '}
               <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
               <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
             </span>
