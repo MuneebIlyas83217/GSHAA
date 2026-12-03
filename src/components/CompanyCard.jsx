@@ -14,13 +14,13 @@ export default function CompanyCard({ company }) {
   const locationLabel = primaryArea ? `${primaryArea}, Gujranwala` : (company.city || 'Gujranwala');
 
   return (
-    <div className="h-full group bg-white border border-cream-200 rounded-2xl p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between">
+    <div className="h-full group bg-white border border-cream-200 rounded-2xl p-3.5 sm:p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between">
       {/* Header row */}
       <div>
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Avatar */}
-            <div className="w-11 h-11 rounded-xl bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden">
               {company.logoUrl && !imgErr ? (
                 <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-xl" />
               ) : (
@@ -30,19 +30,19 @@ export default function CompanyCard({ company }) {
             <div className="min-w-0">
               <Link
                 to={`/companies/${company.slug}`}
-                className="font-semibold text-purple-950 text-base leading-snug hover:text-purple-700 transition-colors duration-150 line-clamp-1 block"
+                className="font-semibold text-purple-950 text-sm sm:text-base leading-snug hover:text-purple-700 transition-colors duration-150 line-clamp-1 block"
               >
                 {company.name}
               </Link>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-lavender-700 mt-1 tabular-nums">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} /> {locationLabel}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs text-lavender-700 mt-1 tabular-nums">
+                <span className="inline-flex items-center gap-1 truncate">
+                  <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {locationLabel}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.teamSizeBand}
+                  <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand}
                 </span>
                 {company.foundingYear && (
-                  <span className="inline-flex items-center gap-1">
+                  <span className="hidden sm:inline-flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.foundingYear}
                   </span>
                 )}
@@ -75,17 +75,17 @@ export default function CompanyCard({ company }) {
         </div>
 
         {/* Tagline */}
-        <p className="text-sm text-lavender-800/85 leading-relaxed line-clamp-2 mb-4">{company.tagline || company.description}</p>
+        <p className="text-xs sm:text-sm text-lavender-800/85 leading-relaxed line-clamp-2 mb-3 sm:mb-4">{company.tagline || company.description}</p>
 
         {/* Services */}
         {company.services?.length > 0 && (
-          <div className="mb-4">
-            <div className="text-xs font-medium text-lavender-700 mb-2">Services</div>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mb-3 sm:mb-4">
+            <div className="text-[11px] sm:text-xs font-medium text-lavender-700 mb-1.5 sm:mb-2">Services</div>
+            <div className="flex flex-wrap gap-1 sm:gap-1.5">
               {company.services.slice(0, 3).map((srv, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2.5 py-1 rounded-md font-medium tabular-nums"
+                  className="inline-flex items-center gap-1 bg-cream-50 border border-cream-200 text-purple-900 text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md font-medium tabular-nums"
                 >
                   {srv.name}
                 </span>
