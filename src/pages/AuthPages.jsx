@@ -173,6 +173,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [mfaRequired, setMfaRequired] = useState(false);
+  const [authMethod, setAuthMethod] = useState('otp');
+  const [otpPending, setOtpPending] = useState(null);
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -193,6 +195,15 @@ export function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault(); setError(''); setLoading(true);
     try {
+      if (authMethod === 'otp') {
+        const res = await apiFetch('/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ email })
+        });
+        toast.success('6-digit sign-in OTP sent to your email');
+        setOtpPending({ email: res.email, devOtp: res.devOtp });
+        return;
+      }
       const res = await apiFetch('/auth/login', {
         method: 'POST',
         body: JSON.stringify({
@@ -223,6 +234,17 @@ export function LoginPage() {
 
   const isBuyer = mode === 'buyer';
   const demoList = isBuyer ? BUYER_DEMO_ACCOUNTS : COMPANY_DEMO_ACCOUNTS;
+
+  if (otpPending) {
+    return (
+      <OtpVerificationStep
+        email={otpPending.email}
+        initialDevOtp={otpPending.devOtp}
+        accountLabel={isBuyer ? 'Buyer' : 'Company / Staff'}
+        redirectTo={isBuyer ? '/directory' : '/dashboard'}
+      />
+    );
+  }
 
   return (
     <FormCard
@@ -261,6 +283,17 @@ export function LoginPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
+          <span>Sign-in method</span>
+          <button
+            type="button"
+            onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
+            className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
+          >
+            {authMethod === 'otp' ? 'Use password instead' : 'Use passwordless Email OTP'}
+          </button>
+        </div>
+
         <FormInput
           label={isBuyer ? 'Buyer Email' : 'Business Email'}
           type="email"
@@ -269,9 +302,11 @@ export function LoginPage() {
           onChange={e => setEmail(e.target.value)}
           placeholder={isBuyer ? 'you@example.com' : 'you@company.pk'}
         />
-        <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
+        {authMethod === 'password' && (
+          <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
+        )}
 
-        {mfaRequired && (
+        {authMethod === 'password' && mfaRequired && (
           <div className="bg-lavender-100 border border-lavender-300 rounded-xl p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-purple-900 mb-2">
               <KeyRound className="w-3.5 h-3.5" /> Two-Factor Authentication Required
