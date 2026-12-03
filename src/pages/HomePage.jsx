@@ -109,62 +109,26 @@ export default function HomePage() {
     <div className="animate-fadein">
 
       {/* ─── ASYMMETRIC SPLIT HERO ─────────────────── */}
-      <section
-        className="relative overflow-hidden bg-ink-900 border-b border-ink-800"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 65% 70% at 88% 75%, rgba(160,64,29,0.28), rgba(223,156,124,0.12) 42%, transparent 72%), linear-gradient(125deg, #042436 0%, #072f44 58%, #0a3448 100%)',
-        }}
-      >
-        {/* Architectural grid, warmed by dusk horizon glow */}
+      <section className="relative overflow-hidden bg-ink-900 border-b border-ink-800">
+        {/* Gujranwala landmark background image */}
+        <img
+          src="/hero-gujranwala.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        />
+
+        {/* Deep #042436 blue-teal atmospheric overlay */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(253,249,241,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(253,249,241,0.045) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            maskImage: 'radial-gradient(ellipse at 72% 38%, black, transparent 76%)',
-            WebkitMaskImage: 'radial-gradient(ellipse at 72% 38%, black, transparent 76%)',
+            background:
+              'linear-gradient(105deg, rgba(4,36,54,0.93) 0%, rgba(4,36,54,0.82) 50%, rgba(4,36,54,0.64) 100%)',
           }}
         />
-        <div aria-hidden="true" className="absolute -top-32 right-[12%] h-80 w-80 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
-        <div aria-hidden="true" className="absolute -bottom-44 left-[-8%] h-96 w-96 rounded-full bg-rust-400/10 blur-3xl pointer-events-none" />
 
-        {/* Gujranwala Clock Tower & Sheranwala architectural silhouette */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 720 260"
-          preserveAspectRatio="xMaxYMax meet"
-          className="absolute right-0 bottom-0 w-[86%] max-w-4xl text-rust-200/[0.09] pointer-events-none"
-        >
-          <g fill="currentColor">
-            {/* Clock tower */}
-            <rect x="290" y="74" width="44" height="186" />
-            <path d="M294 74c0-18 18-32 18-32s18 14 18 32z" />
-            <rect x="310" y="28" width="4" height="16" />
-            <circle cx="312" cy="102" r="10" fill="#042436" fillOpacity="0.45" />
-            {/* Arched pavilion / gate */}
-            <path d="M400 132h130v128H400z" />
-            <path d="M435 260v-58a30 30 0 0 1 60 0v58z" fill="#042436" fillOpacity="0.4" />
-            <path d="M408 132c0-14 14-24 22-24s22 10 22 24z" />
-            <path d="M478 132c0-14 14-24 22-24s22 10 22 24z" />
-            <rect x="444" y="100" width="42" height="32" />
-            <path d="M444 100c0-16 21-28 21-28s21 12 21 28z" />
-            {/* Surrounding city skyline */}
-            <rect x="40" y="182" width="52" height="78" />
-            <rect x="104" y="152" width="40" height="108" />
-            <path d="M158 190v-26a28 28 0 0 1 56 0v26z" />
-            <rect x="162" y="190" width="48" height="70" />
-            <rect x="224" y="140" width="54" height="120" />
-            <rect x="344" y="158" width="48" height="102" />
-            <rect x="542" y="148" width="44" height="112" />
-            <rect x="596" y="168" width="58" height="92" />
-            <rect x="664" y="142" width="56" height="118" />
-          </g>
-        </svg>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
             {/* Left: Copy + Search */}
@@ -304,7 +268,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── NEUTRALITY NOTICE ─────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="bg-white border border-sand-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-ink-900 shadow-card">
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
@@ -320,7 +284,7 @@ export default function HomePage() {
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
             <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
@@ -351,7 +315,7 @@ export default function HomePage() {
 
       {/* ─── DIRECTORY PREVIEW (CAROUSEL) ─────────── */}
       <Reveal>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Listed Software Houses</h2>
             <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
@@ -434,7 +398,7 @@ export default function HomePage() {
 
       {/* ─── CTA BANNER ──────────────────────────── */}
       <Reveal>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="relative overflow-hidden bg-ink-900 rounded-2xl p-8 sm:p-12 border border-ink-800">
             <div aria-hidden="true" className="absolute -top-24 right-[-4%] h-64 w-64 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">

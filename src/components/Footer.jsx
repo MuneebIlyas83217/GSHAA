@@ -5,18 +5,13 @@ const SERVICES_LINKS = [
   ['Web Development', '/services/web-development'],
   ['Mobile App Development', '/services/mobile-app-development'],
   ['AI & Machine Learning', '/services/ai-machine-learning'],
-  ['E-Commerce & Shopify', '/services/ecommerce-shopify'],
   ['Cloud & DevOps', '/services/cloud-devops'],
 ];
 
 const GOVERNANCE_LINKS = [
   ['About Us', '/page/about-us'],
-  ['Verification Levels', '/page/verification-levels'],
-  ['Eligibility Criteria', '/page/eligibility'],
   ['Terms of Use', '/page/terms'],
   ['Privacy Policy', '/page/privacy'],
-  ['Code of Conduct', '/page/code-of-conduct'],
-  ['Review Policy', '/page/review-policy'],
   ['Contact Us', '/contact'],
 ];
 
