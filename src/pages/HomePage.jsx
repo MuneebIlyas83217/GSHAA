@@ -385,7 +385,7 @@ export default function HomePage() {
                       aria-selected={isActive}
                       className={`rotate-45 transition-all duration-300 ${
                         isActive
-                          ? 'w-3 h-3 bg-purple-700 shadow-[0_0_0_3px_rgba(160,64,29,0.22)] scale-110'
+                          ? 'w-3 h-3 bg-ink-900 shadow-[0_0_0_3px_rgba(4,36,54,0.22)] scale-110'
                           : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
                       }`}
                     />

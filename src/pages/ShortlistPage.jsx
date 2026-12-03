@@ -50,7 +50,7 @@ export default function ShortlistPage() {
           <Bookmark className="w-10 h-10 text-lavender-300 mx-auto mb-4" />
           <p className="font-bold text-purple-950 mb-1.5">No companies shortlisted yet</p>
           <p className="text-sm text-lavender-700 mb-6">Browse the directory and click the bookmark icon to save companies for later.</p>
-          <Link to="/directory" className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-sm font-bold transition-colors">
+          <Link to="/directory" className="inline-flex items-center gap-2 px-5 py-2.5 bg-ink-900 hover:bg-ink-800 text-sand-50 rounded-xl text-sm font-bold transition-colors">
             Browse Directory <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

@@ -122,7 +122,7 @@ export default function DirectoryPage() {
               <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
               Filters
               {activeFilterCount > 0 && (
-                <span className="bg-purple-700 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
+                <span className="bg-ink-900 text-sand-50 text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
                   {activeFilterCount}
                 </span>
               )}
@@ -259,7 +259,7 @@ export default function DirectoryPage() {
             <div className="bg-white border border-cream-200 rounded-2xl p-10 text-center shadow-card">
               <p className="font-bold text-purple-950 mb-1">No matching companies found</p>
               <p className="text-sm text-lavender-700 mb-5">Try clearing some filters or broadening your keyword.</p>
-              <button onClick={clearFilters} className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-sm font-semibold rounded-full transition-colors">
+              <button onClick={clearFilters} className="px-5 py-2.5 bg-ink-900 hover:bg-ink-800 text-sand-50 text-sm font-semibold rounded-full transition-colors">
                 Clear All Filters
               </button>
             </div>

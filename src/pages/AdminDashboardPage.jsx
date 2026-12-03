@@ -289,7 +289,7 @@ export default function AdminDashboardPage() {
             key={id}
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              tab === id ? 'bg-purple-700 text-white shadow-sm' : 'bg-white border border-cream-200 text-purple-900 hover:bg-cream-100'
+              tab === id ? 'bg-ink-900 text-sand-50 shadow-sm' : 'bg-white border border-cream-200 text-ink-900 hover:bg-cream-100'
             }`}
           >
             <Icon className="w-4 h-4" /> {label}
@@ -470,7 +470,7 @@ export default function AdminDashboardPage() {
                   <option value="service">Service Line</option>
                   <option value="product">Product Category</option>
                 </select>
-                <button type="submit" className="bg-purple-700 hover:bg-purple-600 text-white font-semibold px-4 py-2 rounded-xl transition-colors">Create Category</button>
+                <button type="submit" className="bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold px-4 py-2 rounded-xl transition-colors">Create Category</button>
               </form>
             </Card>
 
@@ -510,7 +510,7 @@ export default function AdminDashboardPage() {
           <h2 className="font-semibold text-purple-950">Bulk Import Software Houses (CSV)</h2>
           <p className="text-xs text-lavender-700">Required columns: <code className="font-mono bg-cream-100 px-1.5 py-0.5 rounded">name,email</code>. Optional: <code className="font-mono bg-cream-100 px-1.5 py-0.5 rounded">city,website,teamSizeBand,membershipStatus,tagline</code></p>
           <textarea rows={6} value={csvText} onChange={(e) => setCsvText(e.target.value)} className={`${InputCls} font-mono text-xs`} />
-          <button onClick={runCsvImport} className="bg-purple-700 hover:bg-purple-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors">Validate & Import CSV</button>
+          <button onClick={runCsvImport} className="bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold px-5 py-2.5 rounded-xl transition-colors">Validate & Import CSV</button>
         </Card>
       )}
 

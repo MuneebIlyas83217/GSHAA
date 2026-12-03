@@ -244,7 +244,7 @@ export default function Navbar() {
                 )}
 
                 {isAdmin && (
-                  <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3.5 py-2 rounded-full transition-colors duration-150">
+                  <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-ink-900 bg-ink-50 hover:bg-ink-100 border border-ink-200 px-3.5 py-2 rounded-full transition-colors duration-150">
                     <Shield className="w-4 h-4" strokeWidth={1.5} />
                     Admin
                   </Link>
@@ -270,7 +270,7 @@ export default function Navbar() {
 
           {/* Mobile toggle */}
           <button
-            className="lg:hidden p-2 rounded-lg text-purple-700 hover:text-purple-600 hover:bg-purple-50 transition-colors duration-150"
+            className="lg:hidden p-2 rounded-lg text-ink-900 hover:text-ink-700 hover:bg-sand-100 transition-colors duration-150"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
           >
@@ -294,7 +294,7 @@ export default function Navbar() {
                     className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
                   >
                     <span>{section.label}</span>
-                    <ChevronDown className={`w-4 h-4 text-purple-700 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 text-ink-900 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                   </button>
                   {expanded && (
                     <div className="pl-3 pr-1 py-1 space-y-0.5">
@@ -337,8 +337,8 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  {user.companyId && <Link to="/dashboard" className="block px-3 py-2.5 text-sm font-medium text-purple-700">Company Dashboard</Link>}
-                  {isAdmin && <Link to="/admin" className="block px-3 py-2.5 text-sm font-medium text-purple-700">Admin & Governance</Link>}
+                  {user.companyId && <Link to="/dashboard" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Company Dashboard</Link>}
+                  {isAdmin && <Link to="/admin" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Admin & Governance</Link>}
                   <button onClick={() => { logout(); toast.info('Signed out'); navigate('/'); }} className="block px-3 py-2.5 text-sm text-rose-600 font-medium">Sign Out</button>
                 </>
               )}

@@ -262,8 +262,8 @@ export default function CompanyDashboardPage() {
           <button key={id} onClick={() => setTab(id)}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
               tab === id
-                ? 'bg-purple-700 text-white shadow-sm'
-                : 'bg-white border border-cream-200 text-purple-900 hover:bg-cream-100'
+                ? 'bg-ink-900 text-sand-50 shadow-sm'
+                : 'bg-white border border-cream-200 text-ink-900 hover:bg-cream-100'
             }`}>
             <Icon className="w-4 h-4" /> {label}
           </button>
@@ -285,7 +285,7 @@ export default function CompanyDashboardPage() {
               </div>
               <div className="flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <label className="inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-600 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
+                  <label className="inline-flex items-center gap-1.5 bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
                     <ImageIcon className="w-3.5 h-3.5" />
                     Upload Logo Image
                     <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg" onChange={uploadLogoImage} className="hidden" />
@@ -363,7 +363,7 @@ export default function CompanyDashboardPage() {
                   <button type="button" key={ind} onClick={() => {
                     const next = active ? company.industries.filter(i => i !== ind) : [...(company.industries||[]), ind];
                     setCompany({ ...company, industries: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
+                  }} className={`tag border transition-colors ${active ? 'bg-ink-900 text-sand-50 border-ink-900' : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'}`}>
                     {ind}
                   </button>
                 );

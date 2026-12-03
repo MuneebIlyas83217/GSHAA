@@ -240,7 +240,7 @@ export function LoginPage() {
           type="button"
           onClick={() => switchMode('buyer')}
           className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            isBuyer ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-900 hover:bg-cream-50'
+            isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
           }`}
         >
           Buyer Sign In
@@ -249,7 +249,7 @@ export function LoginPage() {
           type="button"
           onClick={() => switchMode('company')}
           className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            !isBuyer ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-900 hover:bg-cream-50'
+            !isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
           }`}
         >
           Company / Staff
