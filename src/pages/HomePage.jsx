@@ -128,8 +128,8 @@ export default function HomePage() {
           }}
         />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-left">
 
             {/* Left: Copy + Search */}
             <div className="lg:col-span-7">
@@ -268,7 +268,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── NEUTRALITY NOTICE ─────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="bg-white border border-sand-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-ink-900 shadow-card">
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
@@ -284,7 +284,7 @@ export default function HomePage() {
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
             <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
@@ -315,7 +315,7 @@ export default function HomePage() {
 
       {/* ─── DIRECTORY PREVIEW (CAROUSEL) ─────────── */}
       <Reveal>
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Listed Software Houses</h2>
             <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
@@ -398,7 +398,7 @@ export default function HomePage() {
 
       {/* ─── CTA BANNER ──────────────────────────── */}
       <Reveal>
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="relative overflow-hidden bg-ink-900 rounded-2xl p-8 sm:p-12 border border-ink-800">
             <div aria-hidden="true" className="absolute -top-24 right-[-4%] h-64 w-64 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
