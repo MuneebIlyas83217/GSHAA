@@ -21,9 +21,9 @@ export default function Footer() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
 
         {/* Top grid */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-10 mb-12">
           {/* Brand */}
-          <div className="md:col-span-2">
+          <div className="col-span-2 md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
               <img
                 src="/gsha-logo-footer.png"
@@ -75,7 +75,7 @@ export default function Footer() {
           </div>
 
           {/* Join */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Join GSHA</div>
             <p className="text-xs text-sand-200/80 leading-relaxed mb-4">
               Software house based in Gujranwala? Get listed and start receiving buyer inquiries — free in Year 1.

@@ -118,51 +118,52 @@ export default function HomePage() {
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
 
-        {/* Deep #042436 blue-teal atmospheric overlay */}
+        {/* Deep #042436 blue-teal atmospheric overlay (lighter so landmark shows through) */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(105deg, rgba(4,36,54,0.93) 0%, rgba(4,36,54,0.82) 50%, rgba(4,36,54,0.64) 100%)',
+              'linear-gradient(105deg, rgba(4,36,54,0.82) 0%, rgba(4,36,54,0.62) 52%, rgba(4,36,54,0.38) 100%)',
           }}
         />
 
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-left">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
             {/* Left: Copy + Search */}
             <div className="lg:col-span-7">
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-medium text-sand-50 tracking-tightest leading-[1.08] mb-5 text-balance">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-medium text-sand-50 tracking-tightest leading-[1.08] mb-4 sm:mb-5 text-balance">
                 Discover verified software houses in Gujranwala
               </h1>
 
-              <p className="text-sand-200/85 text-base sm:text-lg max-w-xl mb-8 leading-relaxed">
+              <p className="text-sand-200/85 text-sm sm:text-lg max-w-xl mb-6 sm:mb-8 leading-relaxed">
                 Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
               </p>
 
               {/* Unified Search bar */}
-              <form onSubmit={handleSearch} className="max-w-xl bg-white rounded-xl p-1.5 shadow-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-muted-600 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+              <form onSubmit={handleSearch} className="max-w-xl bg-white rounded-xl p-1.5 shadow-lg flex items-center gap-1.5 sm:gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-muted-600 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
                   <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search companies, Laravel, Custom ERP, AI..."
-                    className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-transparent text-ink-900 placeholder-muted-600 focus:outline-none text-sm font-medium"
+                    placeholder="Search companies, Laravel, ERP, AI..."
+                    className="w-full pl-9 sm:pl-10 pr-2 sm:pr-3 py-2 sm:py-2.5 rounded-lg bg-transparent text-ink-900 placeholder-muted-600 focus:outline-none text-xs sm:text-sm font-medium"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="btn-press bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-5 py-2.5 rounded-lg text-sm shrink-0 shadow-sm"
+                  className="btn-press bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm shrink-0 shadow-sm"
                 >
-                  Search Directory
+                  <span className="sm:hidden">Search</span>
+                  <span className="hidden sm:inline">Search Directory</span>
                 </button>
               </form>
 
               {/* Trust row */}
-              <div className="flex flex-wrap gap-x-6 gap-y-3 mt-8 pt-6 border-t border-sand-200/15">
+              <div className="flex flex-wrap gap-x-5 gap-y-2.5 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-sand-200/15">
                 {[
                   { Icon: ShieldCheck, text: 'Verified Gujranwala presence' },
                   { Icon: Globe2,      text: 'Direct local & global inquiries' },
@@ -176,7 +177,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right: Live Directory Record Preview (3D animated) */}
+            {/* Right: Live Directory Record Preview (3D animated, compact) */}
             <div className="lg:col-span-5 hero-3d-stage">
               <div
                 onMouseMove={handleCardMove}
@@ -192,9 +193,9 @@ export default function HomePage() {
                         transition: 'transform 450ms var(--ease-out)',
                       }
                 }
-                className="hero-3d-float bg-white border border-cream-200 rounded-2xl p-6 shadow-[0_28px_70px_-18px_rgba(2,26,39,0.55),0_12px_30px_-8px_rgba(160,64,29,0.22)]"
+                className="hero-3d-float max-w-[390px] mx-auto lg:ml-auto lg:mr-0 bg-white border border-cream-200 rounded-2xl p-4 sm:p-5 shadow-[0_28px_70px_-18px_rgba(2,26,39,0.55),0_12px_30px_-8px_rgba(160,64,29,0.22)]"
               >
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-700 mb-4 pb-3 border-b border-sand-200">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-700 mb-3 pb-2.5 border-b border-sand-200">
                   <span className="font-semibold text-ink-900">Live registry record</span>
                   <span className="font-mono tabular-nums text-muted-700 normal-case">
                     {companies.length > 0 ? `${companies.length} active sample` : 'Loading…'}
@@ -203,29 +204,29 @@ export default function HomePage() {
 
                 {!featuredSample ? (
                   <div className="space-y-3">
+                    <div className="h-9 rounded-lg bg-cream-100" />
+                    <div className="h-16 rounded-lg bg-cream-100" />
                     <div className="h-10 rounded-lg bg-cream-100" />
-                    <div className="h-20 rounded-lg bg-cream-100" />
-                    <div className="h-12 rounded-lg bg-cream-100" />
                   </div>
                 ) : (
-                  <div className="hero-3d-layer bg-cream-50 border border-cream-200 rounded-xl p-5 text-purple-950 shadow-card">
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="hero-3d-layer bg-cream-50 border border-cream-200 rounded-xl p-4 text-purple-950 shadow-card">
+                    <div className="flex items-start justify-between gap-2.5 mb-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-purple-900 text-cream-50 font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
                           {featuredSample.logoUrl ? (
                             <img src={featuredSample.logoUrl} alt={featuredSample.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover" />
                           ) : null}
                           <span style={{ display: featuredSample.logoUrl ? 'none' : 'inline' }}>{featuredSample.name.slice(0, 2).toUpperCase()}</span>
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-purple-950 text-base truncate">{featuredSample.name}</div>
-                          <div className="flex items-center gap-3 text-xs text-lavender-700 mt-0.5 tabular-nums">
+                          <div className="font-semibold text-purple-950 text-sm truncate">{featuredSample.name}</div>
+                          <div className="flex items-center gap-2.5 text-[11px] text-lavender-700 mt-0.5 tabular-nums">
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                              <MapPin className="w-3 h-3" strokeWidth={1.5} />
                               {featuredSample.locations?.[0]?.area || featuredSample.city}
                             </span>
                             <span className="inline-flex items-center gap-1">
-                              <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
+                              <Users className="w-3 h-3" strokeWidth={1.5} />
                               {featuredSample.teamSizeBand}
                             </span>
                           </div>
@@ -234,22 +235,22 @@ export default function HomePage() {
                       <VerificationBadge level={featuredSample.verificationLevel} linkable={false} />
                     </div>
 
-                    <p className="text-xs text-lavender-800 leading-relaxed line-clamp-2 mb-4">
+                    <p className="text-xs text-lavender-800 leading-relaxed line-clamp-2 mb-3">
                       {featuredSample.tagline || featuredSample.description}
                     </p>
 
-                    <div className="flex flex-wrap gap-1.5 mb-4">
+                    <div className="flex flex-wrap gap-1.5 mb-3">
                       {(featuredSample.services || []).slice(0, 3).map((srv, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center bg-white border border-cream-200 text-purple-900 text-xs px-2.5 py-1 rounded-md font-medium"
+                          className="inline-flex items-center bg-white border border-cream-200 text-purple-900 text-[11px] px-2 py-0.5 rounded-md font-medium"
                         >
                           {srv.name}
                         </span>
                       ))}
                     </div>
 
-                    <div className="pt-3 border-t border-cream-200 flex items-center justify-between text-xs">
+                    <div className="pt-2.5 border-t border-cream-200 flex items-center justify-between text-xs">
                       <span className="text-lavender-700 font-medium">Direct inquiry enabled</span>
                       <Link
                         to={`/companies/${featuredSample.slug}`}
@@ -284,29 +285,29 @@ export default function HomePage() {
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
-            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
-              All companies <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
+            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
+            <Link to="/directory" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
+              All companies <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
             {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon }) => (
               <Link
                 key={slug}
                 to={`/services/${slug}`}
-                className="btn-press group flex items-center gap-4 bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl px-4 py-4 transition-all duration-150"
+                className="btn-press group flex items-center gap-2.5 sm:gap-4 bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl p-3 sm:px-4 sm:py-4 transition-all duration-150"
               >
-                <div className="w-11 h-11 rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 group-hover:border-rust-200 transition-colors duration-150 shrink-0">
-                  <Icon className="w-5 h-5" strokeWidth={1.5} />
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 group-hover:border-rust-200 transition-colors duration-150 shrink-0">
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-ink-900 group-hover:text-rust-700 transition-colors duration-150 leading-tight">{label}</div>
-                  <div className="text-xs text-muted-600 mt-1">Verified companies</div>
+                  <div className="text-xs sm:text-sm font-semibold text-ink-900 group-hover:text-rust-700 transition-colors duration-150 leading-tight truncate">{label}</div>
+                  <div className="text-[11px] sm:text-xs text-muted-600 mt-0.5 sm:mt-1 truncate">Verified companies</div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted-400 group-hover:text-rust-700 group-hover:translate-x-0.5 transition-all duration-150 shrink-0" strokeWidth={1.5} />
+                <ArrowRight className="hidden sm:block w-4 h-4 text-muted-400 group-hover:text-rust-700 group-hover:translate-x-0.5 transition-all duration-150 shrink-0" strokeWidth={1.5} />
               </Link>
             ))}
           </div>
@@ -315,11 +316,11 @@ export default function HomePage() {
 
       {/* ─── DIRECTORY PREVIEW (CAROUSEL) ─────────── */}
       <Reveal>
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Listed Software Houses</h2>
-            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
-              Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
+            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Listed Software Houses</h2>
+            <Link to="/directory" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
+              Full directory <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
             </Link>
           </div>
 

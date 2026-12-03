@@ -215,7 +215,7 @@ export default function DirectoryPage() {
         {/* Results column */}
         <div className="lg:col-span-3 space-y-5">
           {/* Search + sort bar */}
-          <div className="bg-white border border-cream-200 rounded-xl p-3.5 flex flex-col sm:flex-row gap-3 items-center shadow-card">
+          <div className="bg-white border border-cream-200 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center shadow-card">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 text-lavender-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -227,7 +227,7 @@ export default function DirectoryPage() {
               />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
               <span className="text-xs font-semibold text-lavender-700 whitespace-nowrap">Order:</span>
               <div className="relative">
                 <select
