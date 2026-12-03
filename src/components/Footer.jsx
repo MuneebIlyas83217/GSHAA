@@ -43,7 +43,7 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Service lines</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Services</div>
             <ul className="space-y-2.5">
               {SERVICES_LINKS.map(([label, to]) => (
                 <li key={to}>
