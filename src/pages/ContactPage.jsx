@@ -12,7 +12,7 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    document.title = 'Contact Us — GSHA Directory';
+    document.title = 'Contact Us — Gujranwala Software House Association';
   }, []);
 
   function handleSubmit(e) {

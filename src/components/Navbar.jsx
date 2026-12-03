@@ -169,8 +169,8 @@ export default function Navbar() {
               className="w-14 h-14 sm:w-16 sm:h-16 scale-125 object-contain shrink-0"
             />
             <div className="leading-none">
-              <div className="font-semibold text-purple-950 text-sm sm:text-base">GSHA Directory</div>
-              <div className="text-[11px] sm:text-xs text-lavender-700 mt-0.5">Gujranwala Software Houses</div>
+              <div className="font-semibold text-purple-950 text-sm sm:text-base">Gujranwala Software House Association</div>
+              <div className="text-[11px] sm:text-xs text-lavender-700 mt-0.5">Official IT Registry</div>
             </div>
           </Link>
 

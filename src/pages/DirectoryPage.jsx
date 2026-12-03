@@ -40,7 +40,7 @@ export default function DirectoryPage() {
     document.title = serviceSlug
       ? `${serviceSlug.replace(/-/g, ' ')} Companies in Gujranwala — GSHA`
       : citySlug
-      ? `Software Houses in ${citySlug} — GSHA Directory`
+      ? `Software Houses in ${citySlug} — Gujranwala Software House Association`
       : 'Browse Directory — GSHA Gujranwala';
 
     const params = new URLSearchParams();

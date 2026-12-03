@@ -32,7 +32,7 @@ export default function CookieConsentBanner() {
         </button>
       </div>
       <p className="text-xs text-sand-200/85 leading-relaxed mb-4">
-        GSHA Directory uses essential cookies for authentication and optional analytics to improve sector findability.{' '}
+        Gujranwala Software House Association uses essential cookies for authentication and optional analytics to improve sector findability.{' '}
         <Link to="/page/privacy" className="text-rust-300 underline underline-offset-2">Privacy Policy</Link>.
       </p>
       <div className="flex items-center gap-2">

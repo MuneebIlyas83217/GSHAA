@@ -24,7 +24,7 @@ export default function ContentPageView() {
 
   useEffect(() => {
     apiFetch(`/content/${slug}`)
-      .then(d => { setPage(d.page); document.title = `${d.page.title} — GSHA Directory`; })
+      .then(d => { setPage(d.page); document.title = `${d.page.title} — Gujranwala Software House Association`; })
       .catch(err => setError(err.message));
   }, [slug]);
 

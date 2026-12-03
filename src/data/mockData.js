@@ -506,7 +506,7 @@ GSHA provides four transparent verification levels so local and international bu
     slug: 'eligibility',
     title: 'Listing Eligibility Criteria',
     version: 1,
-    content: `## Who Can List on GSHA Directory?
+    content: `## Who Can List on Gujranwala Software House Association?
 
 - **Software & IT Focus**: The company must primarily provide software development, IT services, SaaS/software products, UI/UX, QA, or digital engineering.
 - **Based in Gujranwala**: The company must maintain an active office or engineering team in Gujranwala, Pakistan.
@@ -517,7 +517,7 @@ GSHA provides four transparent verification levels so local and international bu
     slug: 'terms',
     title: 'Terms of Use & Listing Rules',
     version: 1,
-    content: `## GSHA Directory Terms of Use
+    content: `## Gujranwala Software House Association Terms of Use
 
 1. **Accuracy of Listings**: Companies are responsible for keeping their services, products, team size, and contact details accurate. Material edits are held for moderator review.
 2. **Neutral Governance**: Governance committee members and moderators may never approve, reject, or edit their own company's listing.

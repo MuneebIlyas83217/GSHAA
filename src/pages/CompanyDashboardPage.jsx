@@ -83,7 +83,7 @@ export default function CompanyDashboardPage() {
   }
 
   useEffect(() => {
-    document.title = 'Company Dashboard — GSHA Directory';
+    document.title = 'Company Dashboard — Gujranwala Software House Association';
     loadAll();
   }, []);
 
