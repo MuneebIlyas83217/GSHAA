@@ -30,7 +30,7 @@ export default function HomePage() {
   const carouselRef = useRef(null);
   const navigate = useNavigate();
 
-  const totalSlides = companies.length > 0 ? Math.min(5, companies.length) + 1 : 0;
+  const totalSlides = companies.length > 0 ? Math.min(3, companies.length) + 1 : 0;
 
   function goToSlide(idx) {
     const el = carouselRef.current;
@@ -400,9 +400,11 @@ export default function HomePage() {
       {/* ─── CTA BANNER ──────────────────────────── */}
       <Reveal>
         <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+          
           <div className="relative overflow-hidden bg-ink-900 rounded-2xl p-8 sm:p-12 border border-ink-800">
             <div aria-hidden="true" className="absolute -top-24 right-[-4%] h-64 w-64 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+             
               <div className="max-w-2xl">
                 <div className="text-[11px] font-semibold tracking-[0.14em] uppercase text-sand-300 mb-2">
                   For Gujranwala software houses
