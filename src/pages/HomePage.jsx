@@ -110,61 +110,102 @@ export default function HomePage() {
 
       {/* ─── ASYMMETRIC SPLIT HERO ─────────────────── */}
       <section
-        className="bg-cream-50 border-b border-cream-200"
+        className="relative overflow-hidden bg-ink-900 border-b border-ink-800"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(11,11,14,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,11,14,0.035) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
+            'radial-gradient(ellipse 65% 70% at 88% 75%, rgba(160,64,29,0.28), rgba(223,156,124,0.12) 42%, transparent 72%), linear-gradient(125deg, #042436 0%, #072f44 58%, #0a3448 100%)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        {/* Architectural grid, warmed by dusk horizon glow */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(253,249,241,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(253,249,241,0.045) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse at 72% 38%, black, transparent 76%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at 72% 38%, black, transparent 76%)',
+          }}
+        />
+        <div aria-hidden="true" className="absolute -top-32 right-[12%] h-80 w-80 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
+        <div aria-hidden="true" className="absolute -bottom-44 left-[-8%] h-96 w-96 rounded-full bg-rust-400/10 blur-3xl pointer-events-none" />
+
+        {/* Gujranwala Clock Tower & Sheranwala architectural silhouette */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 720 260"
+          preserveAspectRatio="xMaxYMax meet"
+          className="absolute right-0 bottom-0 w-[86%] max-w-4xl text-rust-200/[0.09] pointer-events-none"
+        >
+          <g fill="currentColor">
+            {/* Clock tower */}
+            <rect x="290" y="74" width="44" height="186" />
+            <path d="M294 74c0-18 18-32 18-32s18 14 18 32z" />
+            <rect x="310" y="28" width="4" height="16" />
+            <circle cx="312" cy="102" r="10" fill="#042436" fillOpacity="0.45" />
+            {/* Arched pavilion / gate */}
+            <path d="M400 132h130v128H400z" />
+            <path d="M435 260v-58a30 30 0 0 1 60 0v58z" fill="#042436" fillOpacity="0.4" />
+            <path d="M408 132c0-14 14-24 22-24s22 10 22 24z" />
+            <path d="M478 132c0-14 14-24 22-24s22 10 22 24z" />
+            <rect x="444" y="100" width="42" height="32" />
+            <path d="M444 100c0-16 21-28 21-28s21 12 21 28z" />
+            {/* Surrounding city skyline */}
+            <rect x="40" y="182" width="52" height="78" />
+            <rect x="104" y="152" width="40" height="108" />
+            <path d="M158 190v-26a28 28 0 0 1 56 0v26z" />
+            <rect x="162" y="190" width="48" height="70" />
+            <rect x="224" y="140" width="54" height="120" />
+            <rect x="344" y="158" width="48" height="102" />
+            <rect x="542" y="148" width="44" height="112" />
+            <rect x="596" y="168" width="58" height="92" />
+            <rect x="664" y="142" width="56" height="118" />
+          </g>
+        </svg>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
             {/* Left: Copy + Search */}
             <div className="lg:col-span-7">
-             
-
-              <h1 className="text-4xl sm:text-5xl font-semibold text-purple-950 tracking-tightest leading-[1.08] mb-5 text-balance">
-                Discover{' '}
-                <span className="bg-gradient-to-r from-purple-700 via-purple-600 to-purple-500 bg-clip-text text-transparent">
-                  verified software houses
-                </span>{' '}
-                in Gujranwala
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-medium text-sand-50 tracking-tightest leading-[1.08] mb-5 text-balance">
+                Discover verified software houses in Gujranwala
               </h1>
 
-              <p className="text-lavender-700 text-base sm:text-lg max-w-xl mb-8 leading-relaxed">
-                The official B2B directory of Gujranwala's IT sector — vetted companies, transparent verification, and direct buyer inquiries. Community-governed, free in Year 1.
+              <p className="text-sand-200/85 text-base sm:text-lg max-w-xl mb-8 leading-relaxed">
+                Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
               </p>
 
-              {/* Search bar */}
-              <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 max-w-xl">
+              {/* Unified Search bar */}
+              <form onSubmit={handleSearch} className="max-w-xl bg-white rounded-xl p-1.5 shadow-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-lavender-600 absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+                  <Search className="w-4 h-4 text-muted-600 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
                   <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search companies, services, or stack"
-                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-cream-200 shadow-card text-purple-950 placeholder-lavender-600 focus:outline-none focus:ring-2 focus:ring-purple-600 text-sm font-medium"
+                    placeholder="Search companies, Laravel, Custom ERP, AI..."
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg bg-transparent text-ink-900 placeholder-muted-600 focus:outline-none text-sm font-medium"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="btn-press bg-purple-700 hover:bg-purple-600 text-white font-semibold px-6 py-3 rounded-full text-sm shrink-0 shadow-sm"
+                  className="btn-press bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-5 py-2.5 rounded-lg text-sm shrink-0 shadow-sm"
                 >
                   Search Directory
                 </button>
               </form>
 
               {/* Trust row */}
-              <div className="flex flex-wrap gap-6 mt-10 pt-8 border-t border-cream-200">
+              <div className="flex flex-wrap gap-x-6 gap-y-3 mt-8 pt-6 border-t border-sand-200/15">
                 {[
                   { Icon: ShieldCheck, text: 'Verified Gujranwala presence' },
                   { Icon: Globe2,      text: 'Direct local & global inquiries' },
                   { Icon: Info,        text: 'Neutral ordering — no paid placement' },
                 ].map(({ Icon, text }) => (
-                  <div key={text} className="flex items-center gap-2 text-sm text-lavender-700">
-                    <Icon className="w-4 h-4 text-purple-700 shrink-0" strokeWidth={1.5} />
+                  <div key={text} className="flex items-center gap-2 text-xs sm:text-sm text-sand-200/80">
+                    <Icon className="w-4 h-4 text-rust-300 shrink-0" strokeWidth={1.5} />
                     <span>{text}</span>
                   </div>
                 ))}
@@ -187,11 +228,11 @@ export default function HomePage() {
                         transition: 'transform 450ms var(--ease-out)',
                       }
                 }
-                className="hero-3d-float bg-white border border-purple-200/70 rounded-2xl p-6 shadow-[0_24px_60px_-12px_rgba(109,40,217,0.42),0_12px_30px_-8px_rgba(124,58,237,0.28)]"
+                className="hero-3d-float bg-white border border-cream-200 rounded-2xl p-6 shadow-[0_28px_70px_-18px_rgba(2,26,39,0.55),0_12px_30px_-8px_rgba(160,64,29,0.22)]"
               >
-                <div className="flex items-center justify-between text-xs text-lavender-700 mb-4 pb-3 border-b border-cream-200">
-                  <span className="font-medium text-purple-950">Live registry record</span>
-                  <span className="font-mono tabular-nums text-lavender-700">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-700 mb-4 pb-3 border-b border-sand-200">
+                  <span className="font-semibold text-ink-900">Live registry record</span>
+                  <span className="font-mono tabular-nums text-muted-700 normal-case">
                     {companies.length > 0 ? `${companies.length} active sample` : 'Loading…'}
                   </span>
                 </div>
@@ -263,43 +304,45 @@ export default function HomePage() {
       </section>
 
       {/* ─── NEUTRALITY NOTICE ─────────────────────── */}
-      <div className="bg-white border-b border-cream-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-purple-950">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="bg-white border border-sand-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-ink-900 shadow-card">
           <div className="flex items-center gap-2">
+            <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
             <span>
               <strong className="font-semibold">Neutral Ordering:</strong> Listings ordered alphabetically or by neutral rotation — zero paid placement, ratings, or rankings.
             </span>
           </div>
-          <Link to="/page/verification-levels" className="font-medium underline underline-offset-2 shrink-0 text-purple-700 hover:text-purple-900 transition-colors duration-150">
-            Learn more
+          <Link to="/directory" className="font-semibold shrink-0 text-rust-700 hover:text-rust-800 transition-colors duration-150">
+            Open full directory →
           </Link>
         </div>
       </div>
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="flex items-end justify-between mb-6">
-            <div>
-              <div className="text-xs font-medium text-lavender-700 mb-1">Browse by service line</div>
-              <h2 className="text-2xl font-semibold text-purple-950">Find by Specialisation</h2>
-            </div>
-            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
+            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
               All companies <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
-            {FEATURED_SERVICES.map(({ label, slug, Icon }) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon }) => (
               <Link
                 key={slug}
                 to={`/services/${slug}`}
-                className="btn-press group bg-white border border-cream-200 hover:border-lavender-400 rounded-xl p-3.5 text-center flex flex-col items-center gap-2"
+                className="btn-press group flex items-center gap-4 bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl px-4 py-4 transition-all duration-150"
               >
-                <div className="w-8 h-8 rounded-lg bg-cream-50 border border-cream-200 flex items-center justify-center text-lavender-700 group-hover:text-purple-700 group-hover:border-lavender-300 transition-colors duration-150">
-                  <Icon className="w-4 h-4" strokeWidth={1.5} />
+                <div className="w-11 h-11 rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 group-hover:border-rust-200 transition-colors duration-150 shrink-0">
+                  <Icon className="w-5 h-5" strokeWidth={1.5} />
                 </div>
-                <div className="text-xs font-medium text-purple-900 group-hover:text-purple-700 leading-tight">{label}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-ink-900 group-hover:text-rust-700 transition-colors duration-150 leading-tight">{label}</div>
+                  <div className="text-xs text-muted-600 mt-1">Verified companies</div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-muted-400 group-hover:text-rust-700 group-hover:translate-x-0.5 transition-all duration-150 shrink-0" strokeWidth={1.5} />
               </Link>
             ))}
           </div>
@@ -310,11 +353,8 @@ export default function HomePage() {
       <Reveal>
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <div className="flex items-end justify-between gap-4 mb-6">
-            <div>
-              <div className="text-xs font-medium text-lavender-700 mb-1">Alphabetical · Neutral ordering</div>
-              <h2 className="text-2xl font-semibold text-purple-950">Listed Software Houses</h2>
-            </div>
-            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors duration-150">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink-900 tracking-tight">Listed Software Houses</h2>
+            <Link to="/directory" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150">
               Full directory <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
@@ -346,21 +386,21 @@ export default function HomePage() {
                 {/* See More slide */}
                 <Link
                   to="/directory"
-                  className="group snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-purple-950 hover:bg-purple-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between text-white transition-colors duration-150 shadow-card"
+                  className="group snap-start shrink-0 w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-ink-900 hover:bg-ink-800 border border-white/10 rounded-2xl p-6 flex flex-col justify-between text-sand-50 transition-colors duration-150 shadow-card"
                 >
                   <div>
-                    <div className="w-11 h-11 rounded-full bg-purple-600/25 border border-purple-400/30 flex items-center justify-center mb-5">
-                      <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
+                    <div className="w-11 h-11 rounded-full bg-rust-700/25 border border-rust-400/30 flex items-center justify-center mb-5">
+                      <ArrowRight className="w-5 h-5 text-rust-300 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
                     </div>
-                    <h3 className="text-xl font-semibold text-white mb-2">
+                    <h3 className="font-display text-xl font-medium text-sand-50 mb-2">
                       Explore all listed companies
                     </h3>
-                    <p className="text-sm text-cream-200/80 leading-relaxed">
+                    <p className="text-sm text-sand-200/80 leading-relaxed">
                       Browse the complete GSHA directory, filter by services, stack, or verification level.
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-purple-400 group-hover:text-purple-300 mt-6">
+                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-rust-300 group-hover:text-rust-200 mt-6">
                     <span>See More</span>
                     <ArrowRight className="w-4 h-4 hover-nudge" strokeWidth={1.5} />
                   </div>
@@ -380,7 +420,7 @@ export default function HomePage() {
                       aria-selected={isActive}
                       className={`rotate-45 transition-all duration-300 ${
                         isActive
-                          ? 'w-3 h-3 bg-purple-700 shadow-[0_0_0_3px_rgba(124,58,237,0.22)] scale-110'
+                          ? 'w-3 h-3 bg-purple-700 shadow-[0_0_0_3px_rgba(160,64,29,0.22)] scale-110'
                           : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
                       }`}
                     />
@@ -395,23 +435,24 @@ export default function HomePage() {
       {/* ─── CTA BANNER ──────────────────────────── */}
       <Reveal>
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-          <div className="bg-purple-950 rounded-2xl p-8 sm:p-12 border border-white/10">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="relative overflow-hidden bg-ink-900 rounded-2xl p-8 sm:p-12 border border-ink-800">
+            <div aria-hidden="true" className="absolute -top-24 right-[-4%] h-64 w-64 rounded-full bg-rust-700/20 blur-3xl pointer-events-none" />
+            <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="max-w-2xl">
-                <div className="text-xs font-medium text-purple-400 mb-2">
+                <div className="text-[11px] font-semibold tracking-[0.14em] uppercase text-sand-300 mb-2">
                   For Gujranwala software houses
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-semibold text-white mb-2">
+                <h3 className="font-display text-2xl sm:text-3xl font-medium text-sand-50 mb-2">
                   Is your software house based in Gujranwala?
                 </h3>
-                <p className="text-cream-200/85 text-sm leading-relaxed">
+                <p className="text-sand-200/80 text-sm leading-relaxed">
                   Get verified, list your services and software products for free in Year 1, and start receiving direct buyer inquiries from local and international clients.
                 </p>
               </div>
               <div className="shrink-0">
                 <Link
                   to="/register-company"
-                  className="btn-press inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-3 rounded-full text-sm shadow-sm"
+                  className="btn-press inline-flex items-center gap-2 bg-rust-700 hover:bg-rust-600 text-sand-50 font-semibold px-6 py-3 rounded-lg text-sm shadow-sm"
                 >
                   Register Your Company
                   <ChevronRight className="w-4 h-4" strokeWidth={1.5} />

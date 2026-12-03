@@ -112,7 +112,7 @@ export default function Navbar() {
 
         {isOpen && (
           <div className={`absolute left-0 top-full pt-2 z-50 ${wide ? 'w-72' : 'w-60'}`}>
-            <div className="bg-white/95 backdrop-blur-xl border border-cream-200 rounded-2xl p-2 shadow-[0_18px_42px_-12px_rgba(11,11,14,0.16),0_6px_18px_-6px_rgba(109,40,217,0.12)] animate-fadein">
+            <div className="bg-white/95 backdrop-blur-xl border border-cream-200 rounded-2xl p-2 shadow-[0_18px_42px_-12px_rgba(4,36,54,0.16),0_6px_18px_-6px_rgba(160,64,29,0.10)] animate-fadein">
               <div className="space-y-0.5">
                 {items.map(([itemLabel, to]) => (
                   <Link
@@ -157,9 +157,9 @@ export default function Navbar() {
       <div
         style={{
           background:
-            'linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(244,245,247,0.64) 55%, rgba(237,233,254,0.62) 100%)',
+            'linear-gradient(135deg, rgba(253,249,241,0.94) 0%, rgba(250,243,230,0.84) 55%, rgba(240,207,192,0.58) 100%)',
         }}
-        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(11,11,14,0.14),0_4px_16px_-6px_rgba(109,40,217,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
+        className="pointer-events-auto max-w-7xl mx-auto px-4 sm:px-6 backdrop-blur-xl backdrop-saturate-150 border-y border-x-0 md:border border-white/80 ring-1 ring-black/5 shadow-[0_12px_36px_-12px_rgba(4,36,54,0.16),0_4px_16px_-6px_rgba(160,64,29,0.10),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-none md:rounded-full transition-[border-radius] duration-200"
       >
         <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
 
@@ -216,18 +216,15 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-2.5">
             {!user ? (
               <>
-                <Link to="/login?type=buyer" className="text-sm font-medium text-lavender-700 hover:text-purple-950 px-2.5 py-1.5 transition-colors duration-150">
+                <Link
+                  to="/login?type=buyer"
+                  className="btn-press text-sm font-medium text-ink-900 hover:bg-sand-100 border border-sand-200 bg-white px-3.5 py-2 rounded-lg transition-colors duration-150"
+                >
                   Sign In
                 </Link>
                 <Link
-                  to="/register-buyer"
-                  className="btn-press text-sm font-medium text-purple-950 hover:bg-cream-100 border border-cream-200 px-3.5 py-2 rounded-full transition-colors duration-150"
-                >
-                  Buyer Sign Up
-                </Link>
-                <Link
                   to="/register-company"
-                  className="btn-press inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm px-4 py-2 rounded-full shadow-sm"
+                  className="btn-press inline-flex items-center gap-1.5 bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold text-sm px-4 py-2 rounded-lg shadow-sm"
                 >
                   List Your Company
                 </Link>
@@ -337,8 +334,8 @@ export default function Navbar() {
                 <>
                   <Link to="/login?type=buyer" className="block px-3 py-2.5 text-sm font-medium text-purple-900">Buyer Sign In</Link>
                   <Link to="/login?type=company" className="block px-3 py-2.5 text-sm font-medium text-purple-900">Company / Staff Sign In</Link>
-                  <Link to="/register-buyer" className="block text-center border border-cream-200 text-purple-950 font-medium py-2.5 rounded-full text-sm">Buyer Sign Up</Link>
-                  <Link to="/register-company" className="block text-center bg-purple-700 hover:bg-purple-600 text-white font-semibold py-2.5 rounded-full text-sm">List Your Company</Link>
+                  <Link to="/register-buyer" className="block text-center border border-sand-200 text-ink-900 font-medium py-2.5 rounded-lg text-sm">Buyer Sign Up</Link>
+                  <Link to="/register-company" className="block text-center bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold py-2.5 rounded-lg text-sm">List Your Company</Link>
                 </>
               ) : (
                 <>

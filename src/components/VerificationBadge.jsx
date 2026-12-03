@@ -4,22 +4,22 @@ import { Link } from 'react-router-dom';
 const CONFIG = {
   association_member: {
     label: 'Association Member',
-    classes: 'text-sage-700',
+    classes: 'text-sage-800 bg-sage-50 border-sage-200',
     dot: 'bg-sage-500',
   },
   business_verified: {
     label: 'Business Verified',
-    classes: 'text-purple-800',
+    classes: 'text-purple-800 bg-purple-50 border-purple-200',
     dot: 'bg-purple-700',
   },
   email_verified: {
     label: 'Email Verified',
-    classes: 'text-lavender-700',
+    classes: 'text-lavender-700 bg-cream-100 border-cream-200',
     dot: 'bg-lavender-500',
   },
   unverified: {
     label: 'Unverified',
-    classes: 'text-lavender-600',
+    classes: 'text-lavender-600 bg-cream-50 border-cream-200',
     dot: 'bg-cream-300',
   },
 };
@@ -29,7 +29,7 @@ export default function VerificationBadge({ level = 'unverified', linkable = tru
 
   const badge = (
     <span
-      className={`inline-flex items-center gap-1.5 text-xs font-medium ${item.classes}`}
+      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${item.classes}`}
       title="Click to view GSHA verification criteria"
     >
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.dot}`} />
@@ -39,7 +39,7 @@ export default function VerificationBadge({ level = 'unverified', linkable = tru
 
   if (!linkable) return badge;
   return (
-    <Link to="/page/verification-levels" className="hover:opacity-80 transition-opacity duration-150">
+    <Link to="/page/verification-levels" className="inline-flex hover:opacity-80 transition-opacity duration-150">
       {badge}
     </Link>
   );
