@@ -374,7 +374,13 @@ export function RegisterCompanyPage() {
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <FormInput label="Company Name" required {...F('companyName')} placeholder="e.g. Techmentor" />
           <FormInput label="Business Email" type="email" required {...F('email')} placeholder="you@company.pk" />
-          <FormInput label="City" required {...F('city')} placeholder="Gujranwala" />
+          <div>
+            <label className="block text-xs font-medium text-lavender-700 mb-1.5">City</label>
+            <div className="w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-cream-50 text-ink-900 font-medium flex items-center justify-between">
+              <span>Gujranwala</span>
+              <span className="text-[11px] text-lavender-600 font-normal">Verified during review</span>
+            </div>
+          </div>
 
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
             <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
