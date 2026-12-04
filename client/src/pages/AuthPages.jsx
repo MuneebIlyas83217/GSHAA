@@ -529,18 +529,7 @@ export function LoginPage() {
           placeholder={isBuyer ? 'you@example.com' : 'you@company.pk'}
         />
         {authMethod === 'password' && (
-          <>
-            <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
-            <div className="flex justify-end -mt-2">
-              <button
-                type="button"
-                onClick={() => { setError(''); setForgotOpen(true); }}
-                className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
-              >
-                Forgot password?
-              </button>
-            </div>
-          </>
+          <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
         )}
 
         {authMethod === 'password' && mfaRequired && (
@@ -567,6 +556,16 @@ export function LoginPage() {
           {loading ? 'Signing in…' : isBuyer ? 'Sign In as Buyer' : 'Sign In as Company / Staff'}
         </button>
       </form>
+
+      <div className="mt-3 text-center">
+        <button
+          type="button"
+          onClick={() => { setError(''); setForgotOpen(true); }}
+          className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
+        >
+          Forgot password?
+        </button>
+      </div>
 
       <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between items-center text-xs font-semibold">
         {isBuyer ? (
