@@ -5,6 +5,27 @@ import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
 
+const SERVICE_LABELS = {
+  'web-development': 'Web Development',
+  'mobile-app-development': 'Mobile App Development',
+  'ai-machine-learning': 'AI & Machine Learning',
+  'ecommerce-shopify': 'E-Commerce & Shopify',
+  'custom-erp-saas': 'Custom ERP & SaaS',
+  'cloud-devops': 'Cloud & DevOps',
+  'ui-ux-design': 'UI/UX Design',
+  'qa-software-testing': 'QA & Software Testing',
+  'seo-digital-marketing': 'SEO & Digital Marketing',
+};
+
+function formatServiceTitle(slug) {
+  if (!slug) return '';
+  if (SERVICE_LABELS[slug]) return SERVICE_LABELS[slug];
+  return slug
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
 export default function DirectoryPage() {
   const { serviceSlug, productSlug, citySlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,7 +59,7 @@ export default function DirectoryPage() {
 
   useEffect(() => {
     document.title = serviceSlug
-      ? `${serviceSlug.replace(/-/g, ' ')} Companies in Gujranwala — GSHA`
+      ? `${formatServiceTitle(serviceSlug)} Companies in Gujranwala — GSHA`
       : citySlug
       ? `Software Houses in ${citySlug} — Gujranwala Software House Association`
       : 'Browse Directory — GSHA Gujranwala';
@@ -66,7 +87,7 @@ export default function DirectoryPage() {
     setQ(''); setService(''); setProductCategory(''); setIndustry('');
     setLocation(''); setTechnology(''); setTeamSize(''); setVerificationLevel('');
     setSort('alphabetical'); setSearchParams({});
-    toast.info('Filters reset');
+    toast('Filters reset');
   }
 
   const SelectField = ({ label, value, onChange, options, placeholder }) => (
@@ -95,7 +116,7 @@ export default function DirectoryPage() {
       {/* Page header */}
       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-5">
         <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 tracking-tight">
-          {serviceSlug ? `${serviceSlug.replace(/-/g, ' ')} — Gujranwala Directory` : 'Gujranwala Software Houses Directory'}
+          {serviceSlug ? `${formatServiceTitle(serviceSlug)} — Gujranwala Directory` : 'Gujranwala Software Houses Directory'}
         </h1>
         <span className="text-xs sm:text-sm font-medium text-lavender-700 tabular-nums">
           {results.total} {results.total === 1 ? 'company' : 'companies'}
