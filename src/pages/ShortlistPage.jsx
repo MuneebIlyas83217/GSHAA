@@ -7,16 +7,16 @@ import { apiFetch, getToken, apiUrl } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
 
 export default function ShortlistPage() {
-  const { user } = useAuth();
+  const { user, shortlist } = useAuth();
   const [companies, setCompanies] = useState([]);
 
   useEffect(() => {
-    if (!user?.shortlist?.length) { setCompanies([]); return; }
+    if (!shortlist?.length) { setCompanies([]); return; }
     apiFetch('/companies?limit=50').then(d => {
-      const savedIds = new Set(user.shortlist.map(String));
+      const savedIds = new Set(shortlist.map(String));
       setCompanies((d.companies||[]).filter(c => savedIds.has(String(c._id))));
     }).catch(() => {});
-  }, [user]);
+  }, [shortlist]);
 
   async function handleExport() {
     const res = await fetch(apiUrl('/auth/export-data'), { headers: { Authorization: `Bearer ${getToken()}` } });

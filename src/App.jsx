@@ -54,14 +54,7 @@ export default function App() {
               <Route path="/register-company" element={<RegisterCompanyPage />} />
               <Route path="/register-buyer" element={<RegisterBuyerPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route
-                path="/shortlist"
-                element={
-                  <ProtectedRoute>
-                    <ShortlistPage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/shortlist" element={<ShortlistPage />} />
               <Route
                 path="/dashboard"
                 element={

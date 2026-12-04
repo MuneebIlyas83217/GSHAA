@@ -35,7 +35,7 @@ const ABOUT_POLICY_LINKS = [
 ];
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, shortlist, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileSection, setMobileSection] = useState(null);
@@ -214,6 +214,12 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-2.5">
             {!user ? (
               <>
+                {shortlist?.length > 0 && (
+                  <Link to="/shortlist" className="inline-flex items-center gap-1.5 text-sm text-lavender-700 hover:text-ink-900 transition-colors duration-150 px-2 py-1.5 tabular-nums">
+                    <Bookmark className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
+                    <span>{shortlist.length}</span>
+                  </Link>
+                )}
                 <Link
                   to="/login?type=buyer"
                   className="btn-press text-sm font-medium text-ink-900 hover:bg-sand-100 border border-sand-200 bg-white px-3.5 py-2 rounded-lg transition-colors duration-150"
@@ -229,10 +235,10 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                {user.shortlist?.length > 0 && (
+                {shortlist?.length > 0 && (
                   <Link to="/shortlist" className="inline-flex items-center gap-1.5 text-sm text-lavender-700 hover:text-ink-900 transition-colors duration-150 px-2 py-1.5 tabular-nums">
                     <Bookmark className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
-                    <span>{user.shortlist.length}</span>
+                    <span>{shortlist.length}</span>
                   </Link>
                 )}
 

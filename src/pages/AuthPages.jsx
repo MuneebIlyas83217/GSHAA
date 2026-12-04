@@ -400,6 +400,7 @@ export function LoginPage() {
     setMode(nextMode);
     setError('');
     setMfaRequired(false);
+    if (nextMode === 'buyer') setAuthMethod('otp');
     setSearchParams({ type: nextMode });
   }
 
@@ -509,16 +510,18 @@ export function LoginPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
-          <span>Sign-in method</span>
-          <button
-            type="button"
-            onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
-            className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
-          >
-            {authMethod === 'otp' ? 'Use password instead' : 'Use passwordless Email OTP'}
-          </button>
-        </div>
+        {!isBuyer && (
+          <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
+            <span>Sign-in method</span>
+            <button
+              type="button"
+              onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
+              className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
+            >
+              {authMethod === 'otp' ? 'Use password instead' : 'Use passwordless Email OTP'}
+            </button>
+          </div>
+        )}
 
         <FormInput
           label={isBuyer ? 'Buyer Email' : 'Business Email'}
@@ -677,7 +680,7 @@ export function RegisterCompanyPage() {
 }
 
 export function RegisterBuyerPage() {
-  const [form, setForm] = useState({ name:'', email:'', password:'', consentGiven:false });
+  const [form, setForm] = useState({ name:'', email:'', consentGiven:false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
@@ -715,7 +718,6 @@ export function RegisterBuyerPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormInput label="Full Name" required {...F('name')} placeholder="Your full name" />
         <FormInput label="Buyer Email" type="email" required {...F('email')} placeholder="you@example.com" />
-        <FormInput label="Password" type="password" required minLength={6} {...F('password')} placeholder="Min 6 characters" />
         <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
           <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
           <span>I agree to the GSHA Terms and Privacy Policy.</span>

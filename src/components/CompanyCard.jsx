@@ -6,9 +6,9 @@ import VerificationBadge from './VerificationBadge';
 import { useAuth } from '../context/useAuth';
 
 export default function CompanyCard({ company }) {
-  const { user, toggleShortlist } = useAuth();
+  const { shortlist, toggleShortlist } = useAuth();
   const [imgErr, setImgErr] = useState(false);
-  const isSaved = user?.shortlist?.some((id) => String(id) === String(company._id));
+  const isSaved = shortlist?.some((id) => String(id) === String(company._id));
 
   const primaryArea = company.locations?.[0]?.area || '';
   const locationLabel = primaryArea ? `${primaryArea}, Gujranwala` : (company.city || 'Gujranwala');
@@ -50,23 +50,21 @@ export default function CompanyCard({ company }) {
             </div>
           </div>
 
-          {/* Shortlist */}
-          {user && (
-            <button
-              onClick={async () => {
-                await toggleShortlist(company._id);
-                toast.success(isSaved ? `Removed ${company.name} from shortlist` : `Saved ${company.name} to shortlist`);
-              }}
-              className={`btn-press p-1.5 rounded-lg border shrink-0 ${
-                isSaved
-                  ? 'bg-lavender-100 border-lavender-300 text-purple-700'
-                  : 'border-cream-200 text-lavender-500 hover:border-lavender-300 hover:text-purple-700'
-              }`}
-              title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
-            >
-              <Bookmark className="w-4 h-4" strokeWidth={1.5} fill={isSaved ? 'currentColor' : 'none'} />
-            </button>
-          )}
+          {/* Shortlist (available to guests & signed-in buyers) */}
+          <button
+            onClick={async () => {
+              await toggleShortlist(company._id);
+              toast.success(isSaved ? `Removed ${company.name} from shortlist` : `Saved ${company.name} to shortlist`);
+            }}
+            className={`btn-press p-1.5 rounded-lg border shrink-0 ${
+              isSaved
+                ? 'bg-lavender-100 border-lavender-300 text-purple-700'
+                : 'border-cream-200 text-lavender-500 hover:border-lavender-300 hover:text-purple-700'
+            }`}
+            title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
+          >
+            <Bookmark className="w-4 h-4" strokeWidth={1.5} fill={isSaved ? 'currentColor' : 'none'} />
+          </button>
         </div>
 
         {/* Badge */}
