@@ -10,12 +10,10 @@ function normalizeBase(value) {
 
   try {
     const url = new URL(withoutTrailingSlash);
-    // A bare host such as https://gsha-server.vercel.app is the API origin,
-    // not the API base. All routes live under /api, so add it automatically.
-    if (url.pathname === '' || url.pathname === '/') {
-      url.pathname = '/api';
-      return url.toString().replace(/\/+$/, '');
-    }
+    // A bare origin (e.g. https://gsha-server.vercel.app) means the API is hosted
+    // elsewhere. Route through this deployment's own /api proxy (see vercel.json)
+    // so requests stay same-origin and CORS cannot block them.
+    if (url.pathname === '' || url.pathname === '/') return '/api';
     return withoutTrailingSlash;
   } catch {
     return withoutTrailingSlash;
