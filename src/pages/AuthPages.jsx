@@ -641,7 +641,7 @@ export function LoginPage() {
           disabled={loading}
           className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm mt-2 disabled:opacity-60"
         >
-          {loading ? 'Signing in…' : isBuyer ? 'Continue with email code' : 'Sign In as Company / Staff'}
+          {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
 
@@ -809,7 +809,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
               </span>
             </label>
             <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
-              {loading ? 'Sending email code…' : 'Continue with email code'}
+              {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
         </>
@@ -837,7 +837,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
             </span>
           </label>
           <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
-            {loading ? 'Sending OTP…' : 'Sign Up & Send Email OTP'}
+            {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
       )}

@@ -61,6 +61,7 @@ export default function CompanyDashboardPage() {
   const [docFile, setDocFile] = useState(null);
   const [noteInputs, setNoteInputs] = useState({});
   const [notifPrefs, setNotifPrefs] = useState(user?.notificationPrefs || { emailOnInquiry: true, emailOnModeration: true, weeklyDigest: false });
+  const [onboardingSkipped, setOnboardingSkipped] = useState(() => localStorage.getItem('gsha_onboarding_skipped') === 'true');
 
   async function loadAll() {
     try {
@@ -219,6 +220,29 @@ export default function CompanyDashboardPage() {
     { id: 'settings',     label: 'Settings & Privacy',    Icon: Settings },
   ];
 
+  const profileTasks = [
+    { id: 'phone',    label: 'Phone',     done: Boolean(company.phone?.trim()) },
+    { id: 'website',  label: 'Website',   done: Boolean(company.website?.trim()) },
+    { id: 'tagline',  label: 'Tagline',   done: Boolean(company.tagline?.trim()) },
+    { id: 'logo',     label: 'Logo',      done: Boolean(company.logoUrl?.trim()) },
+    { id: 'services', label: 'Services',  done: Boolean(company.services?.length > 0) },
+    { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSize?.trim()) },
+    { id: 'location', label: 'Location',  done: Boolean(company.address?.trim() || company.city?.trim()) },
+  ];
+  const completedTasks = profileTasks.filter(t => t.done).length;
+  const profilePercent = Math.round((completedTasks / profileTasks.length) * 100);
+
+  function skipOnboarding() {
+    localStorage.setItem('gsha_onboarding_skipped', 'true');
+    setOnboardingSkipped(true);
+  }
+
+  function resumeOnboarding() {
+    localStorage.removeItem('gsha_onboarding_skipped');
+    setOnboardingSkipped(false);
+    setTab('profile');
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
       {/* Page header */}
@@ -227,8 +251,8 @@ export default function CompanyDashboardPage() {
           <SectionTitle>Company dashboard</SectionTitle>
           <h1 className="text-2xl font-semibold text-purple-950">{company.name}</h1>
           <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-medium">
-            <span className={statusColors[company.listingStatus] || 'text-purple-800'}>
-              {company.listingStatus.replace(/_/g, ' ')}
+            <span className={`px-2.5 py-0.5 rounded-full bg-cream-100 border border-cream-200 capitalize ${statusColors[company.listingStatus] || 'text-purple-800'}`}>
+              {company.listingStatus === 'pending_review' ? 'Pending review' : company.listingStatus.replace(/_/g, ' ')}
             </span>
             <VerificationBadge level={company.verificationLevel} />
             <span className="text-lavender-700">
@@ -236,7 +260,63 @@ export default function CompanyDashboardPage() {
             </span>
           </div>
         </div>
+        {onboardingSkipped && completedTasks < profileTasks.length && (
+          <Btn variant="ghost" onClick={resumeOnboarding} className="text-xs">
+            Resume profile setup ({completedTasks}/{profileTasks.length})
+          </Btn>
+        )}
       </div>
+
+      {/* Post-signup Complete your profile checklist */}
+      {!onboardingSkipped && completedTasks < profileTasks.length && (
+        <Card className="p-5 sm:p-6 mb-6 border-purple-200 bg-gradient-to-br from-white to-cream-50">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-base font-semibold text-purple-950">Complete your profile</h2>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  {company.listingStatus === 'pending_review' ? 'Pending review' : company.listingStatus.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <p className="text-xs text-lavender-700 mt-1">
+                Finish these details so buyers can discover and contact your software house ({completedTasks} of {profileTasks.length} completed · {profilePercent}%).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={skipOnboarding}
+              className="text-xs font-semibold text-lavender-700 hover:text-purple-900 underline underline-offset-2"
+            >
+              Skip for now
+            </button>
+          </div>
+
+          <div className="w-full h-2 bg-cream-200 rounded-full overflow-hidden mb-4">
+            <div
+              className="h-full bg-purple-700 rounded-full transition-all duration-300"
+              style={{ width: `${profilePercent}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            {profileTasks.map(task => (
+              <button
+                key={task.id}
+                type="button"
+                onClick={() => setTab('profile')}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium text-left transition-colors ${
+                  task.done
+                    ? 'bg-sage-50 border-sage-200 text-sage-800'
+                    : 'bg-white border-cream-200 text-purple-900 hover:border-purple-300'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${task.done ? 'text-sage-600' : 'text-lavender-400'}`} />
+                <span className="truncate">{task.label}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* Pending edits alert */}
       {company.hasPendingEdits && (
