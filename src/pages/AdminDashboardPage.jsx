@@ -201,7 +201,7 @@ export default function AdminDashboardPage() {
   async function runCsvImport() {
     try {
       const res = await apiFetch('/admin/import-csv', { method: 'POST', body: JSON.stringify({ csvText }) });
-      setMsg({ type: 'success', text: `Imported ${res.importedCount} companies. Errors: ${res.errors.length}` });
+      setMsg({ type: 'success', text: `Imported ${res.importedCount ?? 0} companies. Errors: ${res.errors?.length || 0}` });
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     }
