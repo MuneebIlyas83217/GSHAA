@@ -1,9 +1,28 @@
 // In production the API is deployed alongside the frontend on Vercel, so the
 // same-origin `/api` base works by default. Set VITE_API_URL only when the backend
 // is hosted separately (for example `https://gsha-api.onrender.com/api`).
-const configuredBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+function normalizeBase(value) {
+  const raw = (value || '').trim();
+  if (!raw) return '/api';
 
-export const API_BASE = configuredBase || '/api';
+  const withoutTrailingSlash = raw.replace(/\/+$/, '');
+  if (withoutTrailingSlash.startsWith('/')) return withoutTrailingSlash;
+
+  try {
+    const url = new URL(withoutTrailingSlash);
+    // A bare host such as https://gsha-server.vercel.app is the API origin,
+    // not the API base. All routes live under /api, so add it automatically.
+    if (url.pathname === '' || url.pathname === '/') {
+      url.pathname = '/api';
+      return url.toString().replace(/\/+$/, '');
+    }
+    return withoutTrailingSlash;
+  } catch {
+    return withoutTrailingSlash;
+  }
+}
+
+export const API_BASE = normalizeBase(import.meta.env.VITE_API_URL);
 
 export function getToken() {
   return localStorage.getItem('gsha_token');

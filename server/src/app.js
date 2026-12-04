@@ -26,7 +26,7 @@ app.set('trust proxy', 1);
 function allowedOrigins() {
   const origins = (process.env.CLIENT_URL || '')
     .split(',')
-    .map((value) => value.trim())
+    .map((value) => value.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   // Vercel provides the deployment hostname automatically.
