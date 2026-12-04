@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2
 } from 'lucide-react';
-import { apiFetch, getToken } from '../utils/api';
+import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 
@@ -368,10 +368,10 @@ export default function AdminDashboardPage() {
                         <div className="text-xs text-lavender-700">
                           Doc #: {v.documentNumber || 'N/A'} · Domain match: {v.domainMatchChecked ? 'Yes' : 'No'} ·{' '}
                           <a
-                            href={`/api/verification/document/${v._id}`}
+                            href={apiUrl(`/verification/document/${v._id}`)}
                             onClick={async (e) => {
                               e.preventDefault();
-                              const res = await fetch(`/api/verification/document/${v._id}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+                              const res = await fetch(apiUrl(`/verification/document/${v._id}`), { headers: { Authorization: `Bearer ${getToken()}` } });
                               const blob = await res.blob();
                               window.open(URL.createObjectURL(blob), '_blank');
                             }}
