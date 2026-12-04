@@ -1,98 +1,327 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Scale,
+  BadgeCheck,
+  Mail,
+  Phone,
+  MapPin,
+  ChevronDown,
+  MessageCircle,
+  Linkedin,
+  Facebook,
+} from 'lucide-react';
 
 const SERVICES_LINKS = [
-  ['Web Development', '/services/web-development'],
-  ['Mobile App Development', '/services/mobile-app-development'],
-  ['AI & Machine Learning', '/services/ai-machine-learning'],
-  ['Cloud & DevOps', '/services/cloud-devops'],
+  ['Web development', '/services/web-development'],
+  ['Mobile apps', '/services/mobile-app-development'],
+  ['AI and machine learning', '/services/ai-machine-learning'],
+  ['Cloud and DevOps', '/services/cloud-devops'],
+  ['UI and UX design', '/services/ui-ux-design'],
+  ['E-commerce', '/services/ecommerce-shopify'],
 ];
 
-const GOVERNANCE_LINKS = [
-  ['About Us', '/page/about-us'],
-  ['Terms of Use', '/page/terms'],
-  ['Privacy Policy', '/page/privacy'],
-  ['Contact Us', '/contact'],
+const ASSOCIATION_LINKS = [
+  ['About us', '/page/about-us'],
+  ['Committee', '/page/code-of-conduct'],
+  ['Membership', '/page/eligibility'],
+  ['How verification works', '/page/verification-levels'],
+  ['Report a listing', '/contact'],
+  ['Contact us', '/contact'],
 ];
+
+const TRUST_LINKS = [
+  ['How verification works', '/page/verification-levels'],
+  ['Listing eligibility', '/page/eligibility'],
+  ['Review policy', '/page/review-policy'],
+  ['Report a listing', '/contact'],
+];
+
+const LINK_CLS =
+  'text-sm text-sand-200 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300 rounded';
 
 export default function Footer() {
-  return (
-    <footer className="bg-ink-900 text-sand-100 border-t border-white/10 mt-20">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+  const [openSection, setOpenSection] = useState(null);
+  const year = new Date().getFullYear();
 
-        {/* Top grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-10 mb-12">
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <img
-                src="/gsha-logo-footer.png"
-                alt="GSHA Logo"
-                className="w-16 h-16 rounded-xl object-contain"
-              />
-              <span className="font-semibold text-sand-50 text-base">GSHA — Gujranwala Software Houses</span>
-            </div>
-            <p className="text-sm text-sand-200/80 max-w-sm leading-relaxed">
-              Official B2B directory of the Gujranwala Software Houses Association — connecting international buyers with verified, Gujranwala-based software engineering teams and technology companies.
-            </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-sand-300/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-rust-500 shrink-0" />
-              Neutral ordering — no rankings or paid placement
+  const toggleSection = (key) => {
+    setOpenSection((prev) => (prev === key ? null : key));
+  };
+
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Gujranwala Software Houses Association',
+    alternateName: 'GSHA',
+    url: 'https://gsha.pk',
+    email: 'info@gsha.pk',
+    telephone: '+92-55-000-0000',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Gujranwala',
+      addressRegion: 'Punjab',
+      addressCountry: 'PK',
+    },
+  };
+
+  return (
+    <footer
+      aria-label="Site footer"
+      className="bg-ink-900 text-sand-100 border-t border-white/10 mt-20 pb-[env(safe-area-inset-bottom)]"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+      />
+
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+        {/* Mobile Layout */}
+        <div className="md:hidden space-y-6">
+          <div className="flex items-center gap-3">
+            <img
+              src="/gsha-logo-footer.png"
+              alt="GSHA Logo"
+              className="w-12 h-12 object-contain shrink-0"
+            />
+            <div>
+              <div className="font-semibold text-base text-white">GSHA Gujranwala</div>
+              <p className="text-xs text-sand-300 mt-0.5">
+                Verified software houses. No paid placement.
+              </p>
             </div>
           </div>
 
-          {/* Services */}
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Services</div>
-            <ul className="space-y-2.5">
-              {SERVICES_LINKS.map(([label, to]) => (
-                <li key={to}>
-                  <Link to={to} className="text-sm text-sand-200/85 hover:text-sand-50 transition-colors duration-150">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/directory" className="text-sm font-medium text-rust-300 hover:text-rust-200 transition-colors duration-150">
-                  All companies →
-                </Link>
+          <div className="space-y-2.5">
+            <Link
+              to="/register-company"
+              className="btn-press flex items-center justify-center w-full min-h-[44px] bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold text-sm px-4 py-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300"
+            >
+              Register your company
+            </Link>
+            <Link
+              to="/directory"
+              className="btn-press flex items-center justify-center w-full min-h-[44px] bg-transparent hover:bg-white/5 text-sand-100 border border-white/20 font-semibold text-sm px-4 py-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300"
+            >
+              Find a software house
+            </Link>
+            <div className="text-center text-xs text-sand-300 pt-1">
+              Already a member?{' '}
+              <Link to="/login" className="text-white font-semibold underline underline-offset-2">
+                Sign in
+              </Link>
+            </div>
+          </div>
+
+          {/* Mobile Accordions */}
+          <div className="border-t border-white/10 divide-y divide-white/10">
+            {[
+              { id: 'services', label: 'Services', items: SERVICES_LINKS, extra: ['All companies →', '/directory'] },
+              { id: 'association', label: 'Association', items: ASSOCIATION_LINKS },
+              { id: 'trust', label: 'Trust and verification', items: TRUST_LINKS },
+            ].map((sec) => {
+              const isOpen = openSection === sec.id;
+              return (
+                <div key={sec.id}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleSection(sec.id)}
+                    className="w-full min-h-[44px] flex items-center justify-between py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300"
+                  >
+                    <span>{sec.label}</span>
+                    <ChevronDown className={`w-4 h-4 text-sand-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <nav aria-label={sec.label} className="pb-3 space-y-1">
+                      {sec.items.map(([label, to]) => (
+                        <Link
+                          key={label}
+                          to={to}
+                          className="flex items-center min-h-[44px] text-sm text-sand-200 hover:text-white"
+                        >
+                          {label}
+                        </Link>
+                      ))}
+                      {sec.extra && (
+                        <Link
+                          to={sec.extra[1]}
+                          className="flex items-center min-h-[44px] text-sm font-semibold text-rust-400 hover:text-rust-300"
+                        >
+                          {sec.extra[0]}
+                        </Link>
+                      )}
+                    </nav>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile Contact */}
+          <div className="space-y-2 pt-2">
+            <a
+              href="https://wa.me/92550000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
+            >
+              <MessageCircle className="w-4 h-4 text-sand-300 shrink-0" />
+              <span>Chat on WhatsApp</span>
+            </a>
+            <a
+              href="mailto:info@gsha.pk"
+              className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
+            >
+              <Mail className="w-4 h-4 text-sand-300 shrink-0" />
+              <span>info@gsha.pk</span>
+            </a>
+            <a
+              href="tel:+92550000000"
+              className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
+            >
+              <Phone className="w-4 h-4 text-sand-300 shrink-0" />
+              <span>+92 55 000 0000</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Desktop Layout */}
+        <div className="hidden md:grid md:grid-cols-12 gap-8 lg:gap-10 mb-12">
+          {/* Brand & Trust */}
+          <div className="md:col-span-4">
+            <div className="flex items-center gap-3 mb-3">
+              <img
+                src="/gsha-logo-footer.png"
+                alt="GSHA Logo"
+                className="w-14 h-14 object-contain shrink-0"
+              />
+              <div className="font-semibold text-base text-white leading-snug">
+                Gujranwala Software Houses Association
+              </div>
+            </div>
+            <p className="text-sm text-sand-200 leading-relaxed mb-4 max-w-xs">
+              The official directory of verified software houses in Gujranwala.
+            </p>
+            <ul className="space-y-2 text-xs text-sand-200">
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-sand-300 shrink-0" />
+                <span>Verified Gujranwala companies</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Scale className="w-4 h-4 text-sand-300 shrink-0" />
+                <span>No rankings or paid placement</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="w-4 h-4 text-sand-300 shrink-0" />
+                <span>Free for founding members</span>
               </li>
             </ul>
           </div>
 
-          {/* Governance */}
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Governance & legal</div>
-            <ul className="space-y-2.5">
-              {GOVERNANCE_LINKS.map(([label, to]) => (
-                <li key={to}>
-                  <Link to={to} className="text-sm text-sand-200/85 hover:text-sand-50 transition-colors duration-150">
-                    {label}
-                  </Link>
+          {/* Services */}
+          <nav aria-label="Services" className="md:col-span-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-sand-300 mb-3">Services</div>
+            <ul className="space-y-2">
+              {SERVICES_LINKS.map(([label, to]) => (
+                <li key={label}>
+                  <Link to={to} className={LINK_CLS}>{label}</Link>
+                </li>
+              ))}
+              <li className="pt-1">
+                <Link to="/directory" className="text-sm font-semibold text-rust-400 hover:text-rust-300 transition-colors">
+                  All companies →
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Association */}
+          <nav aria-label="Association" className="md:col-span-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-sand-300 mb-3">Association</div>
+            <ul className="space-y-2">
+              {ASSOCIATION_LINKS.map(([label, to]) => (
+                <li key={label}>
+                  <Link to={to} className={LINK_CLS}>{label}</Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Join */}
-          <div className="col-span-2 md:col-span-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Join GSHA</div>
-            <p className="text-xs text-sand-200/80 leading-relaxed mb-4">
-              Software house based in Gujranwala? Get listed and start receiving buyer inquiries — free in Year 1.
-            </p>
-            <Link
-              to="/register-company"
-              className="inline-flex items-center gap-1.5 bg-rust-700 hover:bg-rust-600 text-sand-50 font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors duration-150"
-            >
-              Register Company
-            </Link>
+          {/* Get started & Contact */}
+          <div className="md:col-span-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-sand-300 mb-3">Get started</div>
+            <div className="space-y-2.5 mb-4">
+              <Link
+                to="/register-company"
+                className="btn-press flex items-center justify-center w-full bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold text-sm px-4 py-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300"
+              >
+                Register your company
+              </Link>
+              <Link
+                to="/directory"
+                className="btn-press flex items-center justify-center w-full bg-transparent hover:bg-white/5 text-sand-100 border border-white/20 font-semibold text-sm px-4 py-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-300"
+              >
+                Find a software house
+              </Link>
+            </div>
+            <div className="text-xs text-sand-200 mb-4">
+              Already a member?{' '}
+              <Link to="/login" className="text-white font-semibold underline underline-offset-2 hover:text-sand-100">
+                Sign in
+              </Link>
+            </div>
+
+            <div className="space-y-1.5 text-xs text-sand-200">
+              <a href="mailto:info@gsha.pk" className="flex items-center gap-2 hover:text-white">
+                <Mail className="w-3.5 h-3.5 text-sand-300 shrink-0" />
+                <span>info@gsha.pk</span>
+              </a>
+              <a href="tel:+92550000000" className="flex items-center gap-2 hover:text-white">
+                <Phone className="w-3.5 h-3.5 text-sand-300 shrink-0" />
+                <span>+92 55 000 0000</span>
+              </a>
+              <div className="flex items-center gap-2 text-sand-300">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span>Gujranwala, Punjab, Pakistan</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 mt-3">
+              <a
+                href="https://www.linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GSHA on LinkedIn"
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-sand-200 hover:text-white transition-colors"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GSHA on Facebook"
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-sand-200 hover:text-white transition-colors"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-sand-300/70">
-          <span>© {new Date().getFullYear()} Gujranwala Software Houses Association · GSHA.pk</span>
-          <span className="hidden sm:block">Free community-funded listing — Year 1</span>
+        {/* Bottom Legal Bar */}
+        <div className="pt-6 mt-8 md:mt-0 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sand-200">
+          <div className="flex flex-wrap items-center gap-2 order-1 sm:order-2">
+            <Link to="/page/terms" className="hover:text-white underline-offset-2 hover:underline">Terms</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/page/privacy" className="hover:text-white underline-offset-2 hover:underline">Privacy</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/page/review-policy" className="hover:text-white underline-offset-2 hover:underline">Verification policy</Link>
+          </div>
+          <span className="order-2 sm:order-1 text-center sm:text-left">
+            © {year} Gujranwala Software Houses Association
+          </span>
         </div>
       </div>
     </footer>
