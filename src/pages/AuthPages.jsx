@@ -18,6 +18,80 @@ const BUYER_DEMO_ACCOUNTS = [
   { label: 'Demo Buyer', email: 'buyer@example.com' },
 ];
 
+function GoogleSignInButton({ onSuccess }) {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+  useEffect(() => {
+    if (!clientId) return;
+    if (document.getElementById('google-gsi-script')) return;
+    const script = document.createElement('script');
+    script.id = 'google-gsi-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, [clientId]);
+
+  async function handleGoogleClick() {
+    if (!clientId) {
+      toast.info('Google Sign-In is not configured yet. Please continue with email code.');
+      return;
+    }
+    if (!window.google?.accounts?.id) {
+      toast.error('Google Sign-In is still loading. Please try again.');
+      return;
+    }
+    setLoading(true);
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: async (response) => {
+        try {
+          const res = await apiFetch('/auth/google', {
+            method: 'POST',
+            body: JSON.stringify({ credential: response.credential })
+          });
+          login(res.token, res.user);
+          toast.success(`Welcome, ${res.user.name}`);
+          if (onSuccess) {
+            onSuccess(res.user);
+          } else {
+            navigate('/directory');
+          }
+        } catch (err) {
+          toast.error(err.message || 'Google sign-in failed');
+        } finally {
+          setLoading(false);
+        }
+      }
+    });
+    window.google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        setLoading(false);
+      }
+    });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleGoogleClick}
+      disabled={loading}
+      className="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-cream-50 text-ink-900 border border-cream-200 font-semibold py-2.5 px-4 rounded-xl transition-colors text-sm shadow-sm disabled:opacity-60"
+    >
+      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+      </svg>
+      <span>{loading ? 'Connecting to Google…' : 'Continue with Google'}</span>
+    </button>
+  );
+}
+
 function FormInput({ label, type = 'text', value, onChange, placeholder, required, minLength, children }) {
   const [show, setShow] = useState(false);
   const isPass = type === 'password';
@@ -509,6 +583,17 @@ export function LoginPage() {
         <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5 font-medium">{error}</div>
       )}
 
+      {isBuyer && (
+        <div className="mb-5">
+          <GoogleSignInButton />
+          <div className="relative flex items-center my-4">
+            <div className="flex-grow border-t border-cream-200" />
+            <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-lavender-600">or continue with email code</span>
+            <div className="flex-grow border-t border-cream-200" />
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isBuyer && (
           <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
@@ -556,19 +641,21 @@ export function LoginPage() {
           disabled={loading}
           className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm mt-2 disabled:opacity-60"
         >
-          {loading ? 'Signing in…' : isBuyer ? 'Sign In as Buyer' : 'Sign In as Company / Staff'}
+          {loading ? 'Signing in…' : isBuyer ? 'Continue with email code' : 'Sign In as Company / Staff'}
         </button>
       </form>
 
-      <div className="mt-3 text-center">
-        <button
-          type="button"
-          onClick={() => { setError(''); setForgotOpen(true); }}
-          className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
-        >
-          Forgot password?
-        </button>
-      </div>
+      {!isBuyer && (
+        <div className="mt-3 text-center">
+          <button
+            type="button"
+            onClick={() => { setError(''); setForgotOpen(true); }}
+            className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
+          >
+            Forgot password?
+          </button>
+        </div>
+      )}
 
       <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between items-center text-xs font-semibold">
         {isBuyer ? (
@@ -606,20 +693,44 @@ export function LoginPage() {
   );
 }
 
-export function RegisterCompanyPage() {
-  const [form, setForm] = useState({ companyName:'', email:'', city:'Gujranwala', consentGiven:false });
+export function RegisterPage({ defaultType = 'buyer' }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialType = searchParams.get('type') === 'company' ? 'company' : searchParams.get('type') === 'buyer' ? 'buyer' : defaultType;
+  const [accountType, setAccountType] = useState(initialType);
+  const [buyerForm, setBuyerForm] = useState({ name: '', email: '', consentGiven: false });
+  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', city: 'Gujranwala', consentGiven: false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
 
+  const isBuyer = accountType === 'buyer';
+
+  function switchAccountType(nextType) {
+    setAccountType(nextType);
+    setError('');
+    setSearchParams({ type: nextType }, { replace: true });
+  }
+
   async function handleSubmit(e) {
-    e.preventDefault(); setError(''); setLoading(true);
+    e.preventDefault();
+    setError('');
+    setLoading(true);
     try {
-      const res = await apiFetch('/auth/register-company', { method:'POST', body:JSON.stringify(form) });
-      toast.success('6-digit verification OTP sent to your business email');
-      setOtpPending({ email: res.user.email, devOtp: res.devOtp });
-    } catch (err) { setError(err.message); toast.error(err.message); }
-    finally { setLoading(false); }
+      if (isBuyer) {
+        const res = await apiFetch('/auth/register-buyer', { method: 'POST', body: JSON.stringify(buyerForm) });
+        toast.success('6-digit verification OTP sent to your email');
+        setOtpPending({ email: res.user.email, devOtp: res.devOtp, accountLabel: 'Buyer', redirectTo: '/directory' });
+      } else {
+        const res = await apiFetch('/auth/register-company', { method: 'POST', body: JSON.stringify(companyForm) });
+        toast.success('6-digit verification OTP sent to your business email');
+        setOtpPending({ email: res.user.email, devOtp: res.devOtp, accountLabel: 'Company', redirectTo: '/dashboard' });
+      }
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (otpPending) {
@@ -627,112 +738,125 @@ export function RegisterCompanyPage() {
       <OtpVerificationStep
         email={otpPending.email}
         initialDevOtp={otpPending.devOtp}
-        accountLabel="Company"
-        redirectTo="/dashboard"
+        accountLabel={otpPending.accountLabel}
+        redirectTo={otpPending.redirectTo}
       />
     );
   }
 
-  const F = (key) => ({ value: form[key], onChange: e => setForm({...form, [key]: e.target.value}) });
+  const FB = (key) => ({ value: buyerForm[key], onChange: (e) => setBuyerForm({ ...buyerForm, [key]: e.target.value }) });
+  const FC = (key) => ({ value: companyForm[key], onChange: (e) => setCompanyForm({ ...companyForm, [key]: e.target.value }) });
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-10 animate-fadein">
-      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
-        <h1 className="text-2xl font-semibold text-purple-950 tracking-tight mb-1">Register Your Software House</h1>
-        <p className="text-sm text-lavender-700 mb-6 leading-relaxed">
-          We will send a 6-digit OTP to verify your business email. Listings are held in pending review until a GSHA moderator verifies Gujranwala eligibility.
-        </p>
+    <FormCard
+      eyebrow={isBuyer ? <><UserCheck className="w-3.5 h-3.5" /> Buyer Account</> : <><Building2 className="w-3.5 h-3.5" /> Software House</>}
+      title="Create account"
+      subtitle={
+        isBuyer
+          ? 'Save shortlisted companies and track your project inquiries.'
+          : 'List your software house in the official Gujranwala directory.'
+      }
+    >
+      {/* Account Type Toggle */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-cream-100 border border-cream-200 rounded-xl mb-6">
+        <button
+          type="button"
+          onClick={() => switchAccountType('buyer')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
+            isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          }`}
+        >
+          I'm looking for one
+        </button>
+        <button
+          type="button"
+          onClick={() => switchAccountType('company')}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
+            !isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          }`}
+        >
+          I'm a software house
+        </button>
+      </div>
 
-        {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
 
+      {isBuyer ? (
+        <>
+          <div className="mb-5">
+            <GoogleSignInButton />
+            <div className="relative flex items-center my-4">
+              <div className="flex-grow border-t border-cream-200" />
+              <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-lavender-600">or continue with email code</span>
+              <div className="flex-grow border-t border-cream-200" />
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <FormInput label="Full Name" required {...FB('name')} placeholder="Your full name" />
+            <FormInput label="Buyer Email" type="email" required {...FB('email')} placeholder="you@example.com" />
+            <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={buyerForm.consentGiven}
+                onChange={(e) => setBuyerForm({ ...buyerForm, consentGiven: e.target.checked })}
+                className="mt-0.5 accent-purple-700"
+              />
+              <span>
+                I agree to the{' '}
+                <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
+                <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
+              </span>
+            </label>
+            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
+              {loading ? 'Sending email code…' : 'Continue with email code'}
+            </button>
+          </form>
+        </>
+      ) : (
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-          <FormInput label="Company Name" required {...F('companyName')} placeholder="e.g. Techmentor" />
-          <FormInput label="Business Email" type="email" required {...F('email')} placeholder="you@company.pk" />
+          <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Techmentor" />
+          <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
           <div>
             <label className="block text-xs font-medium text-lavender-700 mb-1.5">City</label>
             <div className="w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-cream-50 text-ink-900 font-medium flex items-center justify-between">
               <span>Gujranwala</span>
-              {/* <span className="text-[11px] text-lavender-600 font-normal"></span> */}
             </div>
           </div>
-
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
-            <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
+            <input
+              type="checkbox"
+              checked={companyForm.consentGiven}
+              onChange={(e) => setCompanyForm({ ...companyForm, consentGiven: e.target.checked })}
+              className="mt-0.5 accent-purple-700"
+            />
             <span>
               I consent to GSHA storing and displaying our listing per the{' '}
               <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
               <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
             </span>
           </label>
-
           <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
             {loading ? 'Sending OTP…' : 'Sign Up & Send Email OTP'}
           </button>
         </form>
+      )}
 
-        <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between text-xs font-semibold">
-          <Link to="/login?type=company" className="text-purple-700 hover:text-purple-600">Already registered? Company Sign In</Link>
-          <Link to="/register-buyer" className="text-lavender-700 hover:text-purple-900">Buyer Sign Up →</Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function RegisterBuyerPage() {
-  const [form, setForm] = useState({ name:'', email:'', consentGiven:false });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [otpPending, setOtpPending] = useState(null);
-
-  async function handleSubmit(e) {
-    e.preventDefault(); setError(''); setLoading(true);
-    try {
-      const res = await apiFetch('/auth/register-buyer', { method:'POST', body:JSON.stringify(form) });
-      toast.success('6-digit verification OTP sent to your email');
-      setOtpPending({ email: res.user.email, devOtp: res.devOtp });
-    } catch (err) { setError(err.message); toast.error(err.message); }
-    finally { setLoading(false); }
-  }
-
-  if (otpPending) {
-    return (
-      <OtpVerificationStep
-        email={otpPending.email}
-        initialDevOtp={otpPending.devOtp}
-        accountLabel="Buyer"
-        redirectTo="/directory"
-      />
-    );
-  }
-
-  const F = (key) => ({ value: form[key], onChange: e => setForm({...form, [key]: e.target.value}) });
-
-  return (
-    <FormCard
-      eyebrow={<><UserCheck className="w-3.5 h-3.5" /> Buyer Sign Up</>}
-      title="Create Buyer Account"
-      subtitle="Save shortlisted companies and track your project inquiries. We will verify your email with a 6-digit OTP."
-    >
-      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <FormInput label="Full Name" required {...F('name')} placeholder="Your full name" />
-        <FormInput label="Buyer Email" type="email" required {...F('email')} placeholder="you@example.com" />
-        <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
-          <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
-          <span>I agree to the GSHA Terms and Privacy Policy.</span>
-        </label>
-        <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
-          {loading ? 'Sending OTP…' : 'Sign Up as Buyer & Send OTP'}
-        </button>
-      </form>
-
-      <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between text-xs font-semibold">
-        <Link to="/login?type=buyer" className="text-purple-700 hover:text-purple-600">Already have a Buyer account? Sign In</Link>
-        <Link to="/register-company" className="text-lavender-700 hover:text-purple-900">Company Sign Up →</Link>
+      <div className="mt-5 pt-5 border-t border-cream-200 text-center text-xs font-semibold">
+        <Link to={isBuyer ? '/login?type=buyer' : '/login?type=company'} className="text-purple-700 hover:text-purple-600">
+          Already have an account? Sign In
+        </Link>
       </div>
     </FormCard>
   );
+}
+
+export function RegisterCompanyPage() {
+  return <RegisterPage defaultType="company" />;
+}
+
+export function RegisterBuyerPage() {
+  return <RegisterPage defaultType="buyer" />;
 }
 
 export function VerifyEmailPage() {
