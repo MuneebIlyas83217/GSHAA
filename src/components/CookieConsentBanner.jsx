@@ -24,7 +24,7 @@ export default function CookieConsentBanner() {
   }
 
   return (
-    <div className={`fixed bottom-5 left-4 right-4 md:left-auto md:right-6 md:max-w-sm bg-purple-950 border border-white/15 shadow-lg rounded-2xl p-5 z-50 ${closing ? 'animate-modal-exit' : 'animate-modal'}`}>
+    <div className={`fixed bottom-5 left-4 right-4 md:left-6 md:right-auto md:max-w-sm bg-purple-950 border border-white/15 shadow-lg rounded-2xl p-5 z-40 ${closing ? 'animate-modal-exit' : 'animate-modal'}`}>
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="text-sm font-semibold text-sand-50">Privacy & Cookies</div>
         <button onClick={() => accept('essential')} className="btn-press text-rust-300 hover:text-white mt-0.5">
@@ -32,7 +32,7 @@ export default function CookieConsentBanner() {
         </button>
       </div>
       <p className="text-xs text-sand-200/85 leading-relaxed mb-4">
-        Gujranwala Software House Association uses essential cookies for authentication and optional analytics to improve sector findability.{' '}
+        Gujranwala Software Houses Association uses essential cookies for authentication and optional analytics to improve sector findability.{' '}
         <Link to="/page/privacy" className="text-rust-300 underline underline-offset-2">Privacy Policy</Link>.
       </p>
       <div className="flex items-center gap-2">

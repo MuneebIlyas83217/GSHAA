@@ -92,7 +92,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    document.title = 'Gujranwala Software House Association — Verified Software Houses in Gujranwala';
+    document.title = 'Gujranwala Software Houses Association — Verified Software Houses in Gujranwala';
     apiFetch('/companies?limit=6&sort=alphabetical')
       .then((d) => setCompanies(d.companies || []))
       .catch(() => {});
@@ -361,7 +361,7 @@ export default function HomePage() {
                       Explore all listed companies
                     </h3>
                     <p className="text-sm text-sand-200/80 leading-relaxed">
-                      Browse the complete Gujranwala Software House Association directory, filter by services, stack, or verification level.
+                      Browse the complete Gujranwala Software Houses Association directory, filter by services, stack, or verification level.
                     </p>
                   </div>
 

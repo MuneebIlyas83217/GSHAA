@@ -57,7 +57,14 @@ export default function CompanyProfilePage() {
   }, [slug]);
 
   async function handleInquirySubmit(e) {
-    e.preventDefault(); setSubmittingInquiry(true); setInquiryStatus({ type: '', text: '' });
+    e.preventDefault();
+    if (!inquiryForm.senderName?.trim() || !inquiryForm.senderEmail?.trim() || !inquiryForm.message?.trim()) {
+      const msg = 'Please fill in your name, email, and project message.';
+      setInquiryStatus({ type: 'error', text: msg });
+      toast.error(msg);
+      return;
+    }
+    setSubmittingInquiry(true); setInquiryStatus({ type: '', text: '' });
     try {
       const res = await apiFetch('/inquiries', {
         method: 'POST',
@@ -345,7 +352,7 @@ export default function CompanyProfilePage() {
 
       {/* Report Modal */}
       {showReport && (
-        <div className={`fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 ${closingReport ? 'animate-backdrop-exit' : 'animate-backdrop'}`}>
+        <div className={`fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] ${closingReport ? 'animate-backdrop-exit' : 'animate-backdrop'}`}>
           <div className={`bg-white border border-cream-200 rounded-2xl max-w-md w-full p-7 shadow-xl ${closingReport ? 'animate-modal-exit' : 'animate-modal'}`}>
             <h3 className="text-lg font-semibold text-purple-950 mb-1">Report Listing</h3>
             <p className="text-xs text-lavender-700 mb-5">Report {company.name} for impersonation, false claims, or eligibility violations.</p>

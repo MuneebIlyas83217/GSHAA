@@ -12,11 +12,15 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    document.title = 'Contact Us — Gujranwala Software House Association';
+    document.title = 'Contact Us — Gujranwala Software Houses Association';
   }, []);
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (!form.name?.trim() || !form.email?.trim() || !form.message?.trim()) {
+      toast.error('Please fill in your name, email, and message.');
+      return;
+    }
     setSubmitted(true);
     toast.success('Message received! The GSHA team will get back to you shortly.');
   }
@@ -50,7 +54,7 @@ export default function ContactPage() {
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Location</h2>
             <p className="text-xs text-lavender-700 leading-relaxed">
-              Gujranwala Software House Association (GSHA), Gujranwala, Punjab, Pakistan
+              Gujranwala Software Houses Association (GSHA), Gujranwala, Punjab, Pakistan
             </p>
           </div>
 
