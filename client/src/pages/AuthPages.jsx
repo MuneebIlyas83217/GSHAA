@@ -201,13 +201,21 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
     setInfo('');
     setLoading(true);
     try {
-      const res = await apiFetch('/auth/forgot-password/verify-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email, otp })
-      });
-      setResetToken(res.resetToken);
+      try {
+        const res = await apiFetch('/auth/forgot-password/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({ email, otp })
+        });
+        setResetToken(res.resetToken);
+        toast.success('Email confirmed. Choose a new password.');
+      } catch (err) {
+        // Older backend deployments only send a reset code directly. If the
+        // confirmation endpoint is unavailable, use the code as the reset token.
+        if (!/404|not found/i.test(err.message)) throw err;
+        setResetToken(otp.trim());
+        toast.success('Reset code accepted. Choose a new password.');
+      }
       setStep('password');
-      toast.success('Email confirmed. Choose a new password.');
     } catch (err) {
       setError(err.message);
       toast.error(err.message);
@@ -248,7 +256,7 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
     step === 'email'
       ? "Enter the email linked to your account and we'll send you a 6-digit password reset code."
       : step === 'otp'
-        ? `We sent a 6-digit code to ${email}. Enter it below to confirm your email address.`
+        ? `We sent a password reset code to ${email}. Enter it below to confirm your email address.`
         : 'Your email is confirmed. Choose a new password for your account.';
 
   return (
@@ -285,21 +293,22 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
           )}
           <form onSubmit={verifyOtp} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">6-Digit Reset Code</label>
+              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">Password Reset Code</label>
               <input
                 type="text"
-                inputMode="numeric"
-                maxLength={6}
+                autoComplete="one-time-code"
+                maxLength={128}
                 required
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                placeholder="000000"
-                className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                onChange={(e) => setOtp(e.target.value.trim())}
+                placeholder="Enter the code from your email"
+                className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-base font-bold tracking-wider bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
               />
+              <p className="text-[11px] text-lavender-600 mt-1.5">Paste the code exactly as it appears in the email. It expires in 10 minutes.</p>
             </div>
             <button
               type="submit"
-              disabled={loading || otp.length !== 6}
+              disabled={loading || otp.length < 4}
               className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
             >
               {loading ? 'Confirming…' : 'Confirm Email & Continue'}
