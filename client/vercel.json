@@ -6,10 +6,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/__client-marker",
-      "destination": "https://httpbin.org/status/204"
-    },
-    {
       "source": "/api/(.*)",
       "destination": "https://gsha-server.vercel.app/api/$1"
     },

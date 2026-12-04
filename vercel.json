@@ -9,10 +9,10 @@
       "maxDuration": 30
     }
   },
-  "routes": [
-    { "src": "/__root-marker", "dest": "https://httpbin.org/status/204" },
-    { "src": "/api/(.*)", "dest": "https://gsha-server.vercel.app/api/$1" },
-    { "handle": "filesystem" },
-    { "src": "/.*", "dest": "/index.html" }
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
