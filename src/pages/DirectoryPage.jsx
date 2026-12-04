@@ -252,7 +252,7 @@ export default function DirectoryPage() {
 
           {/* Results grid */}
           {loading ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
               {[1,2,3,4].map(n => <div key={n} className="skeleton h-52 sm:h-56 rounded-2xl" />)}
             </div>
           ) : results.companies.length === 0 ? (
@@ -264,7 +264,7 @@ export default function DirectoryPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 auto-rows-fr">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 auto-rows-fr">
               {results.companies.map((comp) => (
                 <div key={comp._id} className="stagger-item h-full">
                   <CompanyCard company={comp} />

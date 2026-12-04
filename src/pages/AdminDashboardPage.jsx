@@ -14,9 +14,9 @@ const Card = ({ children, className = '' }) => (
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
 const ROLE_TABS = {
-  super_admin: ['moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users'],
-  moderator: ['moderation', 'taxonomy', 'analytics', 'audit'],
-  governance_committee: ['moderation', 'analytics', 'audit'],
+  super_admin: ['moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users', 'deletions'],
+  moderator: ['moderation', 'taxonomy', 'analytics', 'audit', 'deletions'],
+  governance_committee: ['moderation', 'analytics', 'audit', 'deletions'],
   membership_officer: ['memberships', 'import', 'analytics'],
   content_editor: ['content', 'taxonomy'],
   auditor: ['audit', 'analytics'],
@@ -31,6 +31,7 @@ const ALL_TABS = [
   { id: 'audit', label: 'Audit Log', Icon: History },
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
+  { id: 'deletions', label: 'Deletion Requests', Icon: Users },
 ];
 
 export default function AdminDashboardPage() {
@@ -66,6 +67,7 @@ export default function AdminDashboardPage() {
   // MFA Setup
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
+  const [deletionRequests, setDeletionRequests] = useState([]);
 
   const isConflict = (companyId) => {
     if (!user) return false;
@@ -88,6 +90,9 @@ export default function AdminDashboardPage() {
       } else if (activeTab === 'analytics') {
         const d = await apiFetch('/admin/analytics');
         setAnalytics(d);
+      } else if (activeTab === 'deletions') {
+        const d = await apiFetch('/admin/deletion-requests');
+        setDeletionRequests(d.requests || []);
       } else if (activeTab === 'audit') {
         const d = await apiFetch('/admin/audit-logs');
         setAuditLogs(d.logs || []);
@@ -427,9 +432,10 @@ export default function AdminDashboardPage() {
 
       {/* MEMBERSHIPS */}
       {tab === 'memberships' && (
-        <Card className="p-6 overflow-x-auto">
+        <Card className="p-4 sm:p-6 min-w-0">
           <h2 className="font-semibold text-purple-950 mb-4">Association Membership & Fee Sync (PL-ADM-06)</h2>
-          <table className="w-full text-sm text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-sm text-left">
             <thead className="text-xs uppercase text-lavender-700 border-b border-cream-200">
               <tr>
                 <th className="py-2.5 pr-4">Company</th>
@@ -455,6 +461,7 @@ export default function AdminDashboardPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </Card>
       )}
 
@@ -678,6 +685,59 @@ export default function AdminDashboardPage() {
             </table>
           </Card>
         </div>
+      )}
+
+      {/* DELETION REQUESTS */}
+      {tab === 'deletions' && (
+        <Card className="p-4 sm:p-6">
+          <h2 className="font-semibold text-purple-950 mb-4">Account Deletion Requests</h2>
+          {deletionRequests.length === 0 ? (
+            <p className="text-sm text-lavender-700">No pending account deletion requests.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-sm text-left">
+                <thead className="text-xs uppercase text-lavender-700 border-b border-cream-200">
+                  <tr>
+                    <th className="py-2.5 pr-4">User</th>
+                    <th className="py-2.5 pr-4">Role</th>
+                    <th className="py-2.5 pr-4">Requested At</th>
+                    <th className="py-2.5">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cream-100">
+                  {deletionRequests.map((u) => (
+                    <tr key={u._id}>
+                      <td className="py-3 pr-4">
+                        <div className="font-semibold text-purple-950">{u.name}</div>
+                        <div className="text-xs text-lavender-700">{u.email}</div>
+                      </td>
+                      <td className="py-3 pr-4 text-xs">{u.role}</td>
+                      <td className="py-3 pr-4 text-xs text-lavender-700">
+                        {u.deletionRequestedAt ? new Date(u.deletionRequestedAt).toLocaleString() : '—'}
+                      </td>
+                      <td className="py-3">
+                        <button
+                          onClick={async () => {
+                            try {
+                              const res = await apiFetch(`/admin/deletion-requests/${u._id}`, { method: 'DELETE' });
+                              setDeletionRequests((prev) => prev.filter((item) => item._id !== u._id));
+                              setMsg({ type: 'success', text: res.message });
+                            } catch (err) {
+                              setMsg({ type: 'error', text: err.message });
+                            }
+                          }}
+                          className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                        >
+                          Delete Account
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
       )}
     </div>
   );
