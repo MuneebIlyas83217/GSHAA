@@ -342,45 +342,96 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Password reset request
+// Step 1: Request a 6-digit password-reset OTP by email.
 router.post('/forgot-password', async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email: String(email || '').toLowerCase() });
+    const email = String(req.body.email || '').toLowerCase().trim();
+    if (!email) return res.status(400).json({ error: 'Email is required.' });
+
+    const user = await User.findOne({ email });
     if (user) {
-      const resetToken = crypto.randomBytes(20).toString('hex');
-      user.resetPasswordToken = resetToken;
-      user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
+      const otp = generateOtp();
+      user.resetPasswordToken = otp;
+      user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
       await user.save();
+
       await sendEmail({
         to: user.email,
-        subject: 'GSHA Directory Password Reset',
-        text: `Reset your password using token: ${resetToken}`
+        subject: 'Your GSHA Password Reset Code',
+        text: `Hello ${user.name},\n\nYour 6-digit GSHA password reset code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request a password reset, you can ignore this email.`,
+        html: `
+    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #fdfaf5; border: 1px solid #eadec9; border-radius: 16px;">
+      <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #4b2273; margin-bottom: 8px;">GSHA Directory</div>
+      <h2 style="margin: 0 0 12px; color: #170a24; font-size: 20px;">Reset your password</h2>
+      <p style="color: #49386b; font-size: 14px; line-height: 1.6; margin: 0 0 20px;">
+        Hello ${user.name}, enter this 6-digit code to confirm your email and choose a new password:
+      </p>
+      <div style="background: #231036; color: #fdfaf5; font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 8px; text-align: center; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+        ${otp}
+      </div>
+      <p style="color: #5f4b8b; font-size: 12px; margin: 0;">This code expires in 10 minutes. If you did not request a password reset, you can ignore this email.</p>
+    </div>`
       });
+
       return res.json({
-        message: 'If an account exists, a reset link has been sent.',
-        devResetToken: process.env.NODE_ENV !== 'production' ? resetToken : undefined
+        message: 'If an account exists with that email, a 6-digit password reset code has been sent.',
+        email: user.email,
+        devOtp: process.env.NODE_ENV !== 'production' && !isSmtpConfigured() ? otp : undefined
       });
     }
-    res.json({ message: 'If an account exists, a reset link has been sent.' });
+
+    // Do not reveal whether the email is registered.
+    res.json({ message: 'If an account exists with that email, a 6-digit password reset code has been sent.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
+// Step 2: Confirm the emailed OTP and receive a short-lived reset token.
+router.post('/forgot-password/verify-otp', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const otp = String(req.body.otp || '').trim();
+    if (!email || !otp) return res.status(400).json({ error: 'Email and OTP are required.' });
+
+    const user = await User.findOne({
+      email,
+      resetPasswordToken: otp,
+      resetPasswordExpires: { $gt: new Date() }
+    });
+    if (!user) return res.status(400).json({ error: 'Invalid or expired password reset code.' });
+
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    res.json({ message: 'Email confirmed. Choose a new password.', resetToken });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Step 3: Set the new password using the token from step 2.
 router.post('/reset-password', async (req, res) => {
   try {
     const { token, newPassword } = req.body;
+    if (!token) return res.status(400).json({ error: 'Reset token is required.' });
+    if (!newPassword || String(newPassword).length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters.' });
+    }
+
     const user = await User.findOne({
       resetPasswordToken: token,
       resetPasswordExpires: { $gt: new Date() }
     });
-    if (!user) return res.status(400).json({ error: 'Invalid or expired reset token.' });
+    if (!user) return res.status(400).json({ error: 'Invalid or expired reset session. Please start again.' });
+
     user.passwordHash = await User.hashPassword(newPassword);
     user.resetPasswordToken = null;
     user.resetPasswordExpires = null;
     await user.save();
-    res.json({ message: 'Password updated successfully.' });
+    res.json({ message: 'Password updated successfully. You can now sign in.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

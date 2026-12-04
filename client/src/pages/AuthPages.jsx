@@ -162,6 +162,207 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
   );
 }
 
+function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
+  const [step, setStep] = useState('email');
+  const [email, setEmail] = useState(initialEmail);
+  const [otp, setOtp] = useState('');
+  const [devOtp, setDevOtp] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function requestOtp(e) {
+    if (e?.preventDefault) e.preventDefault();
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      const res = await apiFetch('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email })
+      });
+      setDevOtp(res.devOtp || '');
+      setStep('otp');
+      toast.success('6-digit password reset code sent to your email');
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyOtp(e) {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      const res = await apiFetch('/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email, otp })
+      });
+      setResetToken(res.resetToken);
+      setStep('password');
+      toast.success('Email confirmed. Choose a new password.');
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function savePassword(e) {
+    e.preventDefault();
+    setError('');
+    if (password.length < 8) {
+      setError('New password must be at least 8 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await apiFetch('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token: resetToken, newPassword: password })
+      });
+      toast.success(res.message || 'Password updated successfully.');
+      onSuccess(email);
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const title = step === 'email' ? 'Forgot password?' : step === 'otp' ? 'Check your email' : 'Set a new password';
+  const subtitle =
+    step === 'email'
+      ? "Enter the email linked to your account and we'll send you a 6-digit password reset code."
+      : step === 'otp'
+        ? `We sent a 6-digit code to ${email}. Enter it below to confirm your email address.`
+        : 'Your email is confirmed. Choose a new password for your account.';
+
+  return (
+    <FormCard title={title} subtitle={subtitle}>
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-4 font-medium">{error}</div>}
+      {info && <div className="p-3 bg-sage-50 border border-sage-200 text-sage-800 text-xs rounded-xl mb-4 font-medium">{info}</div>}
+
+      {step === 'email' && (
+        <form onSubmit={requestOtp} className="space-y-4">
+          <FormInput
+            label="Account Email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-60"
+          >
+            {loading ? 'Sending code…' : 'Send Reset Code'}
+          </button>
+        </form>
+      )}
+
+      {step === 'otp' && (
+        <>
+          {devOtp && (
+            <div className="p-3 bg-lavender-100 border border-lavender-300 text-purple-900 text-xs rounded-xl mb-4">
+              SMTP not configured in dev — use OTP: <code className="font-mono font-bold bg-white px-1.5 py-0.5 rounded">{devOtp}</code>
+            </div>
+          )}
+          <form onSubmit={verifyOtp} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">6-Digit Reset Code</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder="000000"
+                className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading || otp.length !== 6}
+              className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
+            >
+              {loading ? 'Confirming…' : 'Confirm Email & Continue'}
+            </button>
+          </form>
+          <div className="mt-5 pt-4 border-t border-cream-200 flex items-center justify-between text-xs">
+            <span className="text-lavender-700">Didn't receive the code?</span>
+            <button
+              type="button"
+              onClick={requestOtp}
+              disabled={loading}
+              className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-600 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Resend code
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 'password' && (
+        <form onSubmit={savePassword} className="space-y-4">
+          <FormInput
+            label="New Password"
+            type="password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 8 characters"
+          />
+          <FormInput
+            label="Confirm New Password"
+            type="password"
+            required
+            minLength={8}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Re-enter your new password"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-60"
+          >
+            {loading ? 'Updating password…' : 'Save New Password'}
+          </button>
+        </form>
+      )}
+
+      <div className="mt-5 pt-4 border-t border-cream-200 text-center">
+        <button
+          type="button"
+          onClick={onBack}
+          className="text-xs font-semibold text-purple-700 hover:text-purple-600"
+        >
+          ← Back to sign in
+        </button>
+      </div>
+    </FormCard>
+  );
+}
+
 export function LoginPage() {
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
@@ -175,6 +376,7 @@ export function LoginPage() {
   const [mfaRequired, setMfaRequired] = useState(false);
   const [authMethod, setAuthMethod] = useState('otp');
   const [otpPending, setOtpPending] = useState(null);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -234,6 +436,21 @@ export function LoginPage() {
 
   const isBuyer = mode === 'buyer';
   const demoList = isBuyer ? BUYER_DEMO_ACCOUNTS : COMPANY_DEMO_ACCOUNTS;
+
+  if (forgotOpen) {
+    return (
+      <ForgotPasswordFlow
+        initialEmail={email}
+        onBack={() => setForgotOpen(false)}
+        onSuccess={(confirmedEmail) => {
+          setEmail(confirmedEmail);
+          setPassword('');
+          setAuthMethod('password');
+          setForgotOpen(false);
+        }}
+      />
+    );
+  }
 
   if (otpPending) {
     return (
@@ -303,7 +520,18 @@ export function LoginPage() {
           placeholder={isBuyer ? 'you@example.com' : 'you@company.pk'}
         />
         {authMethod === 'password' && (
-          <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
+          <>
+            <FormInput label="Password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" />
+            <div className="flex justify-end -mt-2">
+              <button
+                type="button"
+                onClick={() => { setError(''); setForgotOpen(true); }}
+                className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
+              >
+                Forgot password?
+              </button>
+            </div>
+          </>
         )}
 
         {authMethod === 'password' && mfaRequired && (

@@ -61,6 +61,14 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', platform: 'GSHA Company Directory' });
 });
 
+// Friendly root/health aliases so the API host is easy to verify in a browser.
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', service: 'GSHA Directory API', health: '/api/health' });
+});
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', platform: 'GSHA Company Directory' });
+});
+
 // Serve public company logo uploads (separate from private_uploads verification docs)
 app.use('/api/uploads', express.static(PUBLIC_UPLOAD_DIR));
 
