@@ -1,8 +1,31 @@
+# Dependencies
 node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
 dist/
+client/dist/
+build/
+
+# Environment variables
 .env
 .env.local
 .env.*.local
+server/.env
+
+# Logs
 *.log
+npm-debug.log*
+server_out.log
+server_err.log
+
+# Uploads & runtime artifacts
+server/private_uploads/
+server/public_uploads/
+
+# OS & Editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon
 } from 'lucide-react';
-import { apiFetch, getToken } from '../utils/api';
+import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
@@ -172,7 +172,7 @@ export default function CompanyDashboardPage() {
   }
 
   async function exportMyData() {
-    const res = await fetch('/api/auth/export-data', { headers: { Authorization: `Bearer ${getToken()}` } });
+    const res = await fetch(apiUrl('/auth/export-data'), { headers: { Authorization: `Bearer ${getToken()}` } });
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'gsha-company-data.json'; a.click();

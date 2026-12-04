@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, Download, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
-import { apiFetch, getToken } from '../utils/api';
+import { apiFetch, getToken, apiUrl } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
 
 export default function ShortlistPage() {
@@ -19,7 +19,7 @@ export default function ShortlistPage() {
   }, [user]);
 
   async function handleExport() {
-    const res = await fetch('/api/auth/export-data', { headers: { Authorization: `Bearer ${getToken()}` } });
+    const res = await fetch(apiUrl('/auth/export-data'), { headers: { Authorization: `Bearer ${getToken()}` } });
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
