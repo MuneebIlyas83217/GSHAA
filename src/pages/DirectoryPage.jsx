@@ -39,6 +39,8 @@ export default function DirectoryPage() {
   const [teamSize, setTeamSize]             = useState(searchParams.get('teamSize') || '');
   const [verificationLevel, setVerificationLevel] = useState(searchParams.get('verificationLevel') || '');
   const [sort, setSort]                     = useState(searchParams.get('sort') || 'alphabetical');
+  const [page, setPage]                     = useState(1);
+  const PAGE_SIZE = 10;
   const [rotSeed, setRotSeed]               = useState(() => Math.floor(Math.random() * 100) + 1);
 
   const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], industries: [], technologies: [], locations: [] });
@@ -77,6 +79,7 @@ export default function DirectoryPage() {
     if (sort === 'random') params.set('seed', String(rotSeed));
 
     setLoading(true);
+    setPage(1);
     apiFetch(`/companies?${params.toString()}`)
       .then(setResults)
       .catch(() => {})
@@ -227,6 +230,7 @@ export default function DirectoryPage() {
               { value: 'association_member', label: 'Association Member' },
               { value: 'business_verified',  label: 'Business Verified' },
               { value: 'email_verified',     label: 'Email Verified' },
+              { value: 'unverified',         label: 'Unverified' },
             ]}
             placeholder="Any Level"
           />
@@ -285,13 +289,54 @@ export default function DirectoryPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 auto-rows-fr">
-              {results.companies.map((comp) => (
-                <div key={comp._id} className="stagger-item h-full">
-                  <CompanyCard company={comp} />
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 auto-rows-fr">
+                {results.companies.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((comp) => (
+                  <div key={comp._id} className="stagger-item h-full">
+                    <CompanyCard company={comp} />
+                  </div>
+                ))}
+              </div>
+              {results.companies.length > PAGE_SIZE && (
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-8 pt-6 border-t border-cream-200">
+                  <div className="text-xs text-lavender-700 font-medium">
+                    Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, results.companies.length)} of {results.companies.length} companies
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={page === 1}
+                      onClick={() => { setPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="px-3 py-1.5 rounded-lg border border-cream-200 bg-white text-xs font-semibold text-purple-900 hover:bg-cream-50 disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    {Array.from({ length: Math.ceil(results.companies.length / PAGE_SIZE) }, (_, i) => i + 1).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors ${
+                          page === p
+                            ? 'bg-purple-700 text-white'
+                            : 'border border-cream-200 bg-white text-purple-900 hover:bg-cream-50'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={page >= Math.ceil(results.companies.length / PAGE_SIZE)}
+                      onClick={() => { setPage((p) => Math.min(Math.ceil(results.companies.length / PAGE_SIZE), p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="px-3 py-1.5 rounded-lg border border-cream-200 bg-white text-xs font-semibold text-purple-900 hover:bg-cream-50 disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       </div>

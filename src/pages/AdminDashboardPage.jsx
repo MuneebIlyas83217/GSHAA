@@ -11,6 +11,14 @@ const Card = ({ children, className = '' }) => (
   <div className={`bg-white border border-cream-200 rounded-2xl shadow-card ${className}`}>{children}</div>
 );
 
+const formatEnum = (val) => {
+  if (!val) return '—';
+  if (val === 'na') return 'N/A';
+  return String(val)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
 const ROLE_TABS = {
@@ -345,7 +353,7 @@ export default function AdminDashboardPage() {
                       <div>
                         <div className="font-bold text-purple-950">{c.name}</div>
                         <div className="text-xs text-lavender-700">Changed fields: {Object.keys(c.pendingEdits || {}).join(', ')}</div>
-                        {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest (PL-ADM-04): Another moderator must review.</div>}
+                        {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Another moderator must review.</div>}
                       </div>
                       <div className="flex gap-2">
                         <button disabled={conflict} onClick={() => decideListing(c._id, 'approve_edits')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve Edits</button>
@@ -433,7 +441,7 @@ export default function AdminDashboardPage() {
       {/* MEMBERSHIPS */}
       {tab === 'memberships' && (
         <Card className="p-4 sm:p-6 min-w-0">
-          <h2 className="font-semibold text-purple-950 mb-4">Association Membership & Fee Sync (PL-ADM-06)</h2>
+          <h2 className="font-semibold text-purple-950 mb-4">Association Membership & Fee Sync</h2>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] text-sm text-left">
             <thead className="text-xs uppercase text-lavender-700 border-b border-cream-200">
@@ -449,9 +457,9 @@ export default function AdminDashboardPage() {
               {memberships.map((c) => (
                 <tr key={c._id}>
                   <td className="py-3 pr-4 font-semibold text-purple-950">{c.name}</td>
-                  <td className="py-3 pr-4 text-xs text-ink-900">{c.verificationLevel}</td>
-                  <td className="py-3 pr-4 text-xs text-ink-900">{c.membershipStatus}</td>
-                  <td className="py-3 pr-4 text-xs text-ink-900">{c.membershipFeeStatus}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.verificationLevel)}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipStatus)}</td>
+                  <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipFeeStatus)}</td>
                   <td className="py-3 flex flex-wrap gap-2">
                     <button onClick={() => updateMembership(c._id, 'member', 'paid')} className="px-2.5 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
                     <button onClick={() => updateMembership(c._id, 'lapsed', 'overdue')} className="px-2.5 py-1 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
@@ -471,7 +479,7 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             <Card className="p-5">
               <form onSubmit={createCategory} className="space-y-3 text-sm">
-                <h2 className="font-semibold text-purple-950">Add Category (PL-TAX-02)</h2>
+                <h2 className="font-semibold text-purple-950">Add Category</h2>
                 <input type="text" required placeholder="Category Name" value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} className={InputCls} />
                 <select value={newCat.type} onChange={(e) => setNewCat({ ...newCat, type: e.target.value })} className={InputCls}>
                   <option value="service">Service Line</option>
@@ -558,7 +566,7 @@ export default function AdminDashboardPage() {
       {/* IMMUTABLE AUDIT LOG */}
       {tab === 'audit' && (
         <Card className="p-6 overflow-x-auto">
-          <h2 className="font-semibold text-purple-950 mb-4">Immutable Governance Audit Trail (PL-ADM-03)</h2>
+          <h2 className="font-semibold text-purple-950 mb-4">Immutable Governance Audit Trail</h2>
           <table className="w-full text-xs text-left">
             <thead className="uppercase text-lavender-700 border-b border-cream-200">
               <tr>
@@ -632,7 +640,7 @@ export default function AdminDashboardPage() {
       {tab === 'users' && (
         <div className="space-y-6">
           <Card className="p-6">
-            <h2 className="font-semibold text-purple-950 mb-2">Administrator MFA Security (PL-ACC-05)</h2>
+            <h2 className="font-semibold text-purple-950 mb-2">Administrator MFA Security</h2>
             {!mfaSetup ? (
               <button onClick={setupMfa} className="bg-purple-700 hover:bg-purple-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
                 {user?.mfaEnabled ? 'Reconfigure TOTP MFA' : 'Enable TOTP MFA'}
