@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -351,19 +351,35 @@ export default function CompanyDashboardPage() {
         </div>
       )}
 
-      {/* Tab nav */}
-      <div className="flex flex-wrap gap-2 mb-6 border-b border-cream-200 pb-4">
-        {tabs.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
-              tab === id
-                ? 'bg-ink-900 text-sand-50 shadow-sm'
-                : 'bg-white border border-cream-200 text-ink-900 hover:bg-cream-100'
-            }`}>
-            <Icon className="w-4 h-4" /> {label}
-          </button>
-        ))}
-      </div>
+      {/* Sidebar + Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="lg:col-span-3">
+          <Card className="p-2 space-y-1">
+            {tabs.map(({ id, label, Icon }) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors text-left ${
+                    active
+                      ? 'bg-ink-900 text-sand-50 shadow-sm'
+                      : 'text-purple-950 hover:bg-cream-50'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sand-50' : 'text-sage-600'}`} />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  <ChevronRight className={`w-4 h-4 shrink-0 ${active ? 'text-sand-200' : 'text-lavender-400'}`} />
+                </button>
+              );
+            })}
+          </Card>
+        </aside>
+
+        <div className="lg:col-span-9 min-w-0">
 
       {/* ── TAB: PROFILE ── */}
       {tab === 'profile' && (
@@ -944,6 +960,9 @@ export default function CompanyDashboardPage() {
           </Card>
         );
       })()}
+
+        </div>
+      </div>
 
       {/* Account Deletion Confirmation Modal */}
       {showDeleteConfirm && (
