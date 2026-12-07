@@ -181,23 +181,20 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
+        <div className="flex items-center justify-between h-[4.5rem]">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial lg:shrink-0 group">
+          <Link to="/" className="flex items-center min-w-0 shrink-0 group" aria-label="Gujranwala Software House Association">
             <img
-              src="/gsha-logo.png"
-              alt="GSHA Logo"
-              className="w-11 h-11 sm:w-14 sm:h-14 object-contain shrink-0"
+              src={darkMode ? '/gsha-logo-footer.png' : '/gsha-logo.png'}
+              alt="Gujranwala Software House Association"
+              className="h-14 w-auto object-contain object-left"
             />
-            <div className="flex flex-col justify-center leading-tight min-w-0">
-              <div className="font-semibold text-purple-950 text-xs sm:text-base truncate">Gujranwala Software House Association</div>
-              <div className="text-[11px] sm:text-xs text-lavender-700 mt-0.5 truncate">Official IT Registry</div>
-            </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-6">
+          {/* Desktop nav and actions, grouped on the right */}
+          <div className="hidden lg:flex items-center gap-8 ml-auto">
+          <nav className="flex items-center gap-6">
             <NavDropdown
               id="services"
               label="Browse Services"
@@ -233,7 +230,7 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5">
             {!user ? (
               <>
                 {shortlist?.length > 0 && (
@@ -378,6 +375,7 @@ export default function Navbar() {
                 </div>
               </>
             )}
+          </div>
           </div>
 
           {/* Mobile right actions + toggle */}

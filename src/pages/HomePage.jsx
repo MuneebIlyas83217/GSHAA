@@ -165,7 +165,7 @@ export default function HomePage() {
               {/* Trust row */}
               <div className="flex flex-wrap gap-x-5 gap-y-2.5 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-sand-200/15">
                 {[
-                  { Icon: ShieldCheck, text: 'Verified Gujranwala presence' },
+                  { Icon: ShieldCheck, text: 'Screened & active agencies' },
                   { Icon: Globe2,      text: 'Direct local & global inquiries' },
                   { Icon: Info,        text: 'Neutral ordering — no paid placement' },
                 ].map(({ Icon, text }) => (
@@ -385,8 +385,8 @@ export default function HomePage() {
                       aria-selected={isActive}
                       className={`rounded-full transition-all duration-300 ${
                         isActive
-                          ? 'w-3 h-3 bg-ink-900 shadow-[0_0_0_3px_rgba(4,36,54,0.22)] scale-110'
-                          : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
+                          ? 'w-1 h-1 bg-ink-900 shadow-[0_0_0_3px_rgba(4,36,54,0.22)] scale-110'
+                          : 'w-1.5 h-1.5 bg-cream-300 hover:bg-purple-400'
                       }`}
                     />
                   );

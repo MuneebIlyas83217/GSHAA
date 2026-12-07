@@ -76,18 +76,15 @@ export default function Footer() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
         {/* Mobile Layout */}
         <div className="md:hidden space-y-6">
-          <div className="flex items-center gap-3">
+          <div>
             <img
               src="/gsha-logo-footer.png"
-              alt="GSHA Logo"
-              className="w-12 h-12 object-contain shrink-0"
+              alt="Gujranwala Software House Association"
+              className="h-14 w-auto object-contain object-left"
             />
-            <div className="flex flex-col justify-center leading-tight">
-              <div className="font-semibold text-base text-white">GSHA Gujranwala</div>
-              <p className="text-xs text-sand-300 mt-0.5">
-                Verified software houses. No paid placement.
-              </p>
-            </div>
+            <p className="text-xs text-sand-300 mt-2">
+              Verified software houses. No paid placement.
+            </p>
           </div>
 
           <div className="space-y-2.5">
@@ -188,16 +185,11 @@ export default function Footer() {
         <div className="hidden md:grid md:grid-cols-12 gap-8 lg:gap-10 mb-12">
           {/* Brand & Trust */}
           <div className="md:col-span-4">
-            <div className="flex items-center gap-3 mb-3">
-              <img
-                src="/gsha-logo-footer.png"
-                alt="GSHA Logo"
-                className="w-14 h-14 object-contain shrink-0"
-              />
-              <div className="font-semibold text-base text-white leading-tight">
-                Gujranwala Software House Association
-              </div>
-            </div>
+            <img
+              src="/gsha-logo-footer.png"
+              alt="Gujranwala Software House Association"
+              className="h-14 w-auto object-contain object-left mb-4"
+            />
             <p className="text-sm text-sand-200 leading-relaxed mb-4 max-w-xs">
               The official directory of verified software houses in Gujranwala.
             </p>
@@ -208,7 +200,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Scale className="w-4 h-4 text-sand-300 shrink-0" />
-                <span>No rankings or paid placement</span>
+                <span>Equal listings. No paid placement.</span>
               </li>
               <li className="flex items-center gap-2">
                 <BadgeCheck className="w-4 h-4 text-sand-300 shrink-0" />
