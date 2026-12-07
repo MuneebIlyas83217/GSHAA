@@ -6,12 +6,12 @@ import { apiFetch } from '../utils/api';
 import { useAuth } from '../context/useAuth';
 
 const COMPANY_DEMO_ACCOUNTS = [
-  { label: 'Company User',       email: 'nadeem@techmentor.pk' },
-  { label: 'Super Admin',        email: 'admin@gsha.pk' },
-  { label: 'Committee Mod',      email: 'zain@growmify.com' },
+  { label: 'Company User', email: 'nadeem@techmentor.pk' },
+  { label: 'Super Admin', email: 'admin@gsha.pk' },
+  { label: 'Committee Mod', email: 'zain@growmify.com' },
   { label: 'Membership Officer', email: 'membership@gsha.pk' },
-  { label: 'Content Editor',     email: 'editor@gsha.pk' },
-  { label: 'Auditor',            email: 'auditor@gsha.pk' },
+  { label: 'Content Editor', email: 'editor@gsha.pk' },
+  { label: 'Auditor', email: 'auditor@gsha.pk' },
 ];
 
 const BUYER_DEMO_ACCOUNTS = [
@@ -452,15 +452,15 @@ export function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('type') === 'buyer' ? 'buyer' : 'company';
 
-  const [mode, setMode]         = useState(initialMode);
-  const [email, setEmail]       = useState('');
+  const [mode, setMode] = useState(initialMode);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [mfaRequired, setMfaRequired] = useState(false);
   const [authMethod, setAuthMethod] = useState('otp');
   const [otpPending, setOtpPending] = useState(null);
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [error, setError]   = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -508,7 +508,7 @@ export function LoginPage() {
       loginSuccess(res.token, res.user);
       toast.success(`Signed in as ${res.user.name}`);
       const r = res.user.role;
-      if (['super_admin','moderator','governance_committee','membership_officer','content_editor','auditor'].includes(r)) navigate('/admin');
+      if (['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'].includes(r)) navigate('/admin');
       else if (res.user.companyId) navigate('/dashboard');
       else navigate('/directory');
     } catch (err) {
@@ -562,18 +562,16 @@ export function LoginPage() {
         <button
           type="button"
           onClick={() => switchMode('buyer')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
-          }`}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+            }`}
         >
           Buyer Sign In
         </button>
         <button
           type="button"
           onClick={() => switchMode('company')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            !isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
-          }`}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+            }`}
         >
           Company / Staff
         </button>
@@ -698,7 +696,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
   const initialType = searchParams.get('type') === 'company' ? 'company' : searchParams.get('type') === 'buyer' ? 'buyer' : defaultType;
   const [accountType, setAccountType] = useState(initialType);
   const [buyerForm, setBuyerForm] = useState({ name: '', email: '', consentGiven: false });
-  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', city: 'Gujranwala', consentGiven: false });
+  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', consentGiven: false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
@@ -762,18 +760,16 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('buyer')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
-          }`}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+            }`}
         >
           I'm looking for one
         </button>
         <button
           type="button"
           onClick={() => switchAccountType('company')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
-            !isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
-          }`}
+          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+            }`}
         >
           I'm a software house
         </button>
@@ -866,7 +862,7 @@ export function VerifyEmailPage() {
   React.useEffect(() => {
     const token = searchParams.get('token');
     if (!token) { setStatus('Missing verification token.'); return; }
-    apiFetch('/auth/verify-email', { method:'POST', body:JSON.stringify({ token }) })
+    apiFetch('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) })
       .then(res => setStatus(res.message))
       .catch(err => setStatus(err.message));
   }, [searchParams]);
