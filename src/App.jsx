@@ -15,6 +15,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import ContentPageView from './pages/ContentPageView';
 import ShortlistPage from './pages/ShortlistPage';
 import ContactPage from './pages/ContactPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
@@ -73,28 +74,7 @@ export default function App() {
               />
               <Route path="/page/:slug" element={<ContentPageView />} />
               <Route path="/contact" element={<ContactPage />} />
-              <Route
-                path="*"
-                element={
-                  <div className="max-w-lg mx-auto px-4 py-20 text-center animate-fadein">
-                    <div className="bg-white border border-cream-200 rounded-2xl p-10 shadow-card">
-                      <div className="text-xs font-bold uppercase tracking-widest text-purple-700 mb-2">404</div>
-                      <h1 className="text-2xl font-semibold text-purple-950 mb-2">Page Not Found</h1>
-                      <p className="text-sm text-lavender-700 mb-6">
-                        The page you are looking for does not exist or may have been moved.
-                      </p>
-                      <div className="flex flex-wrap items-center justify-center gap-3">
-                        <a href="/" className="px-5 py-2.5 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-sm font-bold transition-colors">
-                          Go Home
-                        </a>
-                        <a href="/directory" className="px-5 py-2.5 bg-cream-100 hover:bg-cream-200 text-purple-900 rounded-xl text-sm font-semibold transition-colors">
-                          Browse Directory
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                }
-              />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>
           <Footer />
