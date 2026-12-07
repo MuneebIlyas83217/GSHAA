@@ -267,6 +267,7 @@ export default function Navbar() {
                   onClick={() => { logout(); toast.info('Signed out'); navigate('/'); }}
                   className="p-2 text-lavender-700 hover:text-red-600 transition-colors duration-150 rounded-full hover:bg-cream-100"
                   title="Sign out"
+                  aria-label="Sign out"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.5} />
                 </button>

@@ -109,7 +109,12 @@ function FormInput({ label, type = 'text', value, onChange, placeholder, require
           className="w-full border border-cream-200 rounded-xl px-4 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400 pr-10"
         />
         {isPass && (
-          <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-lavender-500 hover:text-purple-800">
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? 'Hide password' : 'Show password'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-lavender-500 hover:text-purple-800"
+          >
             {show ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
           </button>
         )}

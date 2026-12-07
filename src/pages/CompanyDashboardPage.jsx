@@ -62,6 +62,7 @@ export default function CompanyDashboardPage() {
   const [noteInputs, setNoteInputs] = useState({});
   const [notifPrefs, setNotifPrefs] = useState(user?.notificationPrefs || { emailOnInquiry: true, emailOnModeration: true, weeklyDigest: false });
   const [onboardingSkipped, setOnboardingSkipped] = useState(() => localStorage.getItem('gsha_onboarding_skipped') === 'true');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   async function loadAll() {
     try {
@@ -672,11 +673,40 @@ export default function CompanyDashboardPage() {
               <Btn onClick={exportMyData} variant="ghost">
                 <Download className="w-4 h-4" /> Export Data (JSON)
               </Btn>
-              <Btn onClick={requestDeletion} variant="danger" className="text-xs">
+              <Btn onClick={() => setShowDeleteConfirm(true)} variant="danger" className="text-xs">
                 Request Account Deletion
               </Btn>
             </div>
           </Card>
+        </div>
+      )}
+
+      {/* Account Deletion Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] animate-backdrop">
+          <div className="bg-white border border-cream-200 rounded-2xl max-w-md w-full p-6 shadow-xl animate-modal">
+            <div className="flex items-center gap-2.5 text-rose-700 mb-2">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h3 className="text-lg font-semibold text-purple-950">Request Account Deletion?</h3>
+            </div>
+            <p className="text-sm text-lavender-700 mb-6 leading-relaxed">
+              Are you sure you want to request account deletion? This will submit a deletion request to the GSHA administrators to permanently remove your account.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <Btn variant="ghost" onClick={() => setShowDeleteConfirm(false)}>
+                Cancel
+              </Btn>
+              <Btn
+                variant="danger"
+                onClick={async () => {
+                  setShowDeleteConfirm(false);
+                  await requestDeletion();
+                }}
+              >
+                Confirm Deletion
+              </Btn>
+            </div>
+          </div>
         </div>
       )}
     </div>
