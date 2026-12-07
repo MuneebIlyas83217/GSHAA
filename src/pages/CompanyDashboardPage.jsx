@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -66,6 +66,7 @@ export default function CompanyDashboardPage() {
   const [customTech, setCustomTech] = useState('');
   const [customIndustry, setCustomIndustry] = useState('');
   const [customCategory, setCustomCategory] = useState('');
+  const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
 
   async function loadAll() {
     try {
@@ -228,6 +229,9 @@ export default function CompanyDashboardPage() {
     { id: 'products',     label: `Products (${products.length})`, Icon: Package },
     { id: 'inquiries',    label: `Inquiries (${inquiries.length})`, Icon: Inbox },
     { id: 'verification', label: 'Verification',          Icon: ShieldCheck },
+    { id: 'analytics',    label: 'Analytics',             Icon: BarChart3 },
+    { id: 'portfolio',    label: 'Portfolio',             Icon: Briefcase },
+    { id: 'badges',       label: 'Badges & Widgets',      Icon: Award },
     { id: 'settings',     label: 'Settings & Privacy',    Icon: Settings },
   ];
 
@@ -767,6 +771,179 @@ export default function CompanyDashboardPage() {
           </Card>
         </div>
       )}
+
+      {/* ── TAB: ANALYTICS ── */}
+      {tab === 'analytics' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Profile Completeness</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{profilePercent}%</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Total Inquiries</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{inquiries.length}</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Listed Products</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{products.length}</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Profile Views</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{company.viewsCount ?? 0}</div>
+            </Card>
+          </div>
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-2">Visibility & Lead Summary</h2>
+            <p className="text-sm text-lavender-700 leading-relaxed">
+              Keep your services, portfolio case studies, and verification documents up to date to maximize buyer discovery in the Gujranwala Software Houses Directory.
+            </p>
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: PORTFOLIO ── */}
+      {tab === 'portfolio' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <form
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!newPortfolio.title.trim()) {
+                setMsg({ type: 'error', text: 'Project title is required.' });
+                return;
+              }
+              const nextPortfolio = [...(company.portfolio || []), { ...newPortfolio, id: Date.now() }];
+              const updated = { ...company, portfolio: nextPortfolio };
+              setCompany(updated);
+              setNewPortfolio({ title: '', client: '', summary: '', url: '' });
+              try {
+                await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(updated) });
+                setMsg({ type: 'success', text: 'Case study added to portfolio.' });
+              } catch (err) {
+                setMsg({ type: 'error', text: err.message });
+              }
+            }}
+            className="space-y-3"
+          >
+            <Card className="p-5 space-y-3">
+              <h2 className="font-semibold text-purple-950 text-sm">Add Case Study</h2>
+              <input
+                type="text"
+                placeholder="Project Title *"
+                className={InputCls}
+                value={newPortfolio.title}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, title: e.target.value })}
+              />
+              <input
+                type="text"
+                placeholder="Client Name (optional)"
+                className={InputCls}
+                value={newPortfolio.client}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, client: e.target.value })}
+              />
+              <input
+                type="url"
+                placeholder="Project / Live URL (optional)"
+                className={InputCls}
+                value={newPortfolio.url}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, url: e.target.value })}
+              />
+              <textarea
+                rows={3}
+                placeholder="Deliverables, tech stack, and outcome…"
+                className={InputCls}
+                value={newPortfolio.summary}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, summary: e.target.value })}
+              />
+              <Btn type="submit" variant="primary" className="w-full">Add Case Study</Btn>
+            </Card>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {(!company.portfolio || company.portfolio.length === 0) ? (
+              <Card className="p-8 text-center">
+                <Briefcase className="w-8 h-8 text-lavender-300 mx-auto mb-2" />
+                <p className="text-sm text-lavender-700">No portfolio case studies added yet.</p>
+              </Card>
+            ) : (
+              company.portfolio.map((item, idx) => (
+                <Card key={item.id || idx} className="p-5 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="font-semibold text-purple-950">{item.title}</div>
+                    {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
+                    {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
+                        View Project →
+                      </a>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextPortfolio = company.portfolio.filter((_, i) => i !== idx);
+                      const updated = { ...company, portfolio: nextPortfolio };
+                      setCompany(updated);
+                      try {
+                        await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(updated) });
+                        toast.info('Case study removed.');
+                      } catch (err) {
+                        setMsg({ type: 'error', text: err.message });
+                      }
+                    }}
+                    className="p-2 text-lavender-500 hover:text-rose-600 rounded-lg"
+                    aria-label="Remove case study"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB: BADGES & WIDGETS ── */}
+      {tab === 'badges' && (() => {
+        const profileUrl = `${window.location.origin}/companies/${company.slug}`;
+        const embedCode = `<a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#042436;color:#fdfaf5;font-family:Inter,sans-serif;font-size:13px;font-weight:600;text-decoration:none;">Verified on GSHA Directory →</a>`;
+        return (
+          <Card className="p-6 space-y-5">
+            <div>
+              <h2 className="font-semibold text-purple-950 mb-1">GSHA Profile Badge & Widget</h2>
+              <p className="text-sm text-lavender-700">
+                Embed this badge on your company website to showcase your verified GSHA Directory listing.
+              </p>
+            </div>
+            <div className="p-5 bg-cream-50 border border-cream-200 rounded-xl flex items-center justify-center">
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-sand-50 text-xs font-semibold"
+              >
+                <Award className="w-4 h-4 text-rust-400" />
+                <span>Verified on GSHA Directory →</span>
+              </a>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">HTML Embed Code</label>
+              <textarea readOnly rows={3} value={embedCode} className={`${InputCls} font-mono text-xs`} />
+              <Btn
+                variant="ghost"
+                className="mt-3 text-xs"
+                onClick={() => {
+                  navigator.clipboard.writeText(embedCode);
+                  toast.success('Embed code copied to clipboard.');
+                }}
+              >
+                <Copy className="w-3.5 h-3.5" /> Copy Embed Code
+              </Btn>
+            </div>
+          </Card>
+        );
+      })()}
 
       {/* Account Deletion Confirmation Modal */}
       {showDeleteConfirm && (
