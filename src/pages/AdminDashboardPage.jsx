@@ -287,7 +287,7 @@ export default function AdminDashboardPage() {
         <div className="text-xs font-medium text-purple-700 mb-1">Governance console</div>
         <h1 className="text-2xl font-semibold text-purple-950">GSHA Administration & Governance</h1>
         <p className="text-sm text-lavender-700 mt-1">
-          Signed in as <strong className="font-semibold text-purple-950">{user?.name}</strong> ({user?.role?.replace(/_/g, ' ')})
+          Signed in as <strong className="font-semibold text-purple-950">{user?.name}</strong> ({formatEnum(user?.role)})
         </p>
       </div>
 
@@ -587,7 +587,7 @@ export default function AdminDashboardPage() {
               {auditLogs.map((log) => (
                 <tr key={log._id}>
                   <td className="py-2.5 pr-3 whitespace-nowrap text-lavender-700">{new Date(log.createdAt).toLocaleString()}</td>
-                  <td className="py-2.5 pr-3 text-purple-900">{log.actorEmail} ({log.actorRole})</td>
+                  <td className="py-2.5 pr-3 text-purple-900">{log.actorEmail} ({formatEnum(log.actorRole)})</td>
                   <td className="py-2.5 pr-3 font-semibold text-purple-700">{log.action}</td>
                   <td className="py-2.5 pr-3 text-purple-900">{log.targetType}</td>
                   <td className="py-2.5 text-lavender-800">{log.reason}</td>
@@ -725,7 +725,7 @@ export default function AdminDashboardPage() {
                         <div className="font-semibold text-purple-950">{u.name}</div>
                         <div className="text-xs text-lavender-700">{u.email}</div>
                       </td>
-                      <td className="py-3 pr-4 text-xs">{u.role}</td>
+                      <td className="py-3 pr-4 text-xs">{formatEnum(u.role)}</td>
                       <td className="py-3 pr-4 text-xs text-lavender-700">
                         {u.deletionRequestedAt ? new Date(u.deletionRequestedAt).toLocaleString() : '—'}
                       </td>

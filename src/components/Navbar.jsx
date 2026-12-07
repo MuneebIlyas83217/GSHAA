@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown } from 'lucide-react';
+import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 
@@ -40,6 +40,27 @@ export default function Navbar() {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileSection, setMobileSection] = useState(null);
   const [hidden, setHidden] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('gsha_theme');
+    if (saved === 'dark') {
+      document.documentElement.classList.add('dark');
+      return true;
+    }
+    return false;
+  });
+
+  function toggleTheme() {
+    const next = !darkMode;
+    setDarkMode(next);
+    if (next) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('gsha_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('gsha_theme', 'light');
+    }
+    toast.success(next ? 'Dark theme enabled' : 'Light theme enabled');
+  }
   const lastScrollY = useRef(0);
   const navRef = useRef(null);
   const navigate = useNavigate();
@@ -242,35 +263,118 @@ export default function Navbar() {
                   </Link>
                 )}
 
-                {user.companyId && (
-                  <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-ink-900 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
-                    <Building2 className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
-                    Dashboard
-                  </Link>
-                )}
+                {/* Notifications Bell */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === 'notifications' ? null : 'notifications')}
+                    aria-label="Notifications"
+                    title="Notifications"
+                    className="p-2 text-lavender-700 hover:text-ink-900 transition-colors duration-150 rounded-full hover:bg-cream-100 relative"
+                  >
+                    <Bell className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                  {openDropdown === 'notifications' && (
+                    <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-cream-200 rounded-2xl shadow-lg p-3 z-50">
+                      <div className="text-xs font-semibold text-purple-950 px-2 py-1.5 border-b border-cream-100">
+                        Notifications
+                      </div>
+                      <div className="py-4 px-2 text-center text-xs text-lavender-700">
+                        {user.companyId ? (
+                          <Link to="/dashboard" onClick={() => setOpenDropdown(null)} className="text-purple-700 hover:underline font-medium">
+                            View incoming inquiries in your dashboard →
+                          </Link>
+                        ) : (
+                          'No new notifications'
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-                {isAdmin && (
-                  <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-ink-900 bg-ink-50 hover:bg-ink-100 border border-ink-200 px-3.5 py-2 rounded-full transition-colors duration-150">
-                    <Shield className="w-4 h-4" strokeWidth={1.5} />
-                    Admin
-                  </Link>
-                )}
+                {/* User Avatar Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === 'user' ? null : 'user')}
+                    aria-label="User menu"
+                    className="flex items-center gap-2 p-1 pr-2.5 rounded-full border border-cream-200 bg-white hover:bg-cream-50 transition-colors"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center uppercase">
+                      {(user.name || user.email || 'U').charAt(0)}
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 text-lavender-700" />
+                  </button>
 
-                {!user.companyId && !isAdmin && (
-                  <Link to="/shortlist" className="inline-flex items-center gap-2 text-sm font-medium bg-cream-50 hover:bg-cream-100 text-ink-900 px-3.5 py-2 rounded-full border border-cream-200 transition-colors duration-150">
-                    <LayoutDashboard className="w-4 h-4 text-ink-900" strokeWidth={1.5} />
-                    My Account
-                  </Link>
-                )}
-
-                <button
-                  onClick={() => { logout(); toast.info('Signed out'); navigate('/'); }}
-                  className="p-2 text-lavender-700 hover:text-red-600 transition-colors duration-150 rounded-full hover:bg-cream-100"
-                  title="Sign out"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="w-4 h-4" strokeWidth={1.5} />
-                </button>
+                  {openDropdown === 'user' && (
+                    <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-cream-200 rounded-2xl shadow-lg py-2 z-50">
+                      <div className="px-4 py-2.5 border-b border-cream-100">
+                        <div className="text-sm font-semibold text-purple-950 truncate">{user.name}</div>
+                        <div className="text-xs text-lavender-700 truncate">{user.email}</div>
+                      </div>
+                      <div className="py-1">
+                        {user.companyId && (
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setOpenDropdown(null)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                          >
+                            <Building2 className="w-4 h-4 text-lavender-700" />
+                            <span>Company Dashboard</span>
+                          </Link>
+                        )}
+                        {isAdmin && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setOpenDropdown(null)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                          >
+                            <Shield className="w-4 h-4 text-lavender-700" />
+                            <span>Admin & Governance</span>
+                          </Link>
+                        )}
+                        <Link
+                          to="/shortlist"
+                          onClick={() => setOpenDropdown(null)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                        >
+                          <Bookmark className="w-4 h-4 text-lavender-700" />
+                          <span>My Shortlist</span>
+                        </Link>
+                        {user.companyId && (
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setOpenDropdown(null)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                          >
+                            <Settings className="w-4 h-4 text-lavender-700" />
+                            <span>Account Settings</span>
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={toggleTheme}
+                          className="w-full flex items-center justify-between px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            {darkMode ? <Sun className="w-4 h-4 text-lavender-700" /> : <Moon className="w-4 h-4 text-lavender-700" />}
+                            <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
+                          </span>
+                        </button>
+                      </div>
+                      <div className="pt-1 mt-1 border-t border-cream-100">
+                        <button
+                          type="button"
+                          onClick={() => { setOpenDropdown(null); logout(); toast.info('Signed out'); navigate('/'); }}
+                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </div>

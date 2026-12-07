@@ -108,7 +108,7 @@ export default {
       },
       fontFamily: {
         sans:    ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['"Fraunces"', 'Georgia', '"Times New Roman"', 'serif'],
+        display: ['"Inter"', 'system-ui', 'sans-serif'],
         mono:    ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
       },
       letterSpacing: {
