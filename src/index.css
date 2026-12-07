@@ -269,11 +269,20 @@ html.dark body {
   color: #e2e8f0;
 }
 
+html.dark [class*="bg-white"],
 html.dark .bg-white,
+html.dark [class*="bg-cream-50"],
 html.dark .bg-cream-50,
 html.dark .bg-sand-50 {
   background-color: #111827 !important;
   color: #e2e8f0;
+}
+
+html.dark .hover\:bg-cream-50:hover,
+html.dark .hover\:bg-cream-100:hover,
+html.dark .hover\:bg-sand-100:hover {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
 }
 
 html.dark .bg-cream-100,
