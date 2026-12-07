@@ -560,6 +560,72 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Project & Client, Social Media & Tracking</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Min. Project Size</label>
+                <input
+                  type="text"
+                  placeholder="e.g. $5,000+"
+                  className={InputCls}
+                  value={company.minProjectSize || ''}
+                  onChange={(e) => setCompany({ ...company, minProjectSize: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Avg. Hourly Rate</label>
+                <input
+                  type="text"
+                  placeholder="e.g. $25 - $49 / hr"
+                  className={InputCls}
+                  value={company.hourlyRate || ''}
+                  onChange={(e) => setCompany({ ...company, hourlyRate: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">LinkedIn URL</label>
+                <input
+                  type="url"
+                  placeholder="https://linkedin.com/company/..."
+                  className={InputCls}
+                  value={company.socialLinks?.linkedin || ''}
+                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), linkedin: e.target.value } })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Facebook / X URL</label>
+                <input
+                  type="url"
+                  placeholder="https://facebook.com/..."
+                  className={InputCls}
+                  value={company.socialLinks?.facebook || ''}
+                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), facebook: e.target.value } })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Customized URL / UTM Tracking</label>
+                <input
+                  type="text"
+                  placeholder="e.g. ?utm_source=gsha"
+                  className={InputCls}
+                  value={company.utmTracking || ''}
+                  onChange={(e) => setCompany({ ...company, utmTracking: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Diversity Recognitions</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Women-owned, Youth-led"
+                  className={InputCls}
+                  value={company.diversityRecognition || ''}
+                  onChange={(e) => setCompany({ ...company, diversityRecognition: e.target.value })}
+                />
+              </div>
+            </div>
+          </Card>
+
           <Btn type="submit" variant="primary">Save Profile Changes</Btn>
         </form>
       )}
