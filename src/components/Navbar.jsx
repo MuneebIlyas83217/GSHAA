@@ -303,7 +303,7 @@ export default function Navbar() {
                     <span className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center uppercase">
                       {(user.name || user.email || 'U').charAt(0)}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-lavender-700" />
+                    
                   </button>
 
                   {openDropdown === 'user' && (
