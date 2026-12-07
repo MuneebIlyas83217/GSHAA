@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
+import NotFoundPage from './NotFoundPage';
 
 function renderInline(text) {
   // Parse **bold** segments into <strong> elements without raw HTML injection
@@ -51,7 +52,7 @@ export default function ContentPageView() {
       });
   }, [slug]);
 
-  if (error) return <div className="max-w-3xl mx-auto p-10 text-rose-700 text-sm">{error}</div>;
+  if (error) return <NotFoundPage />;
   if (!page) return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4">
       <div className="skeleton h-8 w-56 rounded-xl" />
