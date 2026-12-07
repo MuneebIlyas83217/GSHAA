@@ -188,7 +188,7 @@ export default function Navbar() {
             <img
               src="/gsha-logo.png"
               alt="GSHA Logo"
-              className="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0"
+              className="w-11 h-11 sm:w-14 sm:h-14 object-contain shrink-0"
             />
             <div className="flex flex-col justify-center leading-tight min-w-0">
               <div className="font-semibold text-purple-950 text-xs sm:text-base truncate">Gujranwala Software House Association</div>

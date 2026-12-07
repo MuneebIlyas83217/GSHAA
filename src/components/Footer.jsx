@@ -192,7 +192,7 @@ export default function Footer() {
               <img
                 src="/gsha-logo-footer.png"
                 alt="GSHA Logo"
-                className="w-12 h-12 object-contain shrink-0"
+                className="w-14 h-14 object-contain shrink-0"
               />
               <div className="font-semibold text-base text-white leading-tight">
                 Gujranwala Software House Association
