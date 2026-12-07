@@ -813,12 +813,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Techmentor" />
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
-          <div>
-            <label className="block text-xs font-medium text-lavender-700 mb-1.5">City</label>
-            <div className="w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-cream-50 text-ink-900 font-medium flex items-center justify-between">
-              <span>Gujranwala</span>
-            </div>
-          </div>
+        
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
             <input
               type="checkbox"
