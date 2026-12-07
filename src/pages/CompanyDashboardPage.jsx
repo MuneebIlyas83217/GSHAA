@@ -8,8 +8,8 @@ import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
 
 /* ─── Shared styled primitives ─── */
-const Card = ({ children, className = '' }) => (
-  <div className={`bg-white border border-cream-200 rounded-2xl shadow-card ${className}`}>{children}</div>
+const Card = ({ children, className = '', ...props }) => (
+  <div {...props} className={`bg-white border border-cream-200 rounded-2xl shadow-card ${className}`}>{children}</div>
 );
 
 const SectionTitle = ({ children }) => (
@@ -383,21 +383,26 @@ export default function CompanyDashboardPage() {
               </div>
               <div className="space-y-0.5">
                 {[
-                  { label: 'Company Information', done: Boolean(company.name && company.tagline) },
-                  { label: 'About The Team', done: Boolean(company.teamSize) },
-                  { label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
-                  { label: 'Locations', done: Boolean(company.address || company.city) },
-                  { label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
-                  { label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
-                  { label: 'Service Lines', done: Boolean(company.services?.length) },
-                  { label: 'Industries', done: Boolean(company.industries?.length) },
-                  { label: 'Clients', done: Boolean(company.clientTypes?.length) },
-                  { label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
+                  { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
+                  { id: 'sec-company-info', label: 'About The Team', done: Boolean(company.teamSize) },
+                  { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
+                  { id: 'sec-company-info', label: 'Locations', done: Boolean(company.address || company.city) },
+                  { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
+                  { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
+                  { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
+                  { id: 'sec-industries', label: 'Industries', done: Boolean(company.industries?.length) },
+                  { id: 'sec-project-client', label: 'Clients', done: Boolean(company.clientTypes?.length) },
+                  { id: 'sec-project-client', label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
                 ].map((sec) => (
                   <button
                     key={sec.label}
                     type="button"
-                    onClick={() => setTab('profile')}
+                    onClick={() => {
+                      setTab('profile');
+                      setTimeout(() => {
+                        document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 60);
+                    }}
                     className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -551,7 +556,7 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card id="sec-industries" className="p-6 scroll-mt-24">
             <h2 className="font-semibold text-purple-950 mb-4">Industries Served</h2>
             <div className="flex flex-wrap gap-2">
               {taxonomy.industries.map(ind => {
@@ -593,7 +598,7 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card id="sec-project-client" className="p-6 scroll-mt-24">
             <h2 className="font-semibold text-purple-950 mb-4">Project & Client, Social Media & Tracking</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
