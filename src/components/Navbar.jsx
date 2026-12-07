@@ -379,14 +379,36 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile toggle */}
-          <button
-            className="lg:hidden p-2 rounded-lg text-ink-900 hover:text-ink-700 hover:bg-sand-100 transition-colors duration-150"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-          >
-            {open ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
-          </button>
+          {/* Mobile right actions + toggle */}
+          <div className="lg:hidden flex items-center gap-1.5 shrink-0">
+            {user && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === 'notifications' ? null : 'notifications')}
+                  aria-label="Notifications"
+                  className="p-2 text-lavender-700 hover:text-ink-900 rounded-full hover:bg-cream-100"
+                >
+                  <Bell className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === 'user' ? null : 'user')}
+                  aria-label="User menu"
+                  className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center uppercase"
+                >
+                  {(user.name || user.email || 'U').charAt(0)}
+                </button>
+              </>
+            )}
+            <button
+              className="p-2 rounded-lg text-ink-900 hover:text-ink-700 hover:bg-sand-100 transition-colors duration-150"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+            >
+              {open ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Menu */}
