@@ -274,7 +274,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
             <span>
-              <strong className="font-semibold">Neutral Ordering:</strong> Listings ordered alphabetically or by neutral rotation — zero paid placement, ratings, or rankings.
+              <strong className="font-semibold"> 100% organic order:</strong> Companies can’t pay to rank higher. Results are simply listed alphabetically or rotated fairly.
             </span>
           </div>
           <Link to="/directory" className="font-semibold shrink-0 text-rust-700 hover:text-rust-800 transition-colors duration-150">
