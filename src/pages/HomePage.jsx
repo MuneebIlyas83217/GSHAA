@@ -198,7 +198,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-700 mb-3 pb-2.5 border-b border-sand-200">
                   <span className="font-semibold text-ink-900">Live registry record</span>
                   <span className="font-mono tabular-nums text-muted-700 normal-case">
-                    {companies.length > 0 ? `${companies.length} active sample` : 'Loading…'}
+                    {companies.length > 0 ? `${companies.length} active sample` : <span className="inline-block skeleton h-3.5 w-24 rounded align-middle" />}
                   </span>
                 </div>
 
