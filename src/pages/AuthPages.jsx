@@ -797,45 +797,37 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput label="Full Name" required {...FB('name')} placeholder="Your full name" />
             <FormInput label="Buyer Email" type="email" required {...FB('email')} placeholder="you@example.com" />
-            <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={buyerForm.consentGiven}
-                onChange={(e) => setBuyerForm({ ...buyerForm, consentGiven: e.target.checked })}
-                className="mt-0.5 accent-purple-700"
-              />
+          
+            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
+              {loading ? 'Creating account…' : 'Create account'}
+            </button>
+              <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
+            
               <span>
                 I agree to the{' '}
                 <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
                 <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
               </span>
             </label>
-            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
-              {loading ? 'Creating account…' : 'Create account'}
-            </button>
           </form>
         </>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Techmentor" />
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
-        
+
+
+          <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
+            {loading ? 'Creating account…' : 'Create account'}
+          </button>
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              checked={companyForm.consentGiven}
-              onChange={(e) => setCompanyForm({ ...companyForm, consentGiven: e.target.checked })}
-              className="mt-0.5 accent-purple-700"
-            />
+
             <span>
               I consent to GSHA storing and displaying our listing per the{' '}
               <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
               <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
             </span>
           </label>
-          <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
-            {loading ? 'Creating account…' : 'Create account'}
-          </button>
         </form>
       )}
 
