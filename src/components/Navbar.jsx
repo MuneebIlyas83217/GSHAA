@@ -9,7 +9,7 @@ const ADMIN_ROLES = ['super_admin', 'moderator', 'governance_committee', 'member
 const SERVICE_LINKS = [
   ['Web Development', '/services/web-development'],
   ['Mobile App Development', '/services/mobile-app-development'],
-  ['AI & Machine Learning', '/services/ai-machine-learning'],
+  ['QA & Software Testing', '/services/qa-software-testing'],
   ['E-Commerce & Shopify', '/services/ecommerce-shopify'],
   ['Custom ERP & SaaS', '/services/custom-erp-saas'],
   ['Cloud & DevOps', '/services/cloud-devops'],
