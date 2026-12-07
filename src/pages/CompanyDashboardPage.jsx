@@ -63,6 +63,9 @@ export default function CompanyDashboardPage() {
   const [notifPrefs, setNotifPrefs] = useState(user?.notificationPrefs || { emailOnInquiry: true, emailOnModeration: true, weeklyDigest: false });
   const [onboardingSkipped, setOnboardingSkipped] = useState(() => localStorage.getItem('gsha_onboarding_skipped') === 'true');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [customTech, setCustomTech] = useState('');
+  const [customIndustry, setCustomIndustry] = useState('');
+  const [customCategory, setCustomCategory] = useState('');
 
   async function loadAll() {
     try {
@@ -468,6 +471,31 @@ export default function CompanyDashboardPage() {
                 );
               })}
             </div>
+            <div className="flex gap-2 mt-4">
+              <input
+                type="text"
+                placeholder="Add new technology…"
+                value={customTech}
+                onChange={(e) => setCustomTech(e.target.value)}
+                className={InputCls}
+              />
+              <Btn
+                variant="ghost"
+                onClick={() => {
+                  const val = customTech.trim();
+                  if (!val) return;
+                  if (!taxonomy.technologies.includes(val)) {
+                    setTaxonomy((prev) => ({ ...prev, technologies: [...prev.technologies, val] }));
+                  }
+                  if (!company.technologies?.includes(val)) {
+                    setCompany({ ...company, technologies: [...(company.technologies || []), val] });
+                  }
+                  setCustomTech('');
+                }}
+              >
+                Add
+              </Btn>
+            </div>
           </Card>
 
           <Card className="p-6">
@@ -484,6 +512,31 @@ export default function CompanyDashboardPage() {
                   </button>
                 );
               })}
+            </div>
+            <div className="flex gap-2 mt-4">
+              <input
+                type="text"
+                placeholder="Add new industry…"
+                value={customIndustry}
+                onChange={(e) => setCustomIndustry(e.target.value)}
+                className={InputCls}
+              />
+              <Btn
+                variant="ghost"
+                onClick={() => {
+                  const val = customIndustry.trim();
+                  if (!val) return;
+                  if (!taxonomy.industries.includes(val)) {
+                    setTaxonomy((prev) => ({ ...prev, industries: [...prev.industries, val] }));
+                  }
+                  if (!company.industries?.includes(val)) {
+                    setCompany({ ...company, industries: [...(company.industries || []), val] });
+                  }
+                  setCustomIndustry('');
+                }}
+              >
+                Add
+              </Btn>
             </div>
           </Card>
 
@@ -507,7 +560,34 @@ export default function CompanyDashboardPage() {
                 onChange={e => setNewProd({...newProd,categoryName:e.target.value})}>
                 <option value="">Select Category</option>
                 {taxonomy.productCategories.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+                <option value="__custom__">+ Add custom category…</option>
               </select>
+              {newProd.categoryName === '__custom__' && (
+                <div className="flex gap-2 mb-3">
+                  <input
+                    type="text"
+                    placeholder="Enter new category name"
+                    value={customCategory}
+                    onChange={(e) => setCustomCategory(e.target.value)}
+                    className={InputCls}
+                  />
+                  <Btn
+                    variant="ghost"
+                    onClick={() => {
+                      const val = customCategory.trim();
+                      if (!val) return;
+                      setTaxonomy((prev) => ({
+                        ...prev,
+                        productCategories: [...prev.productCategories, { _id: `custom-${Date.now()}`, name: val }],
+                      }));
+                      setNewProd({ ...newProd, categoryName: val });
+                      setCustomCategory('');
+                    }}
+                  >
+                    Add
+                  </Btn>
+                </div>
+              )}
               <select className={`${InputCls} mb-3`} value={newProd.pricingModel}
                 onChange={e => setNewProd({...newProd,pricingModel:e.target.value})}>
                 {['Free','Freemium','Subscription','One-time','Custom'].map(m => <option key={m}>{m}</option>)}

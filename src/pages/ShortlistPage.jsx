@@ -45,6 +45,23 @@ export default function ShortlistPage() {
         )}
       </div>
 
+      {!user && (
+        <div className="bg-cream-100 border border-cream-200 rounded-2xl p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-purple-950">Sign in to view your saved shortlist</p>
+            <p className="text-xs text-lavender-700 mt-0.5">
+              Your saved shortlist is tied to your buyer account. Sign in to sync and access it across devices.
+            </p>
+          </div>
+          <Link
+            to="/login?type=buyer&next=/shortlist"
+            className="btn-press inline-flex items-center gap-2 px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-semibold transition-colors"
+          >
+            Buyer Sign In <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
+
       {companies.length === 0 ? (
         <div className="bg-white border border-cream-200 rounded-2xl p-14 text-center shadow-card">
           <Bookmark className="w-10 h-10 text-lavender-300 mx-auto mb-4" />
