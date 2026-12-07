@@ -57,7 +57,7 @@ export default function ShortlistPage() {
             to="/login?type=buyer&next=/shortlist"
             className="btn-press inline-flex items-center gap-2 px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-semibold transition-colors"
           >
-            Buyer Sign In <ArrowRight className="w-3.5 h-3.5" />
+            Sign In <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       )}
