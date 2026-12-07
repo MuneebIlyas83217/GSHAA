@@ -113,6 +113,7 @@ function FormInput({ label, type = 'text', value, onChange, placeholder, require
             type="button"
             onClick={() => setShow(!show)}
             aria-label={show ? 'Hide password' : 'Show password'}
+            title={show ? 'Hide password' : 'Show password'}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-lavender-500 hover:text-purple-800"
           >
             {show ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
