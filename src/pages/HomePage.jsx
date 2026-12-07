@@ -383,7 +383,7 @@ export default function HomePage() {
                       onClick={() => goToSlide(idx)}
                       aria-label={idx === totalSlides - 1 ? 'Go to See More slide' : `Go to company ${idx + 1}`}
                       aria-selected={isActive}
-                      className={`rotate-45 transition-all duration-300 ${
+                      className={`rounded-full transition-all duration-300 ${
                         isActive
                           ? 'w-3 h-3 bg-ink-900 shadow-[0_0_0_3px_rgba(4,36,54,0.22)] scale-110'
                           : 'w-2.5 h-2.5 bg-cream-300 hover:bg-purple-400'
