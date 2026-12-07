@@ -82,7 +82,7 @@ export default function Footer() {
               alt="GSHA Logo"
               className="w-12 h-12 object-contain shrink-0"
             />
-            <div>
+            <div className="flex flex-col justify-center leading-tight">
               <div className="font-semibold text-base text-white">GSHA Gujranwala</div>
               <p className="text-xs text-sand-300 mt-0.5">
                 Verified software houses. No paid placement.
@@ -192,9 +192,9 @@ export default function Footer() {
               <img
                 src="/gsha-logo-footer.png"
                 alt="GSHA Logo"
-                className="w-14 h-14 object-contain shrink-0"
+                className="w-12 h-12 object-contain shrink-0"
               />
-              <div className="font-semibold text-base text-white leading-snug">
+              <div className="font-semibold text-base text-white leading-tight">
                 Gujranwala Software House Association
               </div>
             </div>
