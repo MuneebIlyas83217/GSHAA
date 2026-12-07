@@ -172,8 +172,9 @@ export default function Navbar() {
     <header
       ref={navRef}
       style={{
-        background:
-          'linear-gradient(135deg, rgba(253,249,241,0.96) 0%, rgba(250,243,230,0.92) 55%, rgba(248,230,220,0.78) 100%)',
+        background: darkMode
+          ? '#042436'
+          : 'linear-gradient(135deg, rgba(253,249,241,0.96) 0%, rgba(250,243,230,0.92) 55%, rgba(248,230,220,0.78) 100%)',
       }}
       className={`sticky top-0 z-40 w-full backdrop-blur-xl backdrop-saturate-150 border-b border-sand-200 shadow-[0_6px_24px_-12px_rgba(4,36,54,0.12)] transition-transform duration-300 ease-out ${
         hidden ? '-translate-y-full' : 'translate-y-0'
