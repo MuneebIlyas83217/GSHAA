@@ -316,8 +316,8 @@ html.dark textarea {
 }
 
 html.dark header {
-  background-color: #111827 !important;
-  border-color: #273244 !important;
+  background-color: #042436 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 html.dark header nav {
