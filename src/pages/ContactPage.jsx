@@ -12,7 +12,7 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    document.title = 'Contact Us — Gujranwala Software Houses Association';
+    document.title = 'Contact Us — Gujranwala Software House Association';
   }, []);
 
   function handleSubmit(e) {
@@ -54,7 +54,7 @@ export default function ContactPage() {
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Location</h2>
             <p className="text-xs text-lavender-700 leading-relaxed">
-              Gujranwala Software Houses Association (GSHA), Gujranwala, Punjab, Pakistan
+              Gujranwala Software House Association (GSHA), Gujranwala, Punjab, Pakistan
             </p>
           </div>
 

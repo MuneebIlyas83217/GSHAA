@@ -157,7 +157,7 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
         method: 'POST',
         body: JSON.stringify({ email, otp })
       });
-      toast.success('Email verified! Welcome to Gujranwala Software Houses Association');
+      toast.success('Email verified! Welcome to Gujranwala Software House Association');
       loginSuccess(res.token, res.user);
       navigate(redirectTo);
     } catch (err) {

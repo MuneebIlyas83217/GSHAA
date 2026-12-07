@@ -63,7 +63,7 @@ export default function DirectoryPage() {
     document.title = serviceSlug
       ? `${formatServiceTitle(serviceSlug)} Companies in Gujranwala — GSHA`
       : citySlug
-      ? `Software Houses in ${citySlug} — Gujranwala Software Houses Association`
+      ? `Software Houses in ${citySlug} — Gujranwala Software House Association`
       : 'Browse Directory — GSHA Gujranwala';
 
     const params = new URLSearchParams();

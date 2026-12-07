@@ -20,10 +20,10 @@ function renderInline(text) {
 
 const FALLBACK_PAGES = {
   'about-us': {
-    title: 'About Gujranwala Software Houses Association (GSHA)',
+    title: 'About Gujranwala Software House Association (GSHA)',
     version: '1.0',
     content: `**Who We Are**
-The Gujranwala Software Houses Association (GSHA) is the official, neutral B2B registry connecting international and local buyers with verified software engineering teams, product studios, and IT companies in Gujranwala, Punjab, Pakistan.
+The Gujranwala Software House Association (GSHA) is the official, neutral B2B registry connecting international and local buyers with verified software engineering teams, product studios, and IT companies in Gujranwala, Punjab, Pakistan.
 
 **Our Mission**
 - **Verified Directory:** Every listed software house goes through identity and business verification so buyers can engage with confidence.
@@ -41,11 +41,11 @@ export default function ContentPageView() {
     setPage(null);
     setError('');
     apiFetch(`/content/${slug}`)
-      .then(d => { setPage(d.page); document.title = `${d.page.title} — Gujranwala Software Houses Association`; })
+      .then(d => { setPage(d.page); document.title = `${d.page.title} — Gujranwala Software House Association`; })
       .catch(err => {
         if (FALLBACK_PAGES[slug]) {
           setPage(FALLBACK_PAGES[slug]);
-          document.title = `${FALLBACK_PAGES[slug].title} — Gujranwala Software Houses Association`;
+          document.title = `${FALLBACK_PAGES[slug].title} — Gujranwala Software House Association`;
         } else {
           setError(err.message);
         }

@@ -50,7 +50,7 @@ export default function Footer() {
   const orgSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Gujranwala Software Houses Association',
+    name: 'Gujranwala Software House Association',
     alternateName: 'GSHA',
     url: 'https://gsha.pk',
     email: 'info@gsha.pk',
@@ -195,7 +195,7 @@ export default function Footer() {
                 className="w-14 h-14 object-contain shrink-0"
               />
               <div className="font-semibold text-base text-white leading-snug">
-                Gujranwala Software Houses Association
+                Gujranwala Software House Association
               </div>
             </div>
             <p className="text-sm text-sand-200 leading-relaxed mb-4 max-w-xs">
@@ -322,7 +322,7 @@ export default function Footer() {
             <Link to="/page/review-policy" className="hover:text-white underline-offset-2 hover:underline">Verification policy</Link>
           </div>
           <span className="order-2 sm:order-1 text-center sm:text-left">
-            © {year} Gujranwala Software Houses Association
+            © {year} Gujranwala Software House Association
           </span>
         </div>
       </div>

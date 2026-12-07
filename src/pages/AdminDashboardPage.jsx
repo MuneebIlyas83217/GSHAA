@@ -123,7 +123,7 @@ export default function AdminDashboardPage() {
   }, [user?.role, tab, allowedTabIds]);
 
   useEffect(() => {
-    document.title = 'Admin & Governance — Gujranwala Software Houses Association';
+    document.title = 'Admin & Governance — Gujranwala Software House Association';
     if (allowedTabIds.includes(tab)) {
       loadTab(tab);
     }
