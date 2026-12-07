@@ -14,7 +14,7 @@ import {
 const SERVICES_LINKS = [
   ['Web development', '/services/web-development'],
   ['Mobile apps', '/services/mobile-app-development'],
-  ['AI and machine learning', '/services/ai-machine-learning'],
+  ['QA & Software Testing', '/services/qa-software-testing'],
   ['Cloud and DevOps', '/services/cloud-devops'],
   ['UI and UX design', '/services/ui-ux-design'],
   ['E-commerce', '/services/ecommerce-shopify'],
