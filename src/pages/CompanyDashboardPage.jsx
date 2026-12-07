@@ -376,6 +376,39 @@ export default function CompanyDashboardPage() {
                 </button>
               );
             })}
+
+            <div className="pt-3 mt-2 border-t border-cream-200 px-2 pb-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-600 px-1.5 mb-1.5">
+                Profile Sections
+              </div>
+              <div className="space-y-0.5">
+                {[
+                  { label: 'Company Information', done: Boolean(company.name && company.tagline) },
+                  { label: 'About The Team', done: Boolean(company.teamSize) },
+                  { label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
+                  { label: 'Locations', done: Boolean(company.address || company.city) },
+                  { label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
+                  { label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
+                  { label: 'Service Lines', done: Boolean(company.services?.length) },
+                  { label: 'Industries', done: Boolean(company.industries?.length) },
+                  { label: 'Clients', done: Boolean(company.clientTypes?.length) },
+                  { label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
+                ].map((sec) => (
+                  <button
+                    key={sec.label}
+                    type="button"
+                    onClick={() => setTab('profile')}
+                    className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${sec.done ? 'text-sage-600' : 'text-lavender-300'}`} />
+                      <span className="truncate">{sec.label}</span>
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
+                  </button>
+                ))}
+              </div>
+            </div>
           </Card>
         </aside>
 
