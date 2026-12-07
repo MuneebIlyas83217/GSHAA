@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import {
   MapPin, Globe, Phone, Mail, MessageCircle, Calendar, Users,
@@ -33,6 +34,7 @@ export default function CompanyProfilePage() {
   const [showReport, setShowReport] = useState(false);
   const [closingReport, setClosingReport] = useState(false);
   const [reportForm, setReportForm] = useState({ reporterName: '', reporterEmail: '', reason: 'false_claims', details: '' });
+  const [reportErrors, setReportErrors] = useState({});
   const [reportStatus, setReportStatus] = useState('');
 
   function closeReportModal() {
@@ -81,6 +83,16 @@ export default function CompanyProfilePage() {
 
   async function handleReportSubmit(e) {
     e.preventDefault();
+    const errs = {};
+    if (!reportForm.reporterEmail?.trim() || !/^\S+@\S+\.\S+$/.test(reportForm.reporterEmail.trim())) {
+      errs.reporterEmail = 'Please enter a valid email address.';
+    }
+    if (!reportForm.details?.trim()) {
+      errs.details = 'Please provide details for the GSHA moderation team.';
+    }
+    setReportErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
     try {
       const res = await apiFetch('/reports', { method: 'POST', body: JSON.stringify({ ...reportForm, companyId: data.company._id }) });
       setReportStatus(res.message);
@@ -351,19 +363,22 @@ export default function CompanyProfilePage() {
       </div>
 
       {/* Report Modal */}
-      {showReport && (
+      {showReport && createPortal(
         <div className={`fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] ${closingReport ? 'animate-backdrop-exit' : 'animate-backdrop'}`}>
           <div className={`bg-white border border-cream-200 rounded-2xl max-w-md w-full p-7 shadow-xl ${closingReport ? 'animate-modal-exit' : 'animate-modal'}`}>
             <h3 className="text-lg font-semibold text-purple-950 mb-1">Report Listing</h3>
             <p className="text-xs text-lavender-700 mb-5">Report {company.name} for impersonation, false claims, or eligibility violations.</p>
             {reportStatus && <div className="p-3 bg-sage-50 border border-sage-200 text-sage-800 text-xs rounded-xl mb-4">{reportStatus}</div>}
-            <form onSubmit={handleReportSubmit} className="space-y-3 text-sm">
+            <form noValidate onSubmit={handleReportSubmit} className="space-y-3 text-sm">
               <input type="text" placeholder="Your name (optional)" value={reportForm.reporterName}
                 onChange={e => setReportForm({...reportForm, reporterName: e.target.value})}
                 className={InputCls} />
-              <input type="email" required placeholder="Your email *" value={reportForm.reporterEmail}
-                onChange={e => setReportForm({...reportForm, reporterEmail: e.target.value})}
-                className={InputCls} />
+              <div>
+                <input type="email" placeholder="Your email *" value={reportForm.reporterEmail}
+                  onChange={e => { setReportForm({...reportForm, reporterEmail: e.target.value}); if (reportErrors.reporterEmail) setReportErrors({...reportErrors, reporterEmail: ''}); }}
+                  className={InputCls} />
+                {reportErrors.reporterEmail && <p className="text-xs text-rose-600 mt-1">{reportErrors.reporterEmail}</p>}
+              </div>
               <select value={reportForm.reason} onChange={e => setReportForm({...reportForm, reason: e.target.value})}
                 className={InputCls}>
                 <option value="impersonation">Impersonation</option>
@@ -372,9 +387,12 @@ export default function CompanyProfilePage() {
                 <option value="abuse">Abuse / Spam</option>
                 <option value="other">Other</option>
               </select>
-              <textarea rows={3} required placeholder="Details for the GSHA moderation team *" value={reportForm.details}
-                onChange={e => setReportForm({...reportForm, details: e.target.value})}
-                className={InputCls} />
+              <div>
+                <textarea rows={3} placeholder="Details for the GSHA moderation team *" value={reportForm.details}
+                  onChange={e => { setReportForm({...reportForm, details: e.target.value}); if (reportErrors.details) setReportErrors({...reportErrors, details: ''}); }}
+                  className={InputCls} />
+                {reportErrors.details && <p className="text-xs text-rose-600 mt-1">{reportErrors.details}</p>}
+              </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button type="button" onClick={closeReportModal}
                   className="btn-press px-4 py-2 text-sm text-purple-900 hover:bg-cream-100 rounded-xl">Cancel</button>
@@ -383,7 +401,8 @@ export default function CompanyProfilePage() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
