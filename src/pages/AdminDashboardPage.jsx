@@ -191,10 +191,16 @@ export default function AdminDashboardPage() {
   async function createCategory(e) {
     e.preventDefault();
     try {
-      await apiFetch('/taxonomy/categories', { method: 'POST', body: JSON.stringify(newCat) });
+      const res = await apiFetch('/taxonomy/categories', { method: 'POST', body: JSON.stringify(newCat) });
+      if (res?.category) {
+        setTaxonomy((prev) => ({
+          ...prev,
+          categories: [res.category, ...(prev.categories || [])],
+        }));
+      }
       setNewCat({ name: '', type: 'service', parentId: '' });
       setMsg({ type: 'success', text: 'Category added.' });
-      loadTab('taxonomy');
+      await loadTab('taxonomy');
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     }

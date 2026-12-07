@@ -126,6 +126,10 @@ export default function CompanyDashboardPage() {
 
   async function addProduct(e) {
     e.preventDefault();
+    if (!newProd.name?.trim()) {
+      setMsg({ type: 'error', text: 'Product name is required.' });
+      return;
+    }
     try {
       const res = await apiFetch('/companies/me/products', { method: 'POST', body: JSON.stringify(newProd) });
       setProducts([...products, res.product]);
@@ -149,7 +153,10 @@ export default function CompanyDashboardPage() {
 
   async function uploadVerification(e) {
     e.preventDefault();
-    if (!docFile) return;
+    if (!docFile) {
+      setMsg({ type: 'error', text: 'Please select a verification document file to upload.' });
+      return;
+    }
     const fd = new FormData();
     fd.append('document', docFile);
     fd.append('documentType', docType);
@@ -487,7 +494,7 @@ export default function CompanyDashboardPage() {
       {/* ── TAB: PRODUCTS ── */}
       {tab === 'products' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <form onSubmit={addProduct} className="space-y-3">
+          <form noValidate onSubmit={addProduct} className="space-y-3">
             <Card className="p-5">
               <h2 className="font-semibold text-purple-950 mb-4 text-sm">Add Software Product</h2>
               {[['name','Product Name *','text',true],['demoLink','Demo URL','text',false]].map(([key,ph,type,req]) => (
@@ -584,7 +591,7 @@ export default function CompanyDashboardPage() {
       {/* ── TAB: VERIFICATION ── */}
       {tab === 'verification' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <form onSubmit={uploadVerification}>
+          <form noValidate onSubmit={uploadVerification}>
             <Card className="p-6 space-y-4 h-fit">
               <h2 className="font-semibold text-purple-950 flex items-center gap-2 text-sm">
                 <Upload className="w-4 h-4 text-purple-700" /> Submit Business Document
