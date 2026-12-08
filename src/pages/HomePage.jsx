@@ -12,12 +12,14 @@ import Reveal from '../components/Reveal';
 const FEATURED_SERVICES = [
   { label: 'Web Development',       slug: 'web-development',        Icon: Globe },
   { label: 'Mobile Apps',           slug: 'mobile-app-development', Icon: Smartphone },
+  { label: 'QA & Testing',          slug: 'qa-software-testing',    Icon: CheckCircle },
+  
   { label: 'AI & Machine Learning', slug: 'ai-machine-learning',    Icon: Cpu },
+  
   { label: 'E-Commerce & Shopify',  slug: 'ecommerce-shopify',      Icon: ShoppingBag },
   { label: 'Custom ERP & SaaS',     slug: 'custom-erp-saas',        Icon: Layers },
   { label: 'Cloud & DevOps',        slug: 'cloud-devops',           Icon: Cloud },
   { label: 'UI/UX Design',          slug: 'ui-ux-design',           Icon: PenTool },
-  { label: 'QA & Testing',          slug: 'qa-software-testing',    Icon: CheckCircle },
   { label: 'SEO & Growth',          slug: 'seo-digital-marketing',  Icon: TrendingUp },
 ];
 
@@ -128,7 +130,7 @@ export default function HomePage() {
           }}
         />
 
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
             {/* Left: Copy + Search */}

@@ -363,7 +363,7 @@ export default function Navbar() {
                       <div className="pt-1 mt-1 border-t border-cream-100">
                         <button
                           type="button"
-                          onClick={() => { setOpenDropdown(null); logout(); toast.info('Signed out'); navigate('/'); }}
+                          onClick={() => { setOpenDropdown(null); logout(); toast('Signed out'); navigate('/'); }}
                           className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
                         >
                           <LogOut className="w-4 h-4" />
@@ -485,7 +485,7 @@ export default function Navbar() {
                   )}
                   {user.companyId && <Link to="/dashboard" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Company Dashboard</Link>}
                   {isAdmin && <Link to="/admin" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Admin & Governance</Link>}
-                  <button onClick={() => { logout(); toast.info('Signed out'); navigate('/'); }} className="block px-3 py-2.5 text-sm text-rose-600 font-medium">Sign Out</button>
+                  <button onClick={() => { logout(); toast('Signed out'); navigate('/'); }} className="block px-3 py-2.5 text-sm text-rose-600 font-medium">Sign Out</button>
                 </>
               )}
             </div>

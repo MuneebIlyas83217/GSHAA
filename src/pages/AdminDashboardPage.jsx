@@ -54,7 +54,7 @@ export default function AdminDashboardPage() {
     if (next?.text) {
       if (next.type === 'success') toast.success(next.text);
       else if (next.type === 'error') toast.error(next.text);
-      else toast.info(next.text);
+      else toast(next.text);
     }
   }
 

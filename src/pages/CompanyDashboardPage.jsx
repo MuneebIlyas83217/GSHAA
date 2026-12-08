@@ -51,7 +51,7 @@ export default function CompanyDashboardPage() {
     if (next?.text) {
       if (next.type === 'success') toast.success(next.text);
       else if (next.type === 'error') toast.error(next.text);
-      else toast.info(next.text);
+      else toast(next.text);
     }
   }
 
@@ -145,7 +145,7 @@ export default function CompanyDashboardPage() {
   async function deleteProduct(id) {
     await apiFetch(`/companies/me/products/${id}`, { method: 'DELETE' });
     setProducts(products.filter(p => p._id !== id));
-    toast.info('Product removed.');
+    toast('Product removed.');
   }
 
   async function updateInquiry(id, status, noteText = '') {
@@ -1007,7 +1007,7 @@ export default function CompanyDashboardPage() {
                       setCompany(updated);
                       try {
                         await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(updated) });
-                        toast.info('Case study removed.');
+                        toast('Case study removed.');
                       } catch (err) {
                         setMsg({ type: 'error', text: err.message });
                       }

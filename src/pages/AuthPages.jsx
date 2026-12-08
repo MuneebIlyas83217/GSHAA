@@ -37,7 +37,7 @@ function GoogleSignInButton({ onSuccess }) {
 
   async function handleGoogleClick() {
     if (!clientId) {
-      toast.info('Google Sign-In is not configured yet. Please continue with email code.');
+      toast('Google Sign-In is not configured yet. Please continue with email code.');
       return;
     }
     if (!window.google?.accounts?.id) {
@@ -561,7 +561,7 @@ export function LoginPage() {
       if (res.mfaRequired) {
         setMfaRequired(true);
         setLoading(false);
-        toast.info('Enter your 6-digit MFA authenticator code');
+        toast('Enter your 6-digit MFA authenticator code');
         return;
       }
       loginSuccess(res.token, res.user);
@@ -738,7 +738,7 @@ export function LoginPage() {
             <button
               key={acc.email}
               type="button"
-              onClick={() => { setEmail(acc.email); setPassword('Gsha@2026'); toast.info(`Filled ${acc.label} credentials`); }}
+              onClick={() => { setEmail(acc.email); setPassword('Gsha@2026'); toast(`Filled ${acc.label} credentials`); }}
               className="text-[11px] px-2.5 py-1 rounded-lg bg-cream-50 border border-cream-200 hover:bg-lavender-100 hover:border-lavender-300 text-purple-900 font-medium transition-colors"
             >
               {acc.label}
