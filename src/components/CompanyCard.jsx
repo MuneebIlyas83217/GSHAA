@@ -139,10 +139,11 @@ export default function CompanyCard({ company }) {
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-700 hover:text-sage-600 transition-colors duration-150"
+            aria-label="Chat on WhatsApp"
+            title="Chat on WhatsApp"
+            className="inline-flex items-center justify-center p-1.5 rounded-lg text-[#25D366] hover:bg-sage-50 transition-colors duration-150"
           >
-            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-            WhatsApp
+            <WhatsAppIcon className="w-5 h-5" />
           </a>
         ) : (
           <span />
