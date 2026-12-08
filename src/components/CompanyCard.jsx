@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { MapPin, Users, ArrowRight, Bookmark, MessageCircle, Package, Calendar } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MapPin, Users, ArrowRight, Bookmark, Package, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import VerificationBadge from './VerificationBadge';
+import WhatsAppIcon from './WhatsAppIcon';
 import { useAuth } from '../context/useAuth';
 
 export default function CompanyCard({ company }) {
   const { shortlist, toggleShortlist } = useAuth();
+  const navigate = useNavigate();
   const [imgErr, setImgErr] = useState(false);
   const isSaved = shortlist?.some((id) => String(id) === String(company._id));
 
@@ -14,7 +16,10 @@ export default function CompanyCard({ company }) {
   const locationLabel = primaryArea ? `${primaryArea}, Gujranwala` : (company.city || 'Gujranwala');
 
   return (
-    <div className="h-full group bg-white border border-cream-200 rounded-2xl p-3.5 sm:p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between">
+    <div
+      onClick={() => navigate(`/companies/${company.slug}`)}
+      className="h-full group bg-white border border-cream-200 rounded-2xl p-3.5 sm:p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between cursor-pointer"
+    >
       {/* Header row */}
       <div>
         <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
@@ -52,7 +57,8 @@ export default function CompanyCard({ company }) {
 
           {/* Shortlist (available to guests & signed-in buyers) */}
           <button
-            onClick={async () => {
+            onClick={async (e) => {
+              e.stopPropagation();
               await toggleShortlist(company._id);
               toast.success(isSaved ? `Removed ${company.name} from shortlist` : `Saved ${company.name} to shortlist`);
             }}
@@ -132,9 +138,10 @@ export default function CompanyCard({ company }) {
             href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g, '')}`}
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-700 hover:text-sage-600 transition-colors duration-150"
           >
-            <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
             WhatsApp
           </a>
         ) : (

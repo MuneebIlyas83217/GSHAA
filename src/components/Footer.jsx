@@ -8,8 +8,8 @@ import {
   Phone,
   MapPin,
   ChevronDown,
-  MessageCircle,
 } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const SERVICES_LINKS = [
   ['Web development', '/services/web-development'],
@@ -161,7 +161,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
             >
-              <MessageCircle className="w-4 h-4 text-sand-300 shrink-0" />
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
               <span>Chat on WhatsApp</span>
             </a>
             <a

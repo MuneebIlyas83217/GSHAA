@@ -734,6 +734,15 @@ export default function CompanyDashboardPage() {
                 const handlePhotoChange = (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
+                  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+                  if (!allowedTypes.includes(file.type)) {
+                    toast.error('Only PNG, JPG, or WEBP images are allowed.');
+                    return;
+                  }
+                  if (file.size > 2 * 1024 * 1024) {
+                    toast.error('Team member photo must be 2 MB or smaller.');
+                    return;
+                  }
                   const reader = new FileReader();
                   reader.onload = () => updateMember({ photoUrl: String(reader.result || '') });
                   reader.readAsDataURL(file);
@@ -805,24 +814,29 @@ export default function CompanyDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
-                      <div className="border border-dashed border-cream-200 rounded-xl p-2 bg-white flex flex-col items-center justify-center min-h-[120px] relative">
-                        {member.photoUrl ? (
-                          <>
-                            <img src={member.photoUrl} alt={fullName} className="w-24 h-24 object-cover rounded-lg" />
-                            <button
-                              type="button"
-                              onClick={() => updateMember({ photoUrl: '' })}
-                              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-700 hover:text-rose-800"
-                            >
-                              <Trash2 className="w-3 h-3" /> Remove
-                            </button>
-                          </>
-                        ) : (
-                          <label className="cursor-pointer flex flex-col items-center justify-center text-center p-2">
-                            <Upload className="w-5 h-5 text-lavender-500 mb-1" />
-                            <span className="text-xs font-medium text-purple-900">Upload Photo</span>
-                            <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
-                          </label>
+                      <div className="flex flex-col items-center justify-center">
+                        <label className="relative w-24 h-24 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            (member.firstName || fullName).slice(0, 2).toUpperCase()
+                          )}
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Camera className="w-6 h-6 text-white" />
+                          </div>
+                          <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-ink-900 text-white border-2 border-white flex items-center justify-center shadow-sm">
+                            <Camera className="w-3.5 h-3.5" />
+                          </span>
+                          <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={handlePhotoChange} className="hidden" />
+                        </label>
+                        {member.photoUrl && (
+                          <button
+                            type="button"
+                            onClick={() => updateMember({ photoUrl: '' })}
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-700 hover:text-rose-800"
+                          >
+                            <Trash2 className="w-3 h-3" /> Remove
+                          </button>
                         )}
                       </div>
 
