@@ -1,13 +1,14 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
+  ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
   Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
 import VerificationBadge from '../components/VerificationBadge';
 import Reveal from '../components/Reveal';
+import LandingSearch from '../components/LandingSearch';
 
 const FEATURED_SERVICES = [
   { label: 'Web Development',       slug: 'web-development',        Icon: Globe },
@@ -24,13 +25,11 @@ const FEATURED_SERVICES = [
 ];
 
 export default function HomePage() {
-  const [query, setQuery] = useState('');
   const [companies, setCompanies] = useState([]);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
   const [activeSlide, setActiveSlide] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const carouselRef = useRef(null);
-  const navigate = useNavigate();
 
   const totalSlides = companies.length > 0 ? Math.min(3, companies.length) + 1 : 0;
 
@@ -100,11 +99,6 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
-  function handleSearch(e) {
-    e.preventDefault();
-    navigate(`/directory?q=${encodeURIComponent(query)}`);
-  }
-
   const featuredSample = companies[0];
 
   return (
@@ -143,26 +137,8 @@ export default function HomePage() {
                 Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
               </p>
 
-              {/* Unified Search bar */}
-              <form onSubmit={handleSearch} className="max-w-xl bg-white rounded-xl p-1.5 shadow-lg flex items-center gap-1.5 sm:gap-2">
-                <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-muted-600 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search companies, Laravel, ERP, AI..."
-                    className="w-full pl-9 sm:pl-10 pr-2 sm:pr-3 py-2 sm:py-2.5 rounded-lg bg-transparent text-ink-900 placeholder-muted-600 focus:outline-none text-xs sm:text-sm font-medium"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="btn-press bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm shrink-0 shadow-sm"
-                >
-                  <span className="sm:hidden">Search</span>
-                  <span className="hidden sm:inline">Search Directory</span>
-                </button>
-              </form>
+              {/* Unified search bar with live service & company suggestions */}
+              <LandingSearch />
 
               {/* Trust row */}
               <div className="flex flex-wrap gap-x-5 gap-y-2.5 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-sand-200/15">
