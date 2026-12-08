@@ -43,8 +43,8 @@ export default function ContactPage() {
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Email Secretariat</h2>
             <p className="text-xs text-lavender-700 mb-2">For membership, verification, and directory support.</p>
-            <a href="mailto:info@gsha.pk" className="text-sm font-medium text-purple-700 hover:text-purple-600">
-              info@gsha.pk
+            <a href="mailto:hello@gsha.pk" className="text-sm font-medium text-purple-700 hover:text-purple-600">
+             hello@gsha.pk
             </a>
           </div>
 
@@ -54,7 +54,7 @@ export default function ContactPage() {
             </div>
             <h2 className="text-sm font-semibold text-purple-950 mb-1">Location</h2>
             <p className="text-xs text-lavender-700 leading-relaxed">
-              Gujranwala Software House Association (GSHA), Gujranwala, Punjab, Pakistan
+         Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan
             </p>
           </div>
 

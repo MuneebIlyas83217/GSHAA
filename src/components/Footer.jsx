@@ -265,15 +265,15 @@ export default function Footer() {
             <div className="space-y-1.5 text-xs text-sand-200">
               <a href="mailto:info@gsha.pk" className="flex items-center gap-2 hover:text-white">
                 <Mail className="w-3.5 h-3.5 text-sand-300 shrink-0" />
-                <span>info@gsha.pk</span>
+                <span>hello@gsha.pk</span>
               </a>
               <a href="tel:+92550000000" className="flex items-center gap-2 hover:text-white">
                 <Phone className="w-3.5 h-3.5 text-sand-300 shrink-0" />
-                <span>+92 55 000 0000</span>
+                <span>+923 111 122 144</span>
               </a>
               <div className="flex items-center gap-2 text-sand-300">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span>Gujranwala, Punjab, Pakistan</span>
+                <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
               </div>
             </div>
 
