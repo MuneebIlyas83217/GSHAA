@@ -60,7 +60,7 @@ export default function CompanyProfilePage() {
 
   async function handleInquirySubmit(e) {
     e.preventDefault();
-    if (!inquiryForm.senderName?.trim() || !inquiryForm.senderEmail?.trim() || !inquiryForm.message?.trim()) {
+    if (!inquiryForm.buyerName?.trim() || !inquiryForm.buyerEmail?.trim() || !inquiryForm.message?.trim()) {
       const msg = 'Please fill in your name, email, and project message.';
       setInquiryStatus({ type: 'error', text: msg });
       toast.error(msg);
