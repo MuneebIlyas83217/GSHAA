@@ -185,7 +185,15 @@ export default function DirectoryPage() {
             label="Service Line"
             value={service}
             onChange={setService}
-            options={taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }))}
+            options={(() => {
+              const list = taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }));
+              const qaIdx = list.findIndex(o => o.value === 'qa-software-testing' || /\bqa\b/i.test(o.label));
+              if (qaIdx > -1 && list.length >= 3) {
+                const [qa] = list.splice(qaIdx, 1);
+                list.splice(2, 0, qa);
+              }
+              return list;
+            })()}
             placeholder="All Services"
           />
           <SelectField
