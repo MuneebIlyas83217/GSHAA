@@ -81,11 +81,13 @@ export default function App() {
           <CookieConsentBanner />
           <Toaster
             position="bottom-right"
-            richColors
             closeButton
             toastOptions={{
               style: {
                 fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+                background: '#fdfaf5',
+                color: '#042436',
+                border: '1px solid #eadec9',
               },
             }}
           />
