@@ -128,16 +128,16 @@ export default function HomePage() {
           }}
         />
 
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
             {/* Left: Copy + Search */}
-            <div className="lg:col-span-7">
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-medium text-sand-50 tracking-tightest leading-[1.08] mb-4 sm:mb-5 text-balance">
+            <div className="lg:col-span-7 space-y-6 sm:space-y-7">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-medium text-sand-50 tracking-tightest leading-[1.08] text-balance">
                 Discover verified software houses in Gujranwala
               </h1>
 
-              <p className="text-sand-200/85 text-sm sm:text-lg max-w-xl mb-6 sm:mb-8 leading-relaxed">
+              <p className="text-sand-200/85 text-sm sm:text-lg max-w-xl leading-relaxed">
                 Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
               </p>
 
