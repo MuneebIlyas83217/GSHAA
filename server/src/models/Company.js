@@ -11,6 +11,19 @@ const serviceItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const teamMemberSchema = new mongoose.Schema(
+  {
+    firstName: { type: String, trim: true, default: '' },
+    lastName: { type: String, trim: true, default: '' },
+    role: { type: String, trim: true, default: '' },
+    favoriteProject: { type: String, trim: true, default: '' },
+    photoUrl: { type: String, default: '' },
+    bio: { type: String, trim: true, default: '' },
+    featured: { type: Boolean, default: false }
+  },
+  { _id: false }
+);
+
 const locationItemSchema = new mongoose.Schema(
   {
     area: { type: String, trim: true, default: '' },
@@ -56,6 +69,7 @@ const companySchema = new mongoose.Schema(
       }
     ],
     technologies: [{ type: String, trim: true }],
+    teamMembers: { type: [teamMemberSchema], default: [] },
 
     // Moderation & Verification (PL-ACC-03, PL-VER-01 to 05)
     listingStatus: {

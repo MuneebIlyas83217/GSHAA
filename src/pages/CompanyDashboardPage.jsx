@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Pencil
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -67,6 +67,7 @@ export default function CompanyDashboardPage() {
   const [customIndustry, setCustomIndustry] = useState('');
   const [customCategory, setCustomCategory] = useState('');
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
+  const [editingMemberIdx, setEditingMemberIdx] = useState(null);
 
   async function loadAll() {
     try {
@@ -675,7 +676,46 @@ export default function CompanyDashboardPage() {
             </p>
 
             <div className="space-y-4">
-              {(company.teamMembers || []).map((member, idx) => {
+              {(company.teamMembers || []).length === 0 ? (
+                <p className="text-sm text-lavender-700">No team members added yet.</p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {(company.teamMembers || []).map((member, idx) => {
+                    const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member ${idx + 1}`;
+                    const initials = `${(member.firstName || fullName)[0] || 'T'}${(member.lastName || '')[0] || ''}`.toUpperCase();
+                    const isEditing = editingMemberIdx === idx;
+                    return (
+                      <div
+                        key={idx}
+                        className={`border rounded-xl p-4 bg-white flex flex-col items-center text-center gap-3 ${isEditing ? 'border-purple-400 ring-2 ring-purple-100' : 'border-cream-200'}`}
+                      >
+                        <div className="w-20 h-20 rounded-full overflow-hidden bg-lavender-100 text-purple-900 font-semibold flex items-center justify-center shrink-0">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-lg">{initials}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="font-semibold text-sm text-purple-950 truncate">{fullName}</div>
+                          <div className="text-xs text-lavender-700 mt-0.5 truncate">{member.role || 'Role not set'}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditingMemberIdx(isEditing ? null : idx)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-800 border border-cream-200 rounded-lg px-3 py-1.5 hover:bg-cream-50"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Edit
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {editingMemberIdx != null && (company.teamMembers || [])[editingMemberIdx] && (() => {
+                const idx = editingMemberIdx;
+                const member = company.teamMembers[idx];
                 const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member ${idx + 1}`;
                 const bioText = member.bio || '';
                 const updateMember = (patch) => {
@@ -685,6 +725,7 @@ export default function CompanyDashboardPage() {
                 const removeMember = () => {
                   const next = (company.teamMembers || []).filter((_, i) => i !== idx);
                   setCompany({ ...company, teamMembers: next });
+                  setEditingMemberIdx(null);
                 };
                 const handlePhotoChange = (e) => {
                   const file = e.target.files?.[0];
@@ -695,9 +736,16 @@ export default function CompanyDashboardPage() {
                 };
 
                 return (
-                  <div key={idx} className="border border-cream-200 rounded-xl p-4 sm:p-5 bg-cream-50/40 space-y-4">
+                  <div className="border border-cream-200 rounded-xl p-4 sm:p-5 bg-cream-50/40 space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="font-semibold text-sm text-purple-950">{fullName}</div>
+                      <div className="font-semibold text-sm text-purple-950">Edit {fullName}</div>
+                      <button
+                        type="button"
+                        onClick={() => setEditingMemberIdx(null)}
+                        className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                      >
+                        Done
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -810,7 +858,7 @@ export default function CompanyDashboardPage() {
                     </div>
                   </div>
                 );
-              })}
+              })()}
 
               {(company.teamMembers || []).length < 10 && (
                 <button
@@ -821,6 +869,7 @@ export default function CompanyDashboardPage() {
                       { firstName: '', lastName: '', role: '', favoriteProject: '', photoUrl: '', bio: '', featured: false }
                     ];
                     setCompany({ ...company, teamMembers: next });
+                    setEditingMemberIdx(next.length - 1);
                   }}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 hover:text-purple-800 py-1"
                 >

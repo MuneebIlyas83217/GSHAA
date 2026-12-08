@@ -324,7 +324,9 @@ export default function HomePage() {
             <Link to="/directory" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
               Full directory <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
             </Link>
+       
           </div>
+ 
 
           {companies.length === 0 ? (
             <div className="flex gap-5 overflow-hidden">

@@ -118,6 +118,10 @@ export async function runSeed() {
       industries: ['Manufacturing', 'Logistics', 'FinTech'],
       clientTypes: ['SME', 'enterprise'],
       technologies: ['React', 'Node.js', 'MongoDB', 'TypeScript', 'AWS', 'Docker'],
+      teamMembers: [
+        { firstName: 'Nadeem', lastName: 'Munir', role: 'Founder & CEO', bio: 'Leads product engineering and client delivery.', featured: true },
+        { firstName: 'Ayesha', lastName: 'Khan', role: 'QA Lead', bio: 'Owns quality strategy across web and ERP projects.', featured: false }
+      ],
       listingStatus: 'approved',
       verificationLevel: 'association_member',
       membershipStatus: 'member',
