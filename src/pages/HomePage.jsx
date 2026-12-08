@@ -105,7 +105,7 @@ export default function HomePage() {
     <div className="animate-fadein">
 
       {/* ─── ASYMMETRIC SPLIT HERO ─────────────────── */}
-      <section className="relative overflow-hidden bg-ink-900 border-b border-ink-800">
+      <section className="relative bg-ink-900 border-b border-ink-800">
         {/* Gujranwala landmark background image */}
         <img
           src="/hero-gujranwala.jpg"

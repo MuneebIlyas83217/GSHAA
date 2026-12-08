@@ -14,6 +14,7 @@ export default function CompanyProfilePage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [similarCompanies, setSimilarCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -52,7 +53,13 @@ export default function CompanyProfilePage() {
   useEffect(() => {
     setLoading(true);
     apiFetch(`/companies/${slug}`)
-      .then(d => { setData(d); document.title = `${d.company.name} — GSHA Gujranwala Directory`; })
+      .then(d => {
+        setData(d);
+        document.title = `${d.company.name} — GSHA Gujranwala Directory`;
+        apiFetch('/companies?limit=6')
+          .then(res => setSimilarCompanies((res.companies || []).filter(c => c._id !== d.company._id).slice(0, 4)))
+          .catch(() => {});
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
     loadCaptcha();
@@ -360,6 +367,83 @@ export default function CompanyProfilePage() {
             {company.phone && <div className="flex items-center gap-2 text-purple-900"><Phone className="w-4 h-4 text-lavender-600 shrink-0" />{company.phone}</div>}
           </div>
         </div>
+      </div>
+
+      {/* Additional Sections: Portfolio, Awards, Reviews, Similar Businesses */}
+      <div className="mt-10 space-y-8">
+        {company.portfolio?.length > 0 && (
+          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+            <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {company.portfolio.map((item, idx) => (
+                <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                  <div className="font-semibold text-purple-950">{item.title}</div>
+                  {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
+                  {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
+                  {item.url && (
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
+                      View Project →
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {company.awards?.length > 0 && (
+          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+            <h2 className="text-lg font-semibold text-purple-950 mb-4">Awards</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {company.awards.map((aw, idx) => (
+                <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                  <div className="font-semibold text-purple-950 text-sm">{aw.title}</div>
+                  <div className="text-xs text-lavender-700 mt-1">
+                    {[aw.issuer, aw.year].filter(Boolean).join(' · ')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {company.reviews?.length > 0 && (
+          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+            <h2 className="text-lg font-semibold text-purple-950 mb-4">Reviews</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {company.reviews.map((rev, idx) => (
+                <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                      <div className="font-semibold text-purple-950 text-sm">{rev.author || 'Verified Client'}</div>
+                      {rev.role && <div className="text-xs text-lavender-700">{rev.role}</div>}
+                    </div>
+                    <span className="text-xs font-bold text-rust-700">{rev.rating || 5} ★</span>
+                  </div>
+                  <p className="text-sm text-purple-900 leading-relaxed">{rev.comment}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {similarCompanies.length > 0 && (
+          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+            <h2 className="text-lg font-semibold text-purple-950 mb-4">Similar Businesses</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {similarCompanies.map((sc) => (
+                <Link
+                  key={sc._id}
+                  to={`/companies/${sc.slug}`}
+                  className="border border-cream-200 rounded-xl p-4 hover:border-purple-300 transition-colors block"
+                >
+                  <div className="font-semibold text-purple-950 text-sm truncate">{sc.name}</div>
+                  <div className="text-xs text-lavender-700 mt-1 line-clamp-2">{sc.tagline || sc.city}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Report Modal */}

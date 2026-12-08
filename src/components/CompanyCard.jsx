@@ -75,22 +75,46 @@ export default function CompanyCard({ company }) {
         {/* Tagline */}
         <p className="text-xs sm:text-sm text-lavender-800/85 leading-relaxed line-clamp-2 mb-3 sm:mb-4">{company.tagline || company.description}</p>
 
-        {/* Services */}
-        {company.services?.length > 0 && (
-          <div className="mb-3 sm:mb-4">
-            <div className="text-[11px] sm:text-xs font-medium text-lavender-700 mb-1.5 sm:mb-2">Services</div>
-            <div className="flex flex-wrap gap-1 sm:gap-1.5">
-              {company.services.slice(0, 3).map((srv, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-1 bg-cream-50 border border-cream-200 text-purple-900 text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md font-medium tabular-nums"
-                >
-                  {srv.name}
-                </span>
-              ))}
+        {/* Services & Coverage Graph */}
+        {company.services?.length > 0 && (() => {
+          const topServices = company.services.slice(0, 4);
+          const colors = ['bg-ink-900', 'bg-rust-700', 'bg-purple-700', 'bg-sage-600'];
+          const totalPct = topServices.reduce((sum, s) => sum + (Number(s.percentage) || 0), 0);
+          return (
+            <div className="mb-3 sm:mb-4">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-lavender-700 mb-1.5">
+                <span>Service Focus</span>
+                <span className="tabular-nums">{company.services.length} {company.services.length === 1 ? 'service' : 'services'}</span>
+              </div>
+              <div className="w-full h-2 rounded-full overflow-hidden flex bg-cream-100 mb-2">
+                {topServices.map((srv, idx) => {
+                  const pct = totalPct > 0
+                    ? Math.round(((Number(srv.percentage) || 0) / totalPct) * 100)
+                    : Math.round(100 / topServices.length);
+                  return (
+                    <div
+                      key={idx}
+                      style={{ width: `${pct}%` }}
+                      className={`${colors[idx % colors.length]} h-full`}
+                      title={`${srv.name}: ${pct}%`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap gap-1 sm:gap-1.5">
+                {topServices.slice(0, 3).map((srv, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1.5 bg-cream-50 border border-cream-200 text-purple-900 text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md font-medium tabular-nums"
+                  >
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${colors[idx % colors.length]}`} />
+                    {srv.name}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Products line */}
         {company.products?.length > 0 && (

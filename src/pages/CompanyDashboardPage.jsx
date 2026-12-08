@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Pencil
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -106,6 +106,15 @@ export default function CompanyDashboardPage() {
   async function uploadLogoImage(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Only PNG, JPG, or WEBP images are allowed.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Logo image must be 2 MB or smaller.');
+      return;
+    }
     setMsg({ type: '', text: '' });
     const fd = new FormData();
     fd.append('logo', file);
@@ -426,38 +435,33 @@ export default function CompanyDashboardPage() {
           <Card className="p-6">
             <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-              <div className="w-20 h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden border border-cream-200">
+              <label className="relative w-24 h-24 rounded-full bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
                 {company.logoUrl ? (
                   <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
                 ) : (
                   company.name.slice(0, 2).toUpperCase()
                 )}
-              </div>
-              <div className="flex-1 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <label className="inline-flex items-center gap-1.5 bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    Upload Logo Image
-                    <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg" onChange={uploadLogoImage} className="hidden" />
-                  </label>
-                  {company.logoUrl && (
-                    <button
-                      type="button"
-                      onClick={removeLogoImage}
-                      className="text-xs font-semibold text-rose-700 hover:text-rose-800 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 transition-colors"
-                    >
-                      Remove Logo
-                    </button>
-                  )}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Camera className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-xs text-lavender-700">PNG, JPG, WEBP, or SVG up to 2MB. Displayed on directory cards and your company profile.</p>
-                <input
-                  type="text"
-                  placeholder="Or paste an image URL (https://...)"
-                  className={InputCls}
-                  value={company.logoUrl || ''}
-                  onChange={e => setCompany({ ...company, logoUrl: e.target.value })}
-                />
+                <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-ink-900 text-white border-2 border-white flex items-center justify-center shadow-sm">
+                  <Camera className="w-3.5 h-3.5" />
+                </span>
+                <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={uploadLogoImage} className="hidden" />
+              </label>
+              <div className="flex-1 space-y-2">
+                <p className="text-xs text-lavender-700">
+                  Click the logo to upload a new image (PNG, JPG, or WEBP, max 2 MB).
+                </p>
+                {company.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={removeLogoImage}
+                    className="text-xs font-semibold text-rose-700 hover:text-rose-800 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 transition-colors"
+                  >
+                    Remove Logo
+                  </button>
+                )}
               </div>
             </div>
           </Card>
@@ -876,6 +880,133 @@ export default function CompanyDashboardPage() {
                   <UserPlus className="w-4 h-4" /> Add a Team Member
                 </button>
               )}
+            </div>
+          </Card>
+
+          {/* Awards & Client Reviews */}
+          <Card className="p-6 space-y-5">
+            <div>
+              <h2 className="font-semibold text-purple-950 mb-1">Awards &amp; Recognitions</h2>
+              <p className="text-xs text-lavender-700 mb-3">Add industry awards or certifications to display on your company profile.</p>
+              <div className="space-y-2.5">
+                {(company.awards || []).map((aw, idx) => (
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="Award Title"
+                      className={InputCls}
+                      value={aw.title || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, title: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Issuer (e.g. Clutch, PSEB)"
+                      className={InputCls}
+                      value={aw.issuer || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, issuer: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Year"
+                      className={InputCls}
+                      value={aw.year || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, year: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCompany({ ...company, awards: (company.awards || []).filter((_, i) => i !== idx) })}
+                      className="text-xs font-semibold text-rose-700 hover:text-rose-800 text-left sm:text-center"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCompany({ ...company, awards: [...(company.awards || []), { title: '', issuer: '', year: '' }] })}
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                >
+                  + Add Award
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-cream-200">
+              <h2 className="font-semibold text-purple-950 mb-1">Client Reviews</h2>
+              <p className="text-xs text-lavender-700 mb-3">Add verified client testimonials to showcase on your company profile.</p>
+              <div className="space-y-3">
+                {(company.reviews || []).map((rev, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-3 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Client Name"
+                        className={InputCls}
+                        value={rev.author || ''}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, author: e.target.value } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Role / Company"
+                        className={InputCls}
+                        value={rev.role || ''}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, role: e.target.value } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      />
+                      <select
+                        className={InputCls}
+                        value={rev.rating || 5}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, rating: Number(e.target.value) } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      >
+                        {[5, 4, 3, 2, 1].map((n) => (
+                          <option key={n} value={n}>{n} Stars</option>
+                        ))}
+                      </select>
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Client review…"
+                      className={InputCls}
+                      value={rev.comment || ''}
+                      onChange={(e) => {
+                        const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, comment: e.target.value } : r));
+                        setCompany({ ...company, reviews: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCompany({ ...company, reviews: (company.reviews || []).filter((_, i) => i !== idx) })}
+                      className="text-xs font-semibold text-rose-700 hover:text-rose-800"
+                    >
+                      Remove Review
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCompany({ ...company, reviews: [...(company.reviews || []), { author: '', role: '', rating: 5, comment: '' }] })}
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                >
+                  + Add Review
+                </button>
+              </div>
             </div>
           </Card>
 
