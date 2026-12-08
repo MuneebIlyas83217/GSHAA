@@ -80,10 +80,14 @@ export default function ContentPageView() {
       <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-10 shadow-card">
         <div className="space-y-3 text-[15px] text-purple-900/90 leading-relaxed">
           {lines.map((line, i) => {
+            if (line.startsWith('# '))
+              return <h2 key={i} className="text-2xl font-semibold text-purple-950 tracking-tight pt-4 pb-1">{renderInline(line.slice(2))}</h2>;
             if (line.startsWith('## '))
               return <h2 key={i} className="text-xl font-semibold text-purple-950 tracking-tight pt-5 pb-1">{renderInline(line.slice(3))}</h2>;
             if (line.startsWith('### '))
               return <h3 key={i} className="text-base font-bold text-purple-900 pt-3">{renderInline(line.slice(4))}</h3>;
+            if (/^\*\*[^*]+\*\*$/.test(line.trim()))
+              return <h3 key={i} className="text-base font-semibold text-purple-950 pt-3">{renderInline(line)}</h3>;
             if (/^\d+\.\s/.test(line))
               return <div key={i} className="pl-5 flex gap-2"><span className="text-purple-700 font-bold shrink-0">{line.match(/^\d+/)[0]}.</span><span>{renderInline(line.replace(/^\d+\.\s/, ''))}</span></div>;
             if (line.startsWith('- '))

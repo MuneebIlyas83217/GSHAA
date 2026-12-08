@@ -130,7 +130,7 @@ export default function DirectoryPage() {
       {/* Neutrality notice */}
       <div className="bg-white border border-cream-200 rounded-2xl px-4 py-3 mb-6 flex items-center gap-2.5 text-xs sm:text-sm text-lavender-700 shadow-card">
         <Info className="w-4 h-4 text-purple-700 shrink-0" strokeWidth={1.5} />
-        <span>{results.orderingNotice || 'Neutral Ordering — no rankings, ratings, or paid placement.'}</span>
+        <span>{results.orderingNotice || 'Equal listings. No paid placement — results are ordered alphabetically or by fair rotation.'}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

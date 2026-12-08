@@ -83,7 +83,7 @@ export default function Footer() {
               className="h-10 w-auto object-contain object-left"
             />
             <p className="text-xs text-sand-300 mt-2">
-              Verified software houses. No paid placement.
+              Equal listings. No paid placement.
             </p>
           </div>
 
