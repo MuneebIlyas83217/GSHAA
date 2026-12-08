@@ -9,7 +9,7 @@ import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
 import VerificationBadge from '../components/VerificationBadge';
 import { useAuth } from '../context/useAuth';
-import WhatsAppIcon from './WhatsAppIcon';
+import WhatsAppIcon from '../components/WhatsAppIcon';
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();
