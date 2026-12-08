@@ -870,6 +870,9 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
 
 
+          <p className="text-[11px] text-lavender-700 text-center">
+            Free in Year 1. Every member gets an equal listing. No fees for placement, no rankings.
+          </p>
           <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
             {loading ? 'Creating account…' : 'Create account'}
           </button>

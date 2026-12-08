@@ -27,7 +27,7 @@ The Gujranwala Software House Association (GSHA) is the official, neutral B2B re
 
 **Our Mission**
 - **Verified Directory:** Every listed software house goes through identity and business verification so buyers can engage with confidence.
-- **Zero Paid Placement:** Listings are never ranked by paid ads or sponsorships. Companies are discovered fairly by their services, technology stack, and verification level.
+- **Zero Paid Placement:** GSHA is a neutral association directory. Listings are shown in alphabetical order, with no paid placement, no sponsored positions and no rankings, so buyers can compare verified companies on equal terms.
 - **Supporting Local Tech:** We help Gujranwala-based software houses showcase their capabilities globally and connect directly with clients.`
   }
 };
@@ -65,20 +65,21 @@ export default function ContentPageView() {
   const lines = page.content.split('\n');
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
+      <div className="max-w-4xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <div className="text-xs font-medium text-purple-700 mb-1.5">GSHA governance document</div>
-        <div className="flex items-end gap-4 justify-between">
-          <h1 className="text-3xl font-semibold text-purple-950">{page.title}</h1>
+        <div className="text-xs font-medium text-rust-700 mb-1.5">GSHA Governance &amp; Information</div>
+        <div className="flex flex-wrap items-end gap-4 justify-between">
+          <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink-900 tracking-tight">{page.title}</h1>
           <span className="text-xs font-mono text-lavender-700 font-medium shrink-0 tabular-nums">Version {page.version}</span>
         </div>
         <div className="accent-line mt-3 w-24" />
       </div>
 
       {/* Body */}
-      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-10 shadow-card">
-        <div className="space-y-3 text-[15px] text-purple-900/90 leading-relaxed">
+      <div className="bg-white border border-sand-200 rounded-2xl p-7 sm:p-10 shadow-card">
+        <div className="space-y-3 text-[15px] text-ink-900/90 leading-relaxed">
           {lines.map((line, i) => {
             if (line.startsWith('# '))
               return <h2 key={i} className="text-2xl font-semibold text-purple-950 tracking-tight pt-4 pb-1">{renderInline(line.slice(2))}</h2>;
@@ -96,6 +97,7 @@ export default function ContentPageView() {
             return <p key={i}>{renderInline(line)}</p>;
           })}
         </div>
+      </div>
       </div>
     </div>
   );

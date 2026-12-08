@@ -169,7 +169,7 @@ export default function HomePage() {
                 {[
                   { Icon: ShieldCheck, text: 'Screened & active agencies' },
                   { Icon: Globe2,      text: 'Direct local & global inquiries' },
-                  { Icon: Info,        text: 'Equal listings. No paid placement.' },
+                  { Icon: Info,        text: 'Listed A to Z. No company can pay for a higher position.' },
                 ].map(({ Icon, text }) => (
                   <div key={text} className="flex items-center gap-2 text-xs sm:text-sm text-sand-200/80">
                     <Icon className="w-4 h-4 text-rust-300 shrink-0" strokeWidth={1.5} />
@@ -276,7 +276,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
             <span>
-              <strong className="font-semibold"> 100% organic order:</strong> Companies can’t pay to rank higher. Results are simply listed alphabetically or rotated fairly.
+              GSHA lists every verified member in alphabetical order. No company can pay for a better position, and we do not rank members.
             </span>
           </div>
           <Link to="/directory" className="font-semibold shrink-0 text-rust-700 hover:text-rust-800 transition-colors duration-150">
