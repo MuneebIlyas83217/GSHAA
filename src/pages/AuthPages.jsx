@@ -243,12 +243,7 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
     >
       {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-4 font-medium">{error}</div>}
       {info && <div className="p-3 bg-sage-50 border border-sage-200 text-sage-800 text-xs rounded-xl mb-4 font-medium">{info}</div>}
-      {devOtp && (
-        <div className="p-3 bg-lavender-100 border border-lavender-300 text-purple-900 text-xs rounded-xl mb-4">
-          SMTP not configured in dev — use OTP: <code className="font-mono font-bold bg-white px-1.5 py-0.5 rounded">{devOtp}</code>
-        </div>
-      )}
-
+  
       <form onSubmit={handleVerify} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-2">6-Digit OTP Code</label>
