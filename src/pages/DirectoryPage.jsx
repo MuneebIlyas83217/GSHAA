@@ -8,12 +8,13 @@ import CompanyCard from '../components/CompanyCard';
 const SERVICE_LABELS = {
   'web-development': 'Web Development',
   'mobile-app-development': 'Mobile App Development',
+  'qa-software-testing': 'QA & Software Testing',
+ 
   'ai-machine-learning': 'AI & Machine Learning',
   'ecommerce-shopify': 'E-Commerce & Shopify',
   'custom-erp-saas': 'Custom ERP & SaaS',
   'cloud-devops': 'Cloud & DevOps',
   'ui-ux-design': 'UI/UX Design',
-  'qa-software-testing': 'QA & Software Testing',
   'seo-digital-marketing': 'SEO & Digital Marketing',
 };
 
@@ -194,13 +195,7 @@ export default function DirectoryPage() {
             options={taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }))}
             placeholder="All Product Categories"
           />
-          <SelectField
-            label="Gujranwala Area"
-            value={location}
-            onChange={setLocation}
-            options={taxonomy.locations}
-            placeholder="All Areas"
-          />
+        
           <SelectField
             label="Industry"
             value={industry}

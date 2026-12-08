@@ -188,7 +188,7 @@ export default function Navbar() {
             <img
               src={darkMode ? '/gsha-logo-footer.png' : '/gsha-logo.png'}
               alt="Gujranwala Software House Association"
-              className="h-14 w-auto object-contain object-left"
+              className="h-10 w-auto object-contain object-left"
             />
           </Link>
 

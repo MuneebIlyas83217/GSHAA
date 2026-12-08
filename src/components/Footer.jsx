@@ -80,7 +80,7 @@ export default function Footer() {
             <img
               src="/gsha-logo-footer.png"
               alt="Gujranwala Software House Association"
-              className="h-14 w-auto object-contain object-left"
+              className="h-10 w-auto object-contain object-left"
             />
             <p className="text-xs text-sand-300 mt-2">
               Verified software houses. No paid placement.
@@ -188,7 +188,7 @@ export default function Footer() {
             <img
               src="/gsha-logo-footer.png"
               alt="Gujranwala Software House Association"
-              className="h-14 w-auto object-contain object-left mb-4"
+              className="h-10 w-auto object-contain object-left mb-4"
             />
             <p className="text-sm text-sand-200 leading-relaxed mb-4 max-w-xs">
               The official directory of verified software houses in Gujranwala.

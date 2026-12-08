@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -384,7 +384,7 @@ export default function CompanyDashboardPage() {
               <div className="space-y-0.5">
                 {[
                   { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
-                  { id: 'sec-company-info', label: 'About The Team', done: Boolean(company.teamSize) },
+                  { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSize || company.teamMembers?.length) },
                   { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
                   { id: 'sec-company-info', label: 'Locations', done: Boolean(company.address || company.city) },
                   { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
@@ -661,6 +661,172 @@ export default function CompanyDashboardPage() {
                   onChange={(e) => setCompany({ ...company, diversityRecognition: e.target.value })}
                 />
               </div>
+            </div>
+          </Card>
+
+          {/* Meet the Team (up to 10 members) */}
+          <Card id="sec-team" className="p-6 scroll-mt-24">
+            <div className="flex items-start justify-between gap-4 mb-1">
+              <h2 className="font-semibold text-purple-950">Meet the Team</h2>
+              <span className="text-xs text-lavender-600">Optional</span>
+            </div>
+            <p className="text-xs text-lavender-700 mb-4">
+              Add up to 10 team members to feature on your company profile.
+            </p>
+
+            <div className="space-y-4">
+              {(company.teamMembers || []).map((member, idx) => {
+                const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member ${idx + 1}`;
+                const bioText = member.bio || '';
+                const updateMember = (patch) => {
+                  const next = (company.teamMembers || []).map((m, i) => (i === idx ? { ...m, ...patch } : m));
+                  setCompany({ ...company, teamMembers: next });
+                };
+                const removeMember = () => {
+                  const next = (company.teamMembers || []).filter((_, i) => i !== idx);
+                  setCompany({ ...company, teamMembers: next });
+                };
+                const handlePhotoChange = (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => updateMember({ photoUrl: String(reader.result || '') });
+                  reader.readAsDataURL(file);
+                };
+
+                return (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 sm:p-5 bg-cream-50/40 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-semibold text-sm text-purple-950">{fullName}</div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">First Name</label>
+                        <input
+                          type="text"
+                          placeholder="First Name"
+                          className={InputCls}
+                          value={member.firstName || ''}
+                          onChange={(e) => updateMember({ firstName: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">Last Name</label>
+                        <input
+                          type="text"
+                          placeholder="Last Name"
+                          className={InputCls}
+                          value={member.lastName || ''}
+                          onChange={(e) => updateMember({ lastName: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">Role</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Founder & QA Consultant"
+                          className={InputCls}
+                          value={member.role || ''}
+                          onChange={(e) => updateMember({ role: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Favorite Project</label>
+                          <span className="text-[11px] text-lavender-600">Optional</span>
+                        </div>
+                        <select
+                          className={InputCls}
+                          value={member.favoriteProject || ''}
+                          onChange={(e) => updateMember({ favoriteProject: e.target.value })}
+                        >
+                          <option value="">Select a Value</option>
+                          {(company.portfolio || []).map((p, pIdx) => (
+                            <option key={p.id || pIdx} value={p.title}>{p.title}</option>
+                          ))}
+                          {products.map((p) => (
+                            <option key={p._id} value={p.name}>{p.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+                      <div className="border border-dashed border-cream-200 rounded-xl p-2 bg-white flex flex-col items-center justify-center min-h-[120px] relative">
+                        {member.photoUrl ? (
+                          <>
+                            <img src={member.photoUrl} alt={fullName} className="w-24 h-24 object-cover rounded-lg" />
+                            <button
+                              type="button"
+                              onClick={() => updateMember({ photoUrl: '' })}
+                              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-700 hover:text-rose-800"
+                            >
+                              <Trash2 className="w-3 h-3" /> Remove
+                            </button>
+                          </>
+                        ) : (
+                          <label className="cursor-pointer flex flex-col items-center justify-center text-center p-2">
+                            <Upload className="w-5 h-5 text-lavender-500 mb-1" />
+                            <span className="text-xs font-medium text-purple-900">Upload Photo</span>
+                            <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                          </label>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Team Member Bio</label>
+                          <span className="text-[11px] text-lavender-600 tabular-nums">{bioText.length}/250</span>
+                        </div>
+                        <textarea
+                          rows={4}
+                          maxLength={250}
+                          placeholder="Short bio about this team member's background and expertise…"
+                          className={InputCls}
+                          value={bioText}
+                          onChange={(e) => updateMember({ bio: e.target.value.slice(0, 250) })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-cream-200">
+                      <label className="flex items-center gap-2.5 text-xs font-medium text-purple-950 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(member.featured)}
+                          onChange={(e) => updateMember({ featured: e.target.checked })}
+                          className="accent-purple-700 w-4 h-4"
+                        />
+                        <span>Feature in &apos;Overview by&apos; at the top of company profile</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={removeMember}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:text-rose-800"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {(company.teamMembers || []).length < 10 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [
+                      ...(company.teamMembers || []),
+                      { firstName: '', lastName: '', role: '', favoriteProject: '', photoUrl: '', bio: '', featured: false }
+                    ];
+                    setCompany({ ...company, teamMembers: next });
+                  }}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 hover:text-purple-800 py-1"
+                >
+                  <UserPlus className="w-4 h-4" /> Add a Team Member
+                </button>
+              )}
             </div>
           </Card>
 
