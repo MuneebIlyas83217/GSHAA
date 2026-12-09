@@ -249,9 +249,28 @@ export default function HomePage() {
                         to={`/companies/${featuredSample.slug}`}
                         className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-900 transition-colors duration-150"
                       >
-                        Inspect profile <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        View profile <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </Link>
                     </div>
+                  </div>
+                ) : loadingCompanies ? (
+                  <div className="space-y-3 py-4">
+                    <div className="skeleton h-10 w-3/4 rounded-lg" />
+                    <div className="skeleton h-4 w-full rounded" />
+                    <div className="skeleton h-4 w-2/3 rounded" />
+                  </div>
+                ) : (
+                  <div className="bg-sand-50 border border-cream-200 rounded-xl p-5 text-center space-y-3">
+                    <p className="font-semibold text-ink-900 text-sm">No company is listed yet</p>
+                    <p className="text-xs text-lavender-700 leading-relaxed">
+                      Be the first one to register your software house in the official GSHA directory.
+                    </p>
+                    <Link
+                      to="/register-company"
+                      className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rust-700 hover:bg-rust-800 text-sand-50 text-xs font-semibold"
+                    >
+                      Register Your Company <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    </Link>
                   </div>
                 )}
               </div>
