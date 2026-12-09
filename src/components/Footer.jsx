@@ -156,11 +156,12 @@ export default function Footer() {
 
           {/* Mobile Contact */}
           <div className="space-y-2 pt-2">
+            <a href='https://maps.app.goo.gl/PRKV76dhQLZcrUkv8' >
              <div className="flex items-center gap-2 text-sand-300">
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
               </div>
-          
+          </a>
             <a
               href="mailto:info@gsha.pk"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
