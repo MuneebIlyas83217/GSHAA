@@ -73,8 +73,8 @@ export default function CompanyCard({ company }) {
           </button>
         </div>
 
-        {/* Badge */}
-        <div className="mb-3">
+        {/* Badge (hidden on mobile) */}
+        <div className="hidden sm:block mb-3">
           <VerificationBadge level={company.verificationLevel} />
         </div>
 

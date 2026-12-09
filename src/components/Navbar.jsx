@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const ADMIN_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
@@ -410,9 +411,10 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu (Full-screen) */}
         {open && (
-          <div className="lg:hidden border-t border-cream-200 py-4 space-y-1.5 animate-fadein max-h-[78vh] overflow-y-auto">
+          <div className="lg:hidden fixed inset-0 top-16 bg-white z-50 px-4 py-6 overflow-y-auto flex flex-col justify-between animate-fadein">
+            <div className="space-y-1.5">
             {[
               { id: 'services', label: 'Browse Services', items: SERVICE_LINKS },
               { id: 'about', label: 'About Us & Policies', items: ABOUT_POLICY_LINKS },
@@ -488,6 +490,58 @@ export default function Navbar() {
                   <button onClick={() => { logout(); toast('Signed out'); navigate('/'); }} className="block px-3 py-2.5 text-sm text-rose-600 font-medium">Sign Out</button>
                 </>
               )}
+            </div>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-cream-200 flex items-center justify-between">
+              <span className="text-xs text-lavender-700 font-medium">Connect with GSHA</span>
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://www.linkedin.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GSHA on LinkedIn"
+                  className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GSHA on Facebook"
+                  className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://wa.me/92550000000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Chat on WhatsApp"
+                  className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900"
+                >
+                  <WhatsAppIcon className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+            <div className="pt-6 mt-6 border-t border-cream-200 flex items-center justify-between">
+              <span className="text-xs text-lavender-700 font-medium">Connect with GSHA</span>
+              <div className="flex items-center gap-3">
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="GSHA on LinkedIn" className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
+                </a>
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="GSHA on Facebook" className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+                </a>
+                <a href="https://wa.me/92550000000" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="p-2 rounded-lg bg-cream-50 border border-cream-200 text-ink-900">
+                  <WhatsAppIcon className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </div>
         )}

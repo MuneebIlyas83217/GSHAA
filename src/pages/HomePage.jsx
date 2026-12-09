@@ -2,13 +2,14 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
-  Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users
+  Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users, ChevronDown
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
 import VerificationBadge from '../components/VerificationBadge';
 import Reveal from '../components/Reveal';
 import LandingSearch from '../components/LandingSearch';
+import { GSHA_FAQS } from './FaqPage';
 
 const FEATURED_SERVICES = [
   { label: 'Web Development',       slug: 'web-development',        Icon: Globe },
@@ -252,16 +253,16 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
             <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Browse by service</h2>
             <Link to="/directory" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
-              All companies <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+              All services <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
-            {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon }) => (
+            {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon }, idx) => (
               <Link
                 key={slug}
                 to={`/services/${slug}`}
-                className="btn-press group flex items-center gap-2.5 sm:gap-4 bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl p-3 sm:px-4 sm:py-4 transition-all duration-150"
+                className={`${idx >= 4 ? 'hidden sm:flex' : 'flex'} btn-press group items-center gap-2.5 sm:gap-4 bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl p-3 sm:px-4 sm:py-4 transition-all duration-150`}
               >
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 group-hover:border-rust-200 transition-colors duration-150 shrink-0">
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
@@ -359,6 +360,98 @@ export default function HomePage() {
               </div>
             </div>
           )}
+        </section>
+      </Reveal>
+
+      {/* ─── HOW IT WORKS ─────────────────────────── */}
+      <Reveal>
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+          <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight mb-5 sm:mb-6">
+            How it works
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { step: '01', title: 'Find.', desc: 'Search by service or skill.' },
+              { step: '02', title: 'Compare.', desc: 'Shortlist verified companies and view their profiles.' },
+              { step: '03', title: 'Contact.', desc: 'Message them directly.' },
+            ].map((item) => (
+              <div key={item.step} className="bg-white border border-sand-200 rounded-2xl p-5 sm:p-6 shadow-card">
+                <div className="text-xs font-mono font-bold text-rust-700 mb-2">{item.step}</div>
+                <h3 className="font-semibold text-ink-900 text-base mb-1">{item.title}</h3>
+                <p className="text-sm text-lavender-700 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* ─── WHY TRUST GSHA ───────────────────────── */}
+      <Reveal>
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5 sm:mb-6">
+            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">
+              Why trust GSHA
+            </h2>
+            <Link to="/page/verification-levels" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors">
+              How verification works <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { Icon: ShieldCheck, title: 'Verified.', desc: 'Every listed company is checked by the association.' },
+              { Icon: CheckCircle, title: 'Equal.', desc: 'Listed A to Z. No paid placement.' },
+              { Icon: MapPin, title: 'Local.', desc: "Run by Gujranwala's own software industry association." },
+            ].map(({ Icon, title, desc }) => (
+              <div key={title} className="bg-white border border-sand-200 rounded-2xl p-5 sm:p-6 shadow-card flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 shrink-0">
+                  <Icon className="w-5 h-5" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-ink-900 text-base mb-1">{title}</h3>
+                  <p className="text-sm text-lavender-700 leading-relaxed">{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* ─── FAQS ─────────────────────────────────── */}
+      <Reveal>
+        <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: GSHA_FAQS.slice(0, 4).map((item) => ({
+                  '@type': 'Question',
+                  name: item.q,
+                  acceptedAnswer: { '@type': 'Answer', text: item.a },
+                })),
+              }),
+            }}
+          />
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5 sm:mb-6">
+            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">
+              Frequently Asked Questions
+            </h2>
+            <Link to="/faq" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors">
+              View all FAQs <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+            </Link>
+          </div>
+          <div className="bg-white border border-sand-200 rounded-2xl divide-y divide-cream-200 shadow-card">
+            {GSHA_FAQS.slice(0, 4).map((item, idx) => (
+              <details key={idx} className="group p-5">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-ink-900 text-sm sm:text-base">
+                  <span>{item.q}</span>
+                  <ChevronDown className="w-4 h-4 text-lavender-600 shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2.5 text-sm text-lavender-700 leading-relaxed">{item.a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </Reveal>
 

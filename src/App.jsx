@@ -15,6 +15,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import ContentPageView from './pages/ContentPageView';
 import ShortlistPage from './pages/ShortlistPage';
 import ContactPage from './pages/ContactPage';
+import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
@@ -74,6 +75,7 @@ export default function App() {
               />
               <Route path="/page/:slug" element={<ContentPageView />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/faq" element={<FaqPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>

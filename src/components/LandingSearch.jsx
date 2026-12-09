@@ -42,9 +42,9 @@ function Highlight({ text, query }) {
 
 const KINETIC_PLACEHOLDERS = [
   'Search by company or skill',
-  'Try Software Testing Companies...',
-  'Try Mobile App Development...',
-  'Try Custom ERP & SaaS...',
+  'Try Software Testing Companies',
+  'Try Mobile App Development',
+  'Try Custom ERP & SaaS',
 ];
 
 export default function LandingSearch() {

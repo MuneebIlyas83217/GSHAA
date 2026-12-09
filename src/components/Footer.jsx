@@ -25,6 +25,7 @@ const ASSOCIATION_LINKS = [
   ['Committee', '/page/code-of-conduct'],
   ['Membership', '/page/eligibility'],
   ['How verification works', '/page/verification-levels'],
+  ['FAQ', '/faq'],
   ['Report a listing', '/contact'],
   ['Contact us', '/contact'],
 ];
