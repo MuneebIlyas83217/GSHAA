@@ -413,12 +413,12 @@ export default function HomePage() {
                   src="/CTA-gujranwala.jpg"
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
                 />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(135deg, rgba(4,36,54,0.88) 0%, rgba(4,36,54,0.78) 100%)' }}
+                  style={{ background: 'linear-gradient(135deg, rgba(4,36,54,0.72) 0%, rgba(4,36,54,0.52) 100%)' }}
                 />
                 <div className="relative z-10">
                 {activeHowStep === 0 && (

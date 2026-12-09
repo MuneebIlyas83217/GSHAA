@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import { ShieldCheck, ArrowRight, CheckCircle2, FileText } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import NotFoundPage from './NotFoundPage';
 
@@ -89,27 +90,64 @@ export default function ContentPageView() {
         </div>
       </section>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Body */}
-      <div className="bg-white border border-sand-200 rounded-2xl p-7 sm:p-10 shadow-card">
-        <div className="space-y-3 text-[15px] text-ink-900/90 leading-relaxed">
+      <div className="lg:col-span-8 bg-white border border-sand-200 rounded-2xl p-6 sm:p-9 shadow-card">
+        <div className="space-y-3.5 text-[15px] text-ink-900/90 leading-relaxed">
           {lines.map((line, i) => {
             if (line.startsWith('# '))
-              return <h2 key={i} className="text-2xl font-semibold text-purple-950 tracking-tight pt-4 pb-1">{renderInline(line.slice(2))}</h2>;
+              return <h2 key={i} className="text-2xl font-semibold text-ink-900 tracking-tight pt-4 pb-1 border-l-4 border-rust-700 pl-3">{renderInline(line.slice(2))}</h2>;
             if (line.startsWith('## '))
-              return <h2 key={i} className="text-xl font-semibold text-purple-950 tracking-tight pt-5 pb-1">{renderInline(line.slice(3))}</h2>;
+              return <h2 key={i} className="text-xl font-semibold text-ink-900 tracking-tight pt-5 pb-1 border-l-4 border-rust-700 pl-3">{renderInline(line.slice(3))}</h2>;
             if (line.startsWith('### '))
-              return <h3 key={i} className="text-base font-bold text-purple-900 pt-3">{renderInline(line.slice(4))}</h3>;
+              return <h3 key={i} className="text-base font-bold text-ink-900 pt-3">{renderInline(line.slice(4))}</h3>;
             if (/^\*\*[^*]+\*\*$/.test(line.trim()))
-              return <h3 key={i} className="text-base font-semibold text-purple-950 pt-3">{renderInline(line)}</h3>;
+              return <h3 key={i} className="text-base font-semibold text-ink-900 pt-3 border-l-2 border-rust-600 pl-3">{renderInline(line)}</h3>;
             if (/^\d+\.\s/.test(line))
-              return <div key={i} className="pl-5 flex gap-2"><span className="text-purple-700 font-bold shrink-0">{line.match(/^\d+/)[0]}.</span><span>{renderInline(line.replace(/^\d+\.\s/, ''))}</span></div>;
+              return <div key={i} className="pl-2 flex gap-2.5 bg-cream-50/60 border border-cream-200 rounded-xl p-3"><span className="text-rust-700 font-bold shrink-0">{line.match(/^\d+/)[0]}.</span><span>{renderInline(line.replace(/^\d+\.\s/, ''))}</span></div>;
             if (line.startsWith('- '))
-              return <div key={i} className="pl-5 flex gap-2"><span className="text-lavender-500 shrink-0 mt-1">·</span><span>{renderInline(line.slice(2))}</span></div>;
-            if (!line.trim()) return <div key={i} className="h-2" />;
+              return <div key={i} className="pl-1 flex items-start gap-2.5"><CheckCircle2 className="w-4 h-4 text-rust-700 shrink-0 mt-1" /><span>{renderInline(line.slice(2))}</span></div>;
+            if (!line.trim()) return <div key={i} className="h-1.5" />;
             return <p key={i}>{renderInline(line)}</p>;
           })}
         </div>
+      </div>
+
+      {/* Sidebar */}
+      <aside className="lg:col-span-4 space-y-4">
+        <div className="bg-ink-900 text-sand-50 rounded-2xl p-6 border border-white/10 shadow-card">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">
+            <ShieldCheck className="w-4 h-4" /> GSHA Standard
+          </div>
+          <p className="text-sm text-sand-200/85 leading-relaxed mb-4">
+            Every listed company is verified by the association. Listings are shown alphabetically with no paid placement.
+          </p>
+          <Link to="/directory" className="btn-press inline-flex items-center justify-center gap-1.5 w-full bg-rust-700 hover:bg-rust-800 text-sand-50 text-xs font-semibold px-4 py-2.5 rounded-xl">
+            Browse Directory <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white border border-sand-200 rounded-2xl p-5 shadow-card">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lavender-700 mb-3">
+            <FileText className="w-3.5 h-3.5" /> Association Guides
+          </div>
+          <div className="space-y-1.5 text-sm">
+            {[
+              ['About Us', '/page/about-us'],
+              ['How Verification Works', '/page/verification-levels'],
+              ['Listing Eligibility', '/page/eligibility'],
+              ['Committee & Code of Conduct', '/page/code-of-conduct'],
+              ['FAQs', '/faq'],
+              ['Contact Secretariat', '/contact'],
+            ].map(([label, to]) => (
+              <Link key={to} to={to} className="block px-3 py-2 rounded-lg text-ink-900 hover:bg-cream-50 hover:text-rust-700 font-medium transition-colors">
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </aside>
       </div>
       </div>
     </div>
