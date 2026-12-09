@@ -40,8 +40,17 @@ function Highlight({ text, query }) {
   );
 }
 
+const KINETIC_PLACEHOLDERS = [
+  'Try Software Testing Companies...',
+  'Try Mobile App Development...',
+  'Try Custom ERP & SaaS...',
+  'Try Web Development...',
+  'Try AI & Machine Learning...',
+];
+
 export default function LandingSearch() {
   const [query, setQuery] = useState('');
+  const [phIndex, setPhIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [services, setServices] = useState(DEFAULT_SERVICES);
@@ -50,6 +59,13 @@ export default function LandingSearch() {
   const wrapRef = useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPhIndex((prev) => (prev + 1) % KINETIC_PLACEHOLDERS.length);
+    }, 2600);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -232,7 +248,7 @@ export default function LandingSearch() {
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search companies, Laravel, ERP, AI..."
+            placeholder={KINETIC_PLACEHOLDERS[phIndex]}
             autoComplete="off"
             role="combobox"
             aria-autocomplete="list"
