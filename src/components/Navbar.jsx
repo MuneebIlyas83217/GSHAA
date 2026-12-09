@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, Settings } from 'lucide-react';
 import { toast } from 'sonner';
@@ -411,9 +412,9 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu (Full-screen) */}
-        {open && (
-          <div className="lg:hidden fixed inset-0 top-16 bg-white z-50 px-4 py-6 overflow-y-auto flex flex-col justify-between animate-fadein">
+        {/* Mobile Menu (Full-screen via Portal) */}
+        {open && createPortal(
+          <div className="lg:hidden fixed inset-0 top-16 bg-white z-[90] px-4 py-6 overflow-y-auto flex flex-col justify-between animate-fadein">
             <div className="space-y-1.5">
             {[
               { id: 'services', label: 'Browse Services', items: SERVICE_LINKS },
@@ -543,7 +544,8 @@ export default function Navbar() {
                 </a>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </header>
