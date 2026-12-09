@@ -51,6 +51,8 @@ const KINETIC_PLACEHOLDERS = [
 export default function LandingSearch() {
   const [query, setQuery] = useState('');
   const [phIndex, setPhIndex] = useState(0);
+  const [typedLength, setTypedLength] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [services, setServices] = useState(DEFAULT_SERVICES);
@@ -61,11 +63,20 @@ export default function LandingSearch() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const currentText = KINETIC_PLACEHOLDERS[phIndex];
+    let timeout;
+    if (!isDeleting && typedLength < currentText.length) {
+      timeout = setTimeout(() => setTypedLength((n) => n + 1), 55);
+    } else if (!isDeleting && typedLength === currentText.length) {
+      timeout = setTimeout(() => setIsDeleting(true), 1600);
+    } else if (isDeleting && typedLength > 0) {
+      timeout = setTimeout(() => setTypedLength((n) => n - 1), 30);
+    } else if (isDeleting && typedLength === 0) {
+      setIsDeleting(false);
       setPhIndex((prev) => (prev + 1) % KINETIC_PLACEHOLDERS.length);
-    }, 2600);
-    return () => clearInterval(timer);
-  }, []);
+    }
+    return () => clearTimeout(timeout);
+  }, [phIndex, typedLength, isDeleting]);
 
   useEffect(() => {
     let cancelled = false;
@@ -248,7 +259,7 @@ export default function LandingSearch() {
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder={KINETIC_PLACEHOLDERS[phIndex]}
+            placeholder={KINETIC_PLACEHOLDERS[phIndex].slice(0, typedLength) || ' '}
             autoComplete="off"
             role="combobox"
             aria-autocomplete="list"
