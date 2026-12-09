@@ -437,10 +437,25 @@ export default function CompanyProfilePage() {
                 <Link
                   key={sc._id}
                   to={`/companies/${sc.slug}`}
-                  className="border border-cream-200 rounded-xl p-4 hover:border-purple-300 transition-colors block"
+                  className="border border-cream-200 rounded-xl p-4 hover:border-purple-300 hover:shadow-sm transition-all flex flex-col gap-3 bg-cream-50/30"
                 >
-                  <div className="font-semibold text-purple-950 text-sm truncate">{sc.name}</div>
-                  <div className="text-xs text-lavender-700 mt-1 line-clamp-2">{sc.tagline || sc.city}</div>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-purple-900 text-cream-50 font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                      {sc.logoUrl ? (
+                        <img src={sc.logoUrl} alt={sc.name} className="w-full h-full object-cover" />
+                      ) : (
+                        sc.name.slice(0, 2).toUpperCase()
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-semibold text-purple-950 text-sm truncate">{sc.name}</div>
+                      <div className="text-[11px] text-lavender-700 truncate">{sc.city || 'Gujranwala'}</div>
+                    </div>
+                  </div>
+                  <VerificationBadge level={sc.verificationLevel} linkable={false} />
+                  <p className="text-xs text-lavender-800 line-clamp-2 leading-relaxed">
+                    {sc.tagline || sc.description}
+                  </p>
                 </Link>
               ))}
             </div>

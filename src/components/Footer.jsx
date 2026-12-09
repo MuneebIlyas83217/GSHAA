@@ -156,12 +156,12 @@ export default function Footer() {
           {/* Mobile Contact */}
           <div className="space-y-2 pt-2">
             <a
-              href="https://wa.me/92550000000"
+              href="https://wa.me/+923111122144"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
             >
-              <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+              <WhatsAppIcon className="w-4 h-4 text-sand-300 shrink-0" />
               <span>Chat on WhatsApp</span>
             </a>
             <a
@@ -169,14 +169,14 @@ export default function Footer() {
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
             >
               <Mail className="w-4 h-4 text-sand-300 shrink-0" />
-              <span>info@gsha.pk</span>
+              <span>hello@gsha.pk</span>
             </a>
             <a
-              href="tel:+92550000000"
+              href="tel:+923111122144"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
             >
               <Phone className="w-4 h-4 text-sand-300 shrink-0" />
-              <span>+92 55 000 0000</span>
+              <span>+923 111 122 144</span>
             </a>
           </div>
         </div>
@@ -279,7 +279,7 @@ export default function Footer() {
 
             <div className="flex items-center gap-3 mt-3">
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/company/gsha.official"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GSHA on LinkedIn"
@@ -290,7 +290,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://www.facebook.com"
+                href="https://www.facebook.com/gsha.pak"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GSHA on Facebook"
@@ -298,6 +298,21 @@ export default function Footer() {
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.instagram.com/gsha.official/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GSHA on Instagram"
+                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-sand-200 hover:text-white transition-colors"
+              >
+                <svg
+                  className="w-4 h-4 fill-current"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" />
                 </svg>
               </a>
             </div>

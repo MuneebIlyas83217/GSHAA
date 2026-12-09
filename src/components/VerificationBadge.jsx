@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 
 const CONFIG = {
   association_member: {
-    label: 'Association Member',
-    classes: 'text-sage-800 bg-sage-50 border-sage-200',
-    dot: 'bg-sage-500',
+    label: 'Business Verified',
+    classes: 'text-purple-800 bg-purple-50 border-purple-200',
+    dot: 'bg-purple-700',
   },
   business_verified: {
     label: 'Business Verified',

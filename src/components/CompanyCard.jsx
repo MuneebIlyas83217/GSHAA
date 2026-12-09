@@ -141,9 +141,10 @@ export default function CompanyCard({ company }) {
             onClick={(e) => e.stopPropagation()}
             aria-label="Chat on WhatsApp"
             title="Chat on WhatsApp"
-            className="inline-flex items-center justify-center p-1.5 rounded-lg text-[#25D366] hover:bg-sage-50 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-900 hover:text-rust-700 transition-colors duration-150"
           >
-            <WhatsAppIcon className="w-5 h-5" />
+            <WhatsAppIcon className="w-4 h-4 text-ink-900" />
+            <span>WhatsApp</span>
           </a>
         ) : (
           <span />
