@@ -453,9 +453,12 @@ export default function CompanyProfilePage() {
                     </div>
                   </div>
                   <VerificationBadge level={sc.verificationLevel} linkable={false} />
-                  <p className="text-xs text-lavender-800 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-lavender-800 line-clamp-2 leading-relaxed flex-1">
                     {sc.tagline || sc.description}
                   </p>
+                  <div className="pt-2 border-t border-cream-200 text-xs font-semibold text-rust-700">
+                    View profile →
+                  </div>
                 </Link>
               ))}
             </div>
