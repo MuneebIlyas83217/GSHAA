@@ -12,17 +12,15 @@ import LandingSearch from '../components/LandingSearch';
 import { GSHA_FAQS } from './FaqPage';
 
 const FEATURED_SERVICES = [
-  { label: 'Web Development',       slug: 'web-development',        Icon: Globe },
-  { label: 'Mobile Apps',           slug: 'mobile-app-development', Icon: Smartphone },
-  { label: 'QA & Testing',          slug: 'qa-software-testing',    Icon: CheckCircle },
-  
-  { label: 'AI & Machine Learning', slug: 'ai-machine-learning',    Icon: Cpu },
-  
-  { label: 'E-Commerce & Shopify',  slug: 'ecommerce-shopify',      Icon: ShoppingBag },
-  { label: 'Custom ERP & SaaS',     slug: 'custom-erp-saas',        Icon: Layers },
-  { label: 'Cloud & DevOps',        slug: 'cloud-devops',           Icon: Cloud },
-  { label: 'UI/UX Design',          slug: 'ui-ux-design',           Icon: PenTool },
-  { label: 'SEO & Growth',          slug: 'seo-digital-marketing',  Icon: TrendingUp },
+  { label: 'Web Development',       slug: 'web-development',        Icon: Globe,       keywords: 'React, Laravel, Next.js' },
+  { label: 'Mobile Apps',           slug: 'mobile-app-development', Icon: Smartphone,  keywords: 'iOS, Android, Flutter' },
+  { label: 'QA & Testing',          slug: 'qa-software-testing',    Icon: CheckCircle, keywords: 'Automation, Manual, CI/CD' },
+  { label: 'AI & Machine Learning', slug: 'ai-machine-learning',    Icon: Cpu,         keywords: 'LLMs, Python, Data Science' },
+  { label: 'E-Commerce & Shopify',  slug: 'ecommerce-shopify',      Icon: ShoppingBag, keywords: 'Shopify, WooCommerce, POS' },
+  { label: 'Custom ERP & SaaS',     slug: 'custom-erp-saas',        Icon: Layers,      keywords: 'Odoo, SaaS, CRM' },
+  { label: 'Cloud & DevOps',        slug: 'cloud-devops',           Icon: Cloud,       keywords: 'AWS, Docker, Kubernetes' },
+  { label: 'UI/UX Design',          slug: 'ui-ux-design',           Icon: PenTool,     keywords: 'Figma, Prototyping, UI' },
+  { label: 'SEO & Growth',          slug: 'seo-digital-marketing',  Icon: TrendingUp,  keywords: 'SEO, SEM, Analytics' },
 ];
 
 export default function HomePage() {
@@ -258,7 +256,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
-            {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon }, idx) => (
+            {FEATURED_SERVICES.slice(0, 6).map(({ label, slug, Icon, keywords }, idx) => (
               <Link
                 key={slug}
                 to={`/services/${slug}`}
@@ -269,7 +267,7 @@ export default function HomePage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs sm:text-sm font-semibold text-ink-900 group-hover:text-rust-700 transition-colors duration-150 leading-tight truncate">{label}</div>
-                  <div className="text-[11px] sm:text-xs text-muted-600 mt-0.5 sm:mt-1 truncate">Verified companies</div>
+                  <div className="text-[11px] sm:text-xs text-muted-600 mt-0.5 sm:mt-1 truncate">{keywords}</div>
                 </div>
                 <ArrowRight className="hidden sm:block w-4 h-4 text-muted-400 group-hover:text-rust-700 group-hover:translate-x-0.5 transition-all duration-150 shrink-0" strokeWidth={1.5} />
               </Link>
