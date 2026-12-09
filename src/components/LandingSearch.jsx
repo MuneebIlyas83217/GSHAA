@@ -41,11 +41,10 @@ function Highlight({ text, query }) {
 }
 
 const KINETIC_PLACEHOLDERS = [
+  'Search by company or skill',
   'Try Software Testing Companies...',
   'Try Mobile App Development...',
   'Try Custom ERP & SaaS...',
-  'Try Web Development...',
-  'Try AI & Machine Learning...',
 ];
 
 export default function LandingSearch() {
@@ -276,10 +275,9 @@ export default function LandingSearch() {
         </div>
         <button
           type="submit"
-          className="btn-press bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm shrink-0 shadow-sm"
+          className="btn-press whitespace-nowrap bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm shrink-0 shadow-sm"
         >
-          <span className="sm:hidden">Search</span>
-          <span className="hidden sm:inline">Search Directory</span>
+          Search
         </button>
       </form>
 
@@ -288,7 +286,7 @@ export default function LandingSearch() {
           id="landing-search-listbox"
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-30 overflow-hidden rounded-xl border border-cream-200 bg-white shadow-[0_24px_60px_-16px_rgba(4,36,54,0.35)] animate-fadein"
+          className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-30 max-h-64 sm:max-h-96 overflow-y-auto rounded-xl border border-cream-200 bg-white shadow-[0_24px_60px_-16px_rgba(4,36,54,0.35)] animate-fadein"
         >
           {sections.map((section) => {
             const startIndex = flatItems.indexOf(section.items[0]);

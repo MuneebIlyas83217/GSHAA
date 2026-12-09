@@ -134,7 +134,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-sand-200/85 text-sm sm:text-lg max-w-xl leading-relaxed">
-                Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
+                Find vetted Gujranwala software teams. Contact them directly.
               </p>
 
               {/* Unified search bar with live service & company suggestions */}
@@ -143,9 +143,9 @@ export default function HomePage() {
               {/* Trust row */}
               <div className="flex flex-wrap gap-x-5 gap-y-2.5 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-sand-200/15">
                 {[
-                  { Icon: ShieldCheck, text: 'Screened & active agencies' },
-                  { Icon: Globe2,      text: 'Direct local & global inquiries' },
-                  { Icon: Info,        text: 'Listed A to Z. No company can pay for a higher position.' },
+                  { Icon: ShieldCheck, text: 'Verified companies' },
+                  { Icon: Globe2,      text: 'Direct inquiries' },
+                  { Icon: Info,        text: 'No paid placement' },
                 ].map(({ Icon, text }) => (
                   <div key={text} className="flex items-center gap-2 text-xs sm:text-sm text-sand-200/80">
                     <Icon className="w-4 h-4 text-rust-300 shrink-0" strokeWidth={1.5} />
@@ -265,7 +265,7 @@ export default function HomePage() {
       <Reveal>
         <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
           <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
-            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Find by Specialisation</h2>
+            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Browse by service</h2>
             <Link to="/directory" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
               All companies <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
             </Link>
