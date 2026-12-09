@@ -155,8 +155,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right: Live Directory Record Preview (3D animated, compact) */}
-            <div className="lg:col-span-5 hero-3d-stage">
+            {/* Right: Live Directory Record Preview (3D animated, compact, hidden on mobile) */}
+            <div className="hidden lg:block lg:col-span-5 hero-3d-stage">
               <div
                 onMouseMove={handleCardMove}
                 onMouseLeave={handleCardLeave}
@@ -245,21 +245,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ─── NEUTRALITY NOTICE ─────────────────────── */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="bg-white border border-sand-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-ink-900 shadow-card">
-          <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-rust-700 shrink-0" strokeWidth={1.5} />
-            <span>
-              GSHA lists every verified member in alphabetical order. No company can pay for a better position, and we do not rank members.
-            </span>
-          </div>
-          <Link to="/directory" className="font-semibold shrink-0 text-rust-700 hover:text-rust-800 transition-colors duration-150">
-            Open full directory →
-          </Link>
-        </div>
-      </div>
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
