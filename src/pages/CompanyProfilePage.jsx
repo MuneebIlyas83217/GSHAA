@@ -277,6 +277,95 @@ export default function CompanyProfilePage() {
               </div>
             </div>
           </section>
+          {company.teamMembers?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {company.teamMembers.map((member, idx) => {
+                  const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
+                  return (
+                    <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            fullName.slice(0, 2).toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
+                          {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
+                        </div>
+                      </div>
+                      {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
+                      {member.favoriteProject && (
+                        <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
+                          Favorite project: {member.favoriteProject}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {company.portfolio?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {company.portfolio.map((item, idx) => (
+                  <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="font-semibold text-purple-950">{item.title}</div>
+                    {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
+                    {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
+                        View Project →
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {company.awards?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Awards</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {company.awards.map((aw, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="font-semibold text-purple-950 text-sm">{aw.title}</div>
+                    <div className="text-xs text-lavender-700 mt-1">
+                      {[aw.issuer, aw.year].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {company.reviews?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Reviews</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {company.reviews.map((rev, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div>
+                        <div className="font-semibold text-purple-950 text-sm">{rev.author || 'Verified Client'}</div>
+                        {rev.role && <div className="text-xs text-lavender-700">{rev.role}</div>}
+                      </div>
+                      <span className="text-xs font-bold text-rust-700">{rev.rating || 5} ★</span>
+                    </div>
+                    <p className="text-sm text-purple-900 leading-relaxed">{rev.comment}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sidebar */}
@@ -371,98 +460,8 @@ export default function CompanyProfilePage() {
         </div>
       </div>
 
-      {/* Additional Sections: Meet the Team, Portfolio, Awards, Reviews, Similar Businesses */}
+      {/* Similar Businesses */}
       <div className="mt-10 space-y-8">
-        {company.teamMembers?.length > 0 && (
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {company.teamMembers.map((member, idx) => {
-                const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
-                return (
-                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                        {member.photoUrl ? (
-                          <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
-                        ) : (
-                          fullName.slice(0, 2).toUpperCase()
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
-                        {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
-                      </div>
-                    </div>
-                    {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
-                    {member.favoriteProject && (
-                      <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
-                        Favorite project: {member.favoriteProject}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {company.portfolio?.length > 0 && (
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {company.portfolio.map((item, idx) => (
-                <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                  <div className="font-semibold text-purple-950">{item.title}</div>
-                  {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
-                  {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
-                  {item.url && (
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
-                      View Project →
-                    </a>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {company.awards?.length > 0 && (
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-lg font-semibold text-purple-950 mb-4">Awards</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {company.awards.map((aw, idx) => (
-                <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                  <div className="font-semibold text-purple-950 text-sm">{aw.title}</div>
-                  <div className="text-xs text-lavender-700 mt-1">
-                    {[aw.issuer, aw.year].filter(Boolean).join(' · ')}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {company.reviews?.length > 0 && (
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-lg font-semibold text-purple-950 mb-4">Reviews</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {company.reviews.map((rev, idx) => (
-                <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div>
-                      <div className="font-semibold text-purple-950 text-sm">{rev.author || 'Verified Client'}</div>
-                      {rev.role && <div className="text-xs text-lavender-700">{rev.role}</div>}
-                    </div>
-                    <span className="text-xs font-bold text-rust-700">{rev.rating || 5} ★</span>
-                  </div>
-                  <p className="text-sm text-purple-900 leading-relaxed">{rev.comment}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {similarCompanies.length > 0 && (
           <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-lg font-semibold text-purple-950 mb-4">Similar Businesses</h2>
