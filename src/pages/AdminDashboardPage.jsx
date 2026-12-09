@@ -76,6 +76,7 @@ export default function AdminDashboardPage() {
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const [deletionRequests, setDeletionRequests] = useState([]);
+  const [expandedModId, setExpandedModId] = useState(null);
 
   const isConflict = (companyId) => {
     if (!user) return false;
@@ -327,18 +328,33 @@ export default function AdminDashboardPage() {
               <div className="space-y-3">
                 {queue.pendingListings.map((c) => {
                   const conflict = isConflict(c._id);
+                  const isOpen = expandedModId === `listing-${c._id}`;
                   return (
-                    <div key={c._id} className="border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-                      <div>
-                        <div className="font-bold text-purple-950">{c.name} <span className="text-xs font-normal text-lavender-700">({c.city})</span></div>
-                        <div className="text-xs text-lavender-700">{c.email} · {c.website}</div>
-                        {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
+                    <div key={c._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                          <div className="font-bold text-purple-950">{c.name} <span className="text-xs font-normal text-lavender-700">({c.city})</span></div>
+                          <div className="text-xs text-lavender-700">{c.email} {c.website ? `· ${c.website}` : ''}</div>
+                          {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => setExpandedModId(isOpen ? null : `listing-${c._id}`)} className="px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-purple-950 text-xs font-semibold rounded-lg transition-colors">
+                            {isOpen ? 'Hide Details' : 'View Details'}
+                          </button>
+                          <button disabled={conflict} onClick={() => decideListing(c._id, 'approve')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve</button>
+                          <button disabled={conflict} onClick={() => decideListing(c._id, 'more_info')} className="px-3 py-1.5 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Request Info</button>
+                          <button disabled={conflict} onClick={() => decideListing(c._id, 'reject')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Reject</button>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button disabled={conflict} onClick={() => decideListing(c._id, 'approve')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve</button>
-                        <button disabled={conflict} onClick={() => decideListing(c._id, 'more_info')} className="px-3 py-1.5 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Request Info</button>
-                        <button disabled={conflict} onClick={() => decideListing(c._id, 'reject')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Reject</button>
-                      </div>
+                      {isOpen && (
+                        <div className="pt-3 border-t border-cream-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-purple-900 bg-cream-50/60 p-3 rounded-lg">
+                          <div><strong>Tagline:</strong> {c.tagline || '—'}</div>
+                          <div><strong>Phone:</strong> {c.phone || '—'}</div>
+                          <div><strong>Team Size:</strong> {c.teamSizeBand || '—'}</div>
+                          <div><strong>Services:</strong> {c.services?.map((s) => s.name).join(', ') || '—'}</div>
+                          <div className="sm:col-span-2"><strong>Description:</strong> {c.description || '—'}</div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

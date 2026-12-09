@@ -195,11 +195,24 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                {!featuredSample ? (
+                {loadingCompanies ? (
                   <div className="space-y-3">
                     <div className="h-9 rounded-lg bg-cream-100" />
                     <div className="h-16 rounded-lg bg-cream-100" />
                     <div className="h-10 rounded-lg bg-cream-100" />
+                  </div>
+                ) : !featuredSample ? (
+                  <div className="bg-sand-50 border border-cream-200 rounded-xl p-5 text-center space-y-3">
+                    <p className="font-semibold text-ink-900 text-sm">No company is listed yet</p>
+                    <p className="text-xs text-lavender-700 leading-relaxed">
+                      Be the first one to register your software house in the official GSHA directory.
+                    </p>
+                    <Link
+                      to="/register-company"
+                      className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rust-700 hover:bg-rust-800 text-sand-50 text-xs font-semibold"
+                    >
+                      Register Your Company <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    </Link>
                   </div>
                 ) : (
                   <div className="hero-3d-layer bg-cream-50 border border-cream-200 rounded-xl p-4 text-purple-950 shadow-card">

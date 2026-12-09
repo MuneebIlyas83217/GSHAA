@@ -519,6 +519,35 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
+          <Card id="sec-services" className="p-6 scroll-mt-24">
+            <h2 className="font-semibold text-purple-950 mb-1">Services Offered</h2>
+            <p className="text-xs text-lavender-700 mb-4">Select the primary software services your company provides.</p>
+            <div className="flex flex-wrap gap-2">
+              {(taxonomy.serviceCategories || []).filter((c) => !c.isRetired).map((cat) => {
+                const active = company.services?.some((s) => s.slug === cat.slug || s.name === cat.name);
+                return (
+                  <button
+                    type="button"
+                    key={cat._id || cat.slug}
+                    onClick={() => {
+                      const next = active
+                        ? (company.services || []).filter((s) => s.slug !== cat.slug && s.name !== cat.name)
+                        : [...(company.services || []), { categoryId: cat._id, name: cat.name, slug: cat.slug }];
+                      setCompany({ ...company, services: next });
+                    }}
+                    className={`tag border transition-colors ${
+                      active
+                        ? 'bg-ink-900 text-sand-50 border-ink-900'
+                        : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
           <Card className="p-6">
             <h2 className="font-semibold text-purple-950 mb-4">Technologies</h2>
             <div className="flex flex-wrap gap-2">

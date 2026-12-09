@@ -371,8 +371,42 @@ export default function CompanyProfilePage() {
         </div>
       </div>
 
-      {/* Additional Sections: Portfolio, Awards, Reviews, Similar Businesses */}
+      {/* Additional Sections: Meet the Team, Portfolio, Awards, Reviews, Similar Businesses */}
       <div className="mt-10 space-y-8">
+        {company.teamMembers?.length > 0 && (
+          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+            <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {company.teamMembers.map((member, idx) => {
+                const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
+                return (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                        {member.photoUrl ? (
+                          <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                        ) : (
+                          fullName.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
+                        {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
+                      </div>
+                    </div>
+                    {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
+                    {member.favoriteProject && (
+                      <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
+                        Favorite project: {member.favoriteProject}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {company.portfolio?.length > 0 && (
           <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
