@@ -635,7 +635,7 @@ export function LoginPage() {
         <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-5 font-medium">{error}</div>
       )}
 
-      {isBuyer && (
+      {/* {isBuyer && (
         <div className="mb-5">
           <GoogleSignInButton />
           <div className="relative flex items-center my-4">
@@ -644,7 +644,7 @@ export function LoginPage() {
             <div className="flex-grow border-t border-cream-200" />
           </div>
         </div>
-      )}
+      )} */}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isBuyer && (
@@ -721,25 +721,6 @@ export function LoginPage() {
             <Link to="/register-company" className="text-purple-700 hover:text-purple-600">Register Company (Sign Up) →</Link>
           </>
         )}
-      </div>
-
-      {/* Demo accounts */}
-      <div className="mt-6 pt-5 border-t border-cream-200">
-        <div className="text-xs font-medium text-lavender-700 mb-2.5">
-          {isBuyer ? 'Demo Buyer Account' : 'Demo Company & Staff Accounts'} · Password: Gsha@2026
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {demoList.map(acc => (
-            <button
-              key={acc.email}
-              type="button"
-              onClick={() => { setEmail(acc.email); setPassword('Gsha@2026'); toast(`Filled ${acc.label} credentials`); }}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-cream-50 border border-cream-200 hover:bg-lavender-100 hover:border-lavender-300 text-purple-900 font-medium transition-colors"
-            >
-              {acc.label}
-            </button>
-          ))}
-        </div>
       </div>
     </FormCard>
   );
@@ -833,14 +814,14 @@ export function RegisterPage({ defaultType = 'buyer' }) {
 
       {isBuyer ? (
         <>
-          <div className="mb-5">
+          {/* <div className="mb-5">
             <GoogleSignInButton />
             <div className="relative flex items-center my-4">
               <div className="flex-grow border-t border-cream-200" />
               <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-lavender-600">or continue with email code</span>
               <div className="flex-grow border-t border-cream-200" />
             </div>
-          </div>
+          </div> */}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput label="Full Name" required {...FB('name')} placeholder="Your full name" />

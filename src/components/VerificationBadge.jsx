@@ -29,7 +29,7 @@ export default function VerificationBadge({ level = 'unverified', linkable = tru
 
   const badge = (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${item.classes}`}
+      className={`inline-flex w-fit items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${item.classes}`}
       title="Click to view GSHA verification criteria"
     >
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.dot}`} />
