@@ -506,7 +506,7 @@ export default function HomePage() {
           <div className="bg-[#0F1E2E] rounded-3xl p-6 sm:p-10 lg:p-12 border border-white/10 shadow-card">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6 sm:mb-8">
               <h2 className="font-display text-xl sm:text-3xl font-medium text-sand-50 tracking-tight">
-                Why trust GSHA
+                Why trust Gujranwala Software House Association
               </h2>
               <Link to="/page/verification-levels" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-400 hover:text-rust-300 transition-colors">
                 How verification works <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
