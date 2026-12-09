@@ -109,7 +109,7 @@ export default function HomePage() {
       <section className="relative bg-ink-900 border-b border-ink-800">
         {/* Gujranwala landmark background image */}
         <img
-          src="/hero-gujranwala.jpg"
+          src="/hero-gujranwala.jpeg"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
