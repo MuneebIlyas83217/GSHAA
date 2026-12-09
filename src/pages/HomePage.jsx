@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
+  Search, ShieldCheck, Info, ArrowRight, Globe2, ChevronRight,
   Globe, Smartphone, Cpu, ShoppingBag, Layers, Cloud, PenTool, CheckCircle, TrendingUp, MapPin, Users, ChevronDown
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
