@@ -603,11 +603,11 @@ export function LoginPage() {
 
   return (
     <FormCard
-      eyebrow={isBuyer ? <><UserCheck className="w-3.5 h-3.5" /> Buyer Sign In</> : <><ShieldCheck className="w-3.5 h-3.5" /> Company & Staff Sign In</>}
-      title={isBuyer ? 'Buyer Sign In' : 'Company & Staff Sign In'}
+      eyebrow={<><ShieldCheck className="w-3.5 h-3.5" /> Account Sign In</>}
+      title="Sign in"
       subtitle={
         isBuyer
-          ? 'Sign in to your buyer account to manage shortlisted companies and inquiries.'
+          ? 'Sign in to manage your shortlisted companies and project inquiries.'
           : 'Access your software house dashboard or GSHA governance console.'
       }
     >
@@ -619,7 +619,7 @@ export function LoginPage() {
           className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
-          Buyer Sign In
+          I&apos;m looking for one
         </button>
         <button
           type="button"
@@ -627,7 +627,7 @@ export function LoginPage() {
           className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
-          Company / Staff
+          I&apos;m a software house
         </button>
       </div>
 

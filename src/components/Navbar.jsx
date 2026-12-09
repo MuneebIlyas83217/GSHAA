@@ -23,7 +23,7 @@ const SERVICE_LINKS = [
 const COMPANY_LINKS = [
   ['Companies in Gujranwala', '/city/gujranwala'],
   ['List Your Company', '/register-company'],
-  ['Company Sign In', '/login?type=company'],
+  ['Sign in', '/login?type=company'],
 ];
 
 const ABOUT_POLICY_LINKS = [
@@ -478,9 +478,8 @@ export default function Navbar() {
                       <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-cream-100 border border-cream-200">{shortlist.length}</span>
                     </Link>
                   )}
-                  <Link to="/login?type=buyer" className="block px-3 py-2.5 text-sm font-medium text-purple-900">Buyer Sign In</Link>
-                  <Link to="/login?type=company" className="block px-3 py-2.5 text-sm font-medium text-purple-900">Company / Staff Sign In</Link>
-                  <Link to="/register-buyer" className="block text-center border border-sand-200 text-ink-900 font-medium py-2.5 rounded-lg text-sm">Create Buyer Account</Link>
+                  <Link to="/login" className="block px-3 py-2.5 text-sm font-medium text-purple-900">Sign in</Link>
+                  <Link to="/register-buyer" className="block text-center border border-sand-200 text-ink-900 font-medium py-2.5 rounded-lg text-sm">Create account</Link>
                   <Link to="/register-company" className="block text-center bg-rust-700 hover:bg-rust-800 text-sand-50 font-semibold py-2.5 rounded-lg text-sm">List Your Company</Link>
                 </>
               ) : (

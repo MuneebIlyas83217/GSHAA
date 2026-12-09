@@ -85,9 +85,6 @@ export default function ContentPageView() {
           </div>
           <div className="flex flex-wrap items-end gap-4 justify-between">
             <h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight">{page.title}</h1>
-            <span className="text-xs font-mono text-sand-200/80 font-medium shrink-0 tabular-nums px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
-              Version {page.version}
-            </span>
           </div>
         </div>
       </section>
