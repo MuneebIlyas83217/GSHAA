@@ -28,6 +28,7 @@ export default function HomePage() {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
   const [activeSlide, setActiveSlide] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const [activeHowStep, setActiveHowStep] = useState(0);
   const carouselRef = useRef(null);
 
   const totalSlides = companies.length > 0 ? Math.min(3, companies.length) + 1 : 0;
@@ -367,49 +368,148 @@ export default function HomePage() {
           <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight mb-5 sm:mb-6">
             How it works
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { step: '01', title: 'Find.', desc: 'Search by service or skill.' },
-              { step: '02', title: 'Compare.', desc: 'Shortlist verified companies and view their profiles.' },
-              { step: '03', title: 'Contact.', desc: 'Message them directly.' },
-            ].map((item) => (
-              <div key={item.step} className="bg-white border border-sand-200 rounded-2xl p-5 sm:p-6 shadow-card">
-                <div className="text-xs font-mono font-bold text-rust-700 mb-2">{item.step}</div>
-                <h3 className="font-semibold text-ink-900 text-base mb-1">{item.title}</h3>
-                <p className="text-sm text-lavender-700 leading-relaxed">{item.desc}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left (40%): 3 clickable/hoverable step rows */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+              {[
+                { step: '01', title: 'Find.', desc: 'Search by service or skill.' },
+                { step: '02', title: 'Compare.', desc: 'Shortlist verified companies and view their profiles.' },
+                { step: '03', title: 'Contact.', desc: 'Message them directly.' },
+              ].map((item, idx) => {
+                const active = activeHowStep === idx;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    onClick={() => setActiveHowStep(idx)}
+                    onMouseEnter={() => setActiveHowStep(idx)}
+                    className={`w-full text-left rounded-2xl p-5 border transition-all duration-150 ${
+                      active
+                        ? 'bg-white border-rust-300 shadow-card'
+                        : 'bg-cream-50/70 border-sand-200 hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-mono font-bold text-rust-700">{item.step}</span>
+                      <ChevronRight className={`w-4 h-4 transition-transform ${active ? 'text-rust-700 translate-x-0.5' : 'text-lavender-400'}`} />
+                    </div>
+                    <h3 className="font-semibold text-ink-900 text-base mb-1">{item.title}</h3>
+                    <p className="text-sm text-lavender-700 leading-relaxed">{item.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right (60%): Dynamic UI mockup card */}
+            <div className="lg:col-span-7">
+              <div className="h-full bg-white border border-sand-200 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col justify-between">
+                {activeHowStep === 0 && (
+                  <div className="space-y-4 animate-fadein">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 01 · Search &amp; Filter</div>
+                    <div className="flex items-center gap-2 border border-sand-200 rounded-xl px-3.5 py-2.5 bg-cream-50">
+                      <Search className="w-4 h-4 text-lavender-600 shrink-0" />
+                      <span className="text-sm text-ink-900 font-medium">QA &amp; Software Testing in Gujranwala</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {['Web Development', 'QA & Testing', 'Custom ERP & SaaS', 'Business Verified'].map((chip, i) => (
+                        <span
+                          key={chip}
+                          className={`text-xs px-3 py-1 rounded-full border font-medium ${
+                            i === 1 ? 'bg-ink-900 text-sand-50 border-ink-900' : 'bg-cream-50 text-ink-900 border-sand-200'
+                          }`}
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 flex items-center justify-between gap-4">
+                      <div>
+                        <div className="font-semibold text-sm text-ink-900">KualitySoft</div>
+                        <div className="text-xs text-lavender-700 mt-0.5">QA Automation · Web Systems · Business Verified</div>
+                      </div>
+                      <span className="text-xs font-semibold text-rust-700 shrink-0">Match →</span>
+                    </div>
+                  </div>
+                )}
+
+                {activeHowStep === 1 && (
+                  <div className="space-y-4 animate-fadein">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 02 · Side-by-Side Comparison</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[
+                        { name: 'Chenab Codeworks', size: '11-50', focus: 'Laravel & React', status: 'Business Verified' },
+                        { name: 'KualitySoft', size: '11-50', focus: 'QA & Enterprise Web', status: 'Business Verified' },
+                      ].map((c) => (
+                        <div key={c.name} className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 space-y-2">
+                          <div className="font-semibold text-sm text-ink-900">{c.name}</div>
+                          <div className="text-xs text-lavender-700">Team: {c.size} · Gujranwala</div>
+                          <div className="text-xs text-ink-900 font-medium">{c.focus}</div>
+                          <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">
+                            {c.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeHowStep === 2 && (
+                  <div className="space-y-4 animate-fadein">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 03 · Direct Inquiry</div>
+                    <div className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 space-y-3">
+                      <div className="flex items-center justify-between text-xs text-lavender-700 pb-2 border-b border-sand-200">
+                        <span>To: <strong className="text-ink-900">Verified Software House</strong></span>
+                        <span className="text-sage-700 font-semibold">Direct · No Middleman</span>
+                      </div>
+                      <div className="text-xs bg-white border border-sand-200 rounded-lg px-3 py-2 text-ink-900">
+                        Subject: Custom ERP &amp; Web Portal Quote
+                      </div>
+                      <div className="text-xs bg-white border border-sand-200 rounded-lg px-3 py-2.5 text-lavender-700">
+                        Hi team, we&apos;re looking for a 3-month engineering engagement starting next month...
+                      </div>
+                      <div className="flex justify-end">
+                        <span className="px-4 py-2 rounded-lg bg-rust-700 text-sand-50 text-xs font-semibold">
+                          Send Direct Inquiry
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            ))}
+            </div>
           </div>
         </section>
       </Reveal>
 
-      {/* ─── WHY TRUST GSHA ───────────────────────── */}
+      {/* ─── WHY TRUST GSHA (DARK ANCHOR) ─────────── */}
       <Reveal>
         <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-5 sm:mb-6">
-            <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">
-              Why trust GSHA
-            </h2>
-            <Link to="/page/verification-levels" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors">
-              How verification works <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { Icon: ShieldCheck, title: 'Verified.', desc: 'Every listed company is checked by the association.' },
-              { Icon: CheckCircle, title: 'Equal.', desc: 'Listed A to Z. No paid placement.' },
-              { Icon: MapPin, title: 'Local.', desc: "Run by Gujranwala's own software industry association." },
-            ].map(({ Icon, title, desc }) => (
-              <div key={title} className="bg-white border border-sand-200 rounded-2xl p-5 sm:p-6 shadow-card flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-sand-50 border border-sand-200 flex items-center justify-center text-rust-700 shrink-0">
-                  <Icon className="w-5 h-5" strokeWidth={1.5} />
+          <div className="bg-[#0F1E2E] rounded-3xl p-6 sm:p-10 lg:p-12 border border-white/10 shadow-card">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6 sm:mb-8">
+              <h2 className="font-display text-xl sm:text-3xl font-medium text-sand-50 tracking-tight">
+                Why trust GSHA
+              </h2>
+              <Link to="/page/verification-levels" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-400 hover:text-rust-300 transition-colors">
+                How verification works <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {[
+                { Icon: ShieldCheck, title: 'Verified.', desc: 'Every listed company is checked by the association.' },
+                { Icon: CheckCircle, title: 'Equal.', desc: 'Listed A to Z. No paid placement.' },
+                { Icon: MapPin, title: 'Local.', desc: "Run by Gujranwala's own software industry association." },
+              ].map(({ Icon, title, desc }) => (
+                <div key={title} className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-rust-700/20 border border-rust-400/30 flex items-center justify-center text-rust-400 shrink-0">
+                    <Icon className="w-5 h-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sand-50 text-base mb-1">{title}</h3>
+                    <p className="text-sm text-sand-200/80 leading-relaxed">{desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-ink-900 text-base mb-1">{title}</h3>
-                  <p className="text-sm text-lavender-700 leading-relaxed">{desc}</p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
       </Reveal>
