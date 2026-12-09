@@ -88,6 +88,11 @@ export default function LandingSearch() {
           .filter((category) => category && !category.isRetired && category.parentId)
           .map((category) => ({ label: category.name, slug: category.slug }))
           .filter((category) => category.label && category.slug);
+        const qaIdx = list.findIndex((c) => c.slug === 'qa-software-testing' || /\bqa\b/i.test(c.label));
+        if (qaIdx > -1 && list.length >= 3) {
+          const [qa] = list.splice(qaIdx, 1);
+          list.splice(2, 0, qa);
+        }
         if (list.length > 0) setServices(list);
       })
       .catch(() => {});
