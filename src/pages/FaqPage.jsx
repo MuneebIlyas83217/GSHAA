@@ -48,21 +48,36 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
+    <div className="animate-fadein">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <div className="mb-8">
-        <div className="text-xs font-medium text-rust-700 mb-1.5">Help &amp; Information</div>
-        <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink-900 tracking-tight">
-          Frequently Asked Questions
-        </h1>
-        <p className="text-sm sm:text-base text-lavender-700 mt-2">
-          Everything you need to know about finding verified software houses in Gujranwala or listing your company.
-        </p>
-      </div>
+      <section className="relative overflow-hidden bg-ink-900 border-b border-ink-800">
+        <img
+          src="/CTA-gujranwala.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
+        />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">Help &amp; Information</div>
+          <h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight">
+            Frequently Asked Questions
+          </h1>
+          <p className="text-sm sm:text-base text-sand-200/80 mt-2 max-w-2xl">
+            Everything you need to know about finding verified software houses in Gujranwala or listing your company.
+          </p>
+        </div>
+      </section>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
       <div className="bg-white border border-sand-200 rounded-2xl divide-y divide-cream-200 shadow-card">
         {GSHA_FAQS.map((item, idx) => (
@@ -89,6 +104,7 @@ export default function FaqPage() {
             Browse Directory <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

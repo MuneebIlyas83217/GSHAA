@@ -408,7 +408,19 @@ export default function HomePage() {
 
             {/* Right (60%): Dynamic UI mockup card */}
             <div className="lg:col-span-7">
-              <div className="h-full bg-ink-900 text-sand-50 border border-ink-800 rounded-2xl p-5 sm:p-8 shadow-card flex flex-col justify-between transition-all duration-300">
+              <div className="relative overflow-hidden h-full bg-ink-900 text-sand-50 border border-ink-800 rounded-2xl p-5 sm:p-8 shadow-card flex flex-col justify-between transition-all duration-300">
+                <img
+                  src="/CTA-gujranwala.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{ background: 'linear-gradient(135deg, rgba(4,36,54,0.88) 0%, rgba(4,36,54,0.78) 100%)' }}
+                />
+                <div className="relative z-10">
                 {activeHowStep === 0 && (
                   <div className="space-y-4 animate-fadein">
                     <div className="text-xs font-semibold uppercase tracking-wider text-rust-300">Step 01 · Search &amp; Filter</div>
@@ -481,6 +493,7 @@ export default function HomePage() {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>

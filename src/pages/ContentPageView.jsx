@@ -65,18 +65,34 @@ export default function ContentPageView() {
   const lines = page.content.split('\n');
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
-      <div className="max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="text-xs font-medium text-rust-700 mb-1.5">GSHA Governance &amp; Information</div>
-        <div className="flex flex-wrap items-end gap-4 justify-between">
-          <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink-900 tracking-tight">{page.title}</h1>
-          <span className="text-xs font-mono text-lavender-700 font-medium shrink-0 tabular-nums">Version {page.version}</span>
+    <div className="animate-fadein">
+      {/* Editorial Hero Band */}
+      <section className="relative overflow-hidden bg-ink-900 border-b border-ink-800">
+        <img
+          src="/CTA-gujranwala.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
+        />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">
+            GSHA Governance &amp; Information
+          </div>
+          <div className="flex flex-wrap items-end gap-4 justify-between">
+            <h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight">{page.title}</h1>
+            <span className="text-xs font-mono text-sand-200/80 font-medium shrink-0 tabular-nums px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+              Version {page.version}
+            </span>
+          </div>
         </div>
-        <div className="accent-line mt-3 w-24" />
-      </div>
+      </section>
 
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Body */}
       <div className="bg-white border border-sand-200 rounded-2xl p-7 sm:p-10 shadow-card">
         <div className="space-y-3 text-[15px] text-ink-900/90 leading-relaxed">

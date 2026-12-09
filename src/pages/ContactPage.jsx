@@ -26,13 +26,29 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fadein">
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold text-purple-950 tracking-tight mb-2">Contact GSHA</h1>
-        <p className="text-sm sm:text-base text-lavender-700 max-w-2xl">
-          Questions about company listing eligibility, GSHA membership, verification documents, or buyer support? Reach out to our Gujranwala secretariat.
-        </p>
-      </div>
+    <div className="animate-fadein">
+      <section className="relative overflow-hidden bg-ink-900 border-b border-ink-800">
+        <img
+          src="/CTA-gujranwala.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
+        />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">Secretariat &amp; Support</div>
+          <h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight mb-2">Contact GSHA</h1>
+          <p className="text-sm sm:text-base text-sand-200/80 max-w-2xl">
+            Questions about company listing eligibility, GSHA membership, verification documents, or buyer support? Reach out to our Gujranwala secretariat.
+          </p>
+        </div>
+      </section>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Info cards */}
@@ -150,6 +166,7 @@ export default function ContactPage() {
             </form>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
