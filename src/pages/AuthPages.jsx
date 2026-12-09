@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShieldCheck, KeyRound, Building2, UserCheck, Eye, EyeOff, MailCheck, RefreshCw } from 'lucide-react';
+import { ShieldCheck, KeyRound, Building2, UserCheck, Eye, EyeOff, MailCheck, RefreshCw, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
 import { useAuth } from '../context/useAuth';
@@ -648,15 +648,23 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isBuyer && (
-          <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
-            <span>Sign-in method</span>
-            <button
-              type="button"
-              onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
-              className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
-            >
-              {authMethod === 'otp' ? 'Use password instead' : 'Use passwordless Email OTP'}
-            </button>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
+              <span>Sign-in method</span>
+              <button
+                type="button"
+                onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
+                className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
+              >
+                {authMethod === 'otp' ? 'Admin password sign-in' : 'Use Email OTP'}
+              </button>
+            </div>
+            {authMethod === 'password' && (
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-[11px] text-lavender-800">
+                <Info className="w-3.5 h-3.5 text-rust-700 shrink-0 mt-0.5" />
+                <span>Password login is for GSHA Admins only. Software houses sign in with Email OTP.</span>
+              </div>
+            )}
           </div>
         )}
 

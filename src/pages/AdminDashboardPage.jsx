@@ -470,6 +470,21 @@ export default function AdminDashboardPage() {
                     <button onClick={() => updateMembership(c._id, 'member', 'paid')} className="px-2.5 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
                     <button onClick={() => updateMembership(c._id, 'lapsed', 'overdue')} className="px-2.5 py-1 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
                     <button onClick={() => updateMembership(c._id, 'non_member', 'na')} className="px-2.5 py-1 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg transition-colors">Non-Member</button>
+                    <button
+                      onClick={async () => {
+                        if (!window.confirm(`Remove ${c.name}? This cannot be undone.`)) return;
+                        try {
+                          const res = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
+                          setMemberships((prev) => prev.filter((item) => item._id !== c._id));
+                          setMsg({ type: 'success', text: res.message });
+                        } catch (err) {
+                          setMsg({ type: 'error', text: err.message });
+                        }
+                      }}
+                      className="px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                    >
+                      Remove
+                    </button>
                   </td>
                 </tr>
               ))}
