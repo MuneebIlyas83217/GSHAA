@@ -156,7 +156,19 @@ export default function Footer() {
 
           {/* Mobile Contact */}
           <div className="space-y-2 pt-2">
+             <div className="flex items-center gap-2 text-sand-300">
+                <MapPin className="w-4 h-4 shrink-0" />
+                <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
+              </div>
+          
             <a
+              href="mailto:info@gsha.pk"
+              className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
+            >
+              <Mail className="w-4 h-4 text-sand-300 shrink-0" />
+              <span>hello@gsha.pk</span>
+            </a>
+              <a
               href="https://wa.me/+923111122144"
               target="_blank"
               rel="noopener noreferrer"
@@ -164,13 +176,6 @@ export default function Footer() {
             >
               <WhatsAppIcon className="w-4 h-4 text-sand-300 shrink-0" />
               <span>Chat on WhatsApp</span>
-            </a>
-            <a
-              href="mailto:info@gsha.pk"
-              className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
-            >
-              <Mail className="w-4 h-4 text-sand-300 shrink-0" />
-              <span>hello@gsha.pk</span>
             </a>
             <a
               href="tel:+923111122144"
@@ -264,6 +269,10 @@ export default function Footer() {
             </div>
 
             <div className="space-y-1.5 text-xs text-sand-200">
+             <div className="flex items-center gap-2 text-sand-300">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
+              </div>
               <a href="mailto:info@gsha.pk" className="flex items-center gap-2 hover:text-white">
                 <Mail className="w-3.5 h-3.5 text-sand-300 shrink-0" />
                 <span>hello@gsha.pk</span>
@@ -272,10 +281,7 @@ export default function Footer() {
                 <Phone className="w-3.5 h-3.5 text-sand-300 shrink-0" />
                 <span>+923 111 122 144</span>
               </a>
-              <div className="flex items-center gap-2 text-sand-300">
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
-              </div>
+             
             </div>
 
             <div className="flex items-center gap-3 mt-3">
