@@ -151,7 +151,7 @@ export default function LandingSearch() {
         .filter((item) => !term || normalize(item.label).includes(term) || normalize(item.searchText).includes(term))
         .sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
 
-    const serviceItems = filterAndSort(services)
+    const serviceItems = (isIdle ? services : filterAndSort(services))
       .slice(0, isIdle ? MAX_IDLE_SERVICES : MAX_SERVICE_RESULTS)
       .map((item) => ({ ...item, type: 'service' }));
 
