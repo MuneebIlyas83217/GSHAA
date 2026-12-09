@@ -25,6 +25,8 @@ const FEATURED_SERVICES = [
 
 export default function HomePage() {
   const [companies, setCompanies] = useState([]);
+  const [loadingCompanies, setLoadingCompanies] = useState(true);
+  const [heroIdx, setHeroIdx] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
   const [activeSlide, setActiveSlide] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
@@ -94,12 +96,25 @@ export default function HomePage() {
 
   useEffect(() => {
     document.title = 'Gujranwala Software House Association — Verified Software Houses in Gujranwala';
-    apiFetch('/companies?limit=6&sort=alphabetical')
-      .then((d) => setCompanies(d.companies || []))
-      .catch(() => {});
+    setLoadingCompanies(true);
+    apiFetch('/companies?limit=12&sort=alphabetical')
+      .then((d) => {
+        const sorted = [...(d.companies || [])].sort((a, b) => a.name.localeCompare(b.name));
+        setCompanies(sorted);
+      })
+      .catch(() => {})
+      .finally(() => setLoadingCompanies(false));
   }, []);
 
-  const featuredSample = companies[0];
+  useEffect(() => {
+    if (companies.length <= 1) return;
+    const timer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % companies.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [companies.length]);
+
+  const featuredSample = companies.length > 0 ? companies[heroIdx % companies.length] : null;
 
   return (
     <div className="animate-fadein">
@@ -289,11 +304,19 @@ export default function HomePage() {
           </div>
  
 
-          {companies.length === 0 ? (
+          {loadingCompanies ? (
             <div className="flex gap-5 overflow-hidden">
               {[1,2,3].map(n => (
                 <div key={n} className="skeleton h-56 rounded-2xl shrink-0 w-[85%] sm:w-[48%] lg:w-[32%]" />
               ))}
+            </div>
+          ) : companies.length === 0 ? (
+            <div className="bg-white border border-sand-200 rounded-2xl p-8 sm:p-10 text-center shadow-card">
+              <p className="font-semibold text-ink-900 text-base mb-1">No companies listed yet</p>
+              <p className="text-sm text-lavender-700 mb-5">Be the first software house in Gujranwala to list your company in the official GSHA directory.</p>
+              <Link to="/register-company" className="btn-press inline-flex items-center gap-2 px-5 py-2.5 bg-rust-700 hover:bg-rust-800 text-sand-50 rounded-xl text-sm font-semibold">
+                List Your Company <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           ) : (
             <div
