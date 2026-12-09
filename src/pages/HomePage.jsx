@@ -383,18 +383,24 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setActiveHowStep(idx)}
                     onMouseEnter={() => setActiveHowStep(idx)}
-                    className={`w-full text-left rounded-2xl p-5 border transition-all duration-150 ${
+                    className={`w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-300 ${
                       active
-                        ? 'bg-white border-rust-300 shadow-card'
-                        : 'bg-cream-50/70 border-sand-200 hover:bg-white'
+                        ? 'bg-gradient-to-r from-white to-sand-50 border-rust-500 shadow-card scale-[1.01]'
+                        : 'bg-white/70 border-sand-200 hover:bg-white hover:border-rust-300'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-mono font-bold text-rust-700">{item.step}</span>
-                      <ChevronRight className={`w-4 h-4 transition-transform ${active ? 'text-rust-700 translate-x-0.5' : 'text-lavender-400'}`} />
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full transition-colors duration-300 ${
+                          active ? 'bg-rust-700 text-sand-50' : 'bg-sand-100 text-ink-900'
+                        }`}
+                      >
+                        {item.step}
+                      </span>
+                      <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${active ? 'text-rust-700 translate-x-1' : 'text-lavender-400'}`} />
                     </div>
-                    <h3 className="font-semibold text-ink-900 text-base mb-1">{item.title}</h3>
-                    <p className="text-sm text-lavender-700 leading-relaxed">{item.desc}</p>
+                    <h3 className="font-semibold text-ink-900 text-base mb-0.5">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-lavender-700 leading-relaxed">{item.desc}</p>
                   </button>
                 );
               })}
@@ -402,49 +408,49 @@ export default function HomePage() {
 
             {/* Right (60%): Dynamic UI mockup card */}
             <div className="lg:col-span-7">
-              <div className="h-full bg-white border border-sand-200 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col justify-between">
+              <div className="h-full bg-ink-900 text-sand-50 border border-ink-800 rounded-2xl p-5 sm:p-8 shadow-card flex flex-col justify-between transition-all duration-300">
                 {activeHowStep === 0 && (
                   <div className="space-y-4 animate-fadein">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 01 · Search &amp; Filter</div>
-                    <div className="flex items-center gap-2 border border-sand-200 rounded-xl px-3.5 py-2.5 bg-cream-50">
-                      <Search className="w-4 h-4 text-lavender-600 shrink-0" />
-                      <span className="text-sm text-ink-900 font-medium">QA &amp; Software Testing in Gujranwala</span>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-300">Step 01 · Search &amp; Filter</div>
+                    <div className="flex items-center gap-2 border border-white/15 rounded-xl px-3.5 py-2.5 bg-white/10">
+                      <Search className="w-4 h-4 text-rust-300 shrink-0" />
+                      <span className="text-xs sm:text-sm text-sand-50 font-medium">QA &amp; Software Testing in Gujranwala</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {['Web Development', 'QA & Testing', 'Custom ERP & SaaS', 'Business Verified'].map((chip, i) => (
                         <span
                           key={chip}
-                          className={`text-xs px-3 py-1 rounded-full border font-medium ${
-                            i === 1 ? 'bg-ink-900 text-sand-50 border-ink-900' : 'bg-cream-50 text-ink-900 border-sand-200'
+                          className={`text-xs px-3 py-1 rounded-full border font-medium transition-colors ${
+                            i === 1 ? 'bg-rust-700 text-sand-50 border-rust-600' : 'bg-white/5 text-sand-200 border-white/15'
                           }`}
                         >
                           {chip}
                         </span>
                       ))}
                     </div>
-                    <div className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 flex items-center justify-between gap-4">
+                    <div className="border border-white/15 rounded-xl p-4 bg-white/5 flex items-center justify-between gap-4">
                       <div>
-                        <div className="font-semibold text-sm text-ink-900">KualitySoft</div>
-                        <div className="text-xs text-lavender-700 mt-0.5">QA Automation · Web Systems · Business Verified</div>
+                        <div className="font-semibold text-sm text-sand-50">KualitySoft</div>
+                        <div className="text-xs text-sand-200/75 mt-0.5">QA Automation · Web Systems · Business Verified</div>
                       </div>
-                      <span className="text-xs font-semibold text-rust-700 shrink-0">Match →</span>
+                      <span className="text-xs font-semibold text-rust-300 shrink-0">Match →</span>
                     </div>
                   </div>
                 )}
 
                 {activeHowStep === 1 && (
                   <div className="space-y-4 animate-fadein">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 02 · Side-by-Side Comparison</div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-300">Step 02 · Side-by-Side Comparison</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {[
                         { name: 'Chenab Codeworks', size: '11-50', focus: 'Laravel & React', status: 'Business Verified' },
                         { name: 'KualitySoft', size: '11-50', focus: 'QA & Enterprise Web', status: 'Business Verified' },
                       ].map((c) => (
-                        <div key={c.name} className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 space-y-2">
-                          <div className="font-semibold text-sm text-ink-900">{c.name}</div>
-                          <div className="text-xs text-lavender-700">Team: {c.size} · Gujranwala</div>
-                          <div className="text-xs text-ink-900 font-medium">{c.focus}</div>
-                          <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">
+                        <div key={c.name} className="border border-white/15 rounded-xl p-4 bg-white/5 space-y-2">
+                          <div className="font-semibold text-sm text-sand-50">{c.name}</div>
+                          <div className="text-xs text-sand-200/75">Team: {c.size} · Gujranwala</div>
+                          <div className="text-xs text-sand-100 font-medium">{c.focus}</div>
+                          <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-rust-700/25 text-rust-300 border border-rust-400/30">
                             {c.status}
                           </span>
                         </div>
@@ -455,16 +461,16 @@ export default function HomePage() {
 
                 {activeHowStep === 2 && (
                   <div className="space-y-4 animate-fadein">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-700">Step 03 · Direct Inquiry</div>
-                    <div className="border border-sand-200 rounded-xl p-4 bg-cream-50/50 space-y-3">
-                      <div className="flex items-center justify-between text-xs text-lavender-700 pb-2 border-b border-sand-200">
-                        <span>To: <strong className="text-ink-900">Verified Software House</strong></span>
-                        <span className="text-sage-700 font-semibold">Direct · No Middleman</span>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rust-300">Step 03 · Direct Inquiry</div>
+                    <div className="border border-white/15 rounded-xl p-4 bg-white/5 space-y-3">
+                      <div className="flex items-center justify-between text-xs text-sand-200/80 pb-2 border-b border-white/10">
+                        <span>To: <strong className="text-sand-50">Verified Software House</strong></span>
+                        <span className="text-rust-300 font-semibold">Direct · No Middleman</span>
                       </div>
-                      <div className="text-xs bg-white border border-sand-200 rounded-lg px-3 py-2 text-ink-900">
+                      <div className="text-xs bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-sand-50">
                         Subject: Custom ERP &amp; Web Portal Quote
                       </div>
-                      <div className="text-xs bg-white border border-sand-200 rounded-lg px-3 py-2.5 text-lavender-700">
+                      <div className="text-xs bg-white/10 border border-white/15 rounded-lg px-3 py-2.5 text-sand-200/85">
                         Hi team, we&apos;re looking for a 3-month engineering engagement starting next month...
                       </div>
                       <div className="flex justify-end">
