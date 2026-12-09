@@ -414,7 +414,14 @@ export default function Navbar() {
 
         {/* Mobile Menu (Full-screen via Portal) */}
         {open && createPortal(
-          <div className="lg:hidden fixed inset-0 top-16 bg-white z-[90] px-4 py-6 overflow-y-auto flex flex-col justify-between animate-fadein">
+          <div
+            style={{
+              background: darkMode
+                ? '#042436'
+                : 'linear-gradient(135deg, rgba(253,249,241,0.98) 0%, rgba(250,243,230,0.96) 55%, rgba(248,230,220,0.92) 100%)',
+            }}
+            className="lg:hidden fixed inset-0 top-16 z-[90] px-4 py-6 overflow-y-auto flex flex-col justify-between animate-fadein backdrop-blur-xl"
+          >
             <div className="space-y-1.5">
             {[
               { id: 'services', label: 'Browse Services', items: SERVICE_LINKS },
