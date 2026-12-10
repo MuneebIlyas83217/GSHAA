@@ -254,7 +254,7 @@ export default function CompanyDashboardPage() {
     { id: 'services', label: 'Services',  done: Boolean(company.services?.length > 0) },
     { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSizeBand?.trim()) },
     { id: 'foundingYear', label: 'Business since', done: Boolean(company.foundingYear) },
-    { id: 'location', label: 'Location',  done: Boolean(company.address?.trim() || company.city?.trim()) },
+    { id: 'location', label: 'Location',  done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city?.trim()), target: 'sec-locations' },
   ];
   const completedTasks = profileTasks.filter(t => t.done).length;
   const profilePercent = Math.round((completedTasks / profileTasks.length) * 100);
@@ -330,7 +330,12 @@ export default function CompanyDashboardPage() {
               <button
                 key={task.id}
                 type="button"
-                onClick={() => setTab('profile')}
+                onClick={() => {
+                  setTab('profile');
+                  if (task.target) {
+                    setTimeout(() => document.getElementById(task.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+                  }
+                }}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium text-left transition-colors ${
                   task.done
                     ? 'bg-sage-50 border-sage-200 text-sage-800'
@@ -398,7 +403,7 @@ export default function CompanyDashboardPage() {
                   { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
                   { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSizeBand || company.teamMembers?.length) },
                   { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
-                  { id: 'sec-company-info', label: 'Locations', done: Boolean(company.address || company.city) },
+                  { id: 'sec-locations', label: 'Locations', done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city) },
                   { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
                   { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
                   { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
@@ -437,18 +442,16 @@ export default function CompanyDashboardPage() {
           <Card className="p-6">
             <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-              <label className="relative w-24 h-24 rounded-full bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
+              <label className="relative w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
                 {company.logoUrl ? (
                   <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
                 ) : (
                   company.name.slice(0, 2).toUpperCase()
                 )}
+                {/* Only one camera icon on hover, removed the bottom circle */}
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <Camera className="w-6 h-6 text-white" />
+                  <Camera className="w-5 h-5 text-white" />
                 </div>
-                <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-ink-900 text-white border-2 border-white flex items-center justify-center shadow-sm">
-                  <Camera className="w-3.5 h-3.5" />
-                </span>
                 <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={uploadLogoImage} className="hidden" />
               </label>
               <div className="flex-1 space-y-2">
@@ -468,14 +471,14 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card id="sec-company-info" className="p-6 scroll-mt-24">
             <h2 className="font-semibold text-purple-950 mb-5">Basic Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               {[['name','Company Name'],['tagline','Tagline'],['website','Website URL'],['phone','Phone'],['whatsapp','WhatsApp (digits + country code)']].map(([key, label]) => (
                 <div key={key}>
                   <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
                   <input type="text" className={InputCls} value={company[key] || ''}
-                    onChange={e => setCompany({ ...company, [key]: e.target.value })} />
+                    onChange={e => setCompany({ ...company, [key]: e.target.value })} maxlength={key === 'tagline' ? 120 : undefined} />
                 </div>
               ))}
               <div>
@@ -501,7 +504,7 @@ export default function CompanyDashboardPage() {
                   }}
                 />
               </div>
-              <div>
+              <div id="sec-locations" className="scroll-mt-24">
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Area *</label>
                 <input
                   type="text"
@@ -575,7 +578,7 @@ export default function CompanyDashboardPage() {
                   <button type="button" key={tech} onClick={() => {
                     const next = active ? company.technologies.filter(t => t !== tech) : [...(company.technologies||[]), tech];
                     setCompany({ ...company, technologies: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-purple-900 text-cream-50 border-purple-900' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
+                  }} className={`tag border transition-colors ${active ? 'bg-purple-900 text-cream-50 border-purple-900 dark:tag-bg-cream-900 dark:text-cream-950' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400 dark:border-lavender-500 dark:text-purple-400'}`}>
                     {tech}
                   </button>
                 );

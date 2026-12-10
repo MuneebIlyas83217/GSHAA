@@ -39,15 +39,22 @@ export default function CompanyCard({ company }) {
               >
                 {company.name}
               </Link>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs text-lavender-700 mt-1 tabular-nums">
-                <span className="inline-flex items-center gap-1 truncate">
-                  <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {locationLabel}
+              <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-lavender-700 mt-1 tabular-nums">
+                <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                  <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} />
+                  <span className="truncate">{locationLabel}</span>
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand}
-                </span>
+                {/* Team size and verification badge stay together on one row */}
+                <div className="inline-flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5">
+                  {company.teamSizeBand && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand}
+                    </span>
+                  )}
+                  <VerificationBadge level={company.verificationLevel} />
+                </div>
                 {company.foundingYear && (
-                  <span className="hidden sm:inline-flex items-center gap-1">
+                  <span className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap">
                     <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.foundingYear}
                   </span>
                 )}
@@ -71,11 +78,6 @@ export default function CompanyCard({ company }) {
           >
             <Bookmark className="w-4 h-4" strokeWidth={1.5} fill={isSaved ? 'currentColor' : 'none'} />
           </button>
-        </div>
-
-        {/* Badge (hidden on mobile) */}
-        <div className="hidden sm:block mb-3">
-          <VerificationBadge level={company.verificationLevel} />
         </div>
 
         {/* Tagline */}

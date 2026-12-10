@@ -161,7 +161,7 @@ export default function CompanyProfilePage() {
             </div>
             <div className="min-w-0 text-left">
               <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5 break-words">{company.name}</h1>
-              <p className="text-lavender-700 text-sm mb-2">{company.tagline}</p>
+              <p className="text-lavender-700 text-sm mb-2 text-left">{company.tagline}</p>
 
               {/* Address — one line only (area preferred over the full street address) */}
               {locationLabel && (
