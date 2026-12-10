@@ -131,9 +131,9 @@ export default function CompanyProfilePage() {
   );
 
   const { company, products } = data;
-  const primaryLocation = company?.locations?.[0];
-  const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company?.city || '';
-  const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company?.city].filter(Boolean).join(', ');
+  const primaryLocation = company.locations?.[0];
+  const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company.city || '';
+  const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company.city].filter(Boolean).join(', ');
   const jsonLd = { '@context':'https://schema.org','@type':'Organization', name:company.name, description:company.tagline||company.description, url:company.website, email:company.email, telephone:company.phone, address:{ '@type':'PostalAddress', addressLocality:company.city||'Gujranwala', addressCountry:'PK' } };
 
   const InputCls = "w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400";
@@ -250,13 +250,13 @@ export default function CompanyProfilePage() {
           </section>
 
           {/* Products */}
-          {(products || []).length > 0 && (
+          {products.length > 0 && (
             <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-base font-semibold text-purple-950 mb-4 flex items-center gap-2">
                 <Package className="w-4 h-4 text-ink-900" /> Software Products
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {(products || []).map(prod => (
+                {products.map(prod => (
                   <div key={prod._id} className="border border-cream-200 rounded-xl p-4 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
