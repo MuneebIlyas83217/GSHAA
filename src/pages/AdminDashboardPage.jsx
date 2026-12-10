@@ -5,6 +5,7 @@ import {
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '' }) => (
@@ -283,7 +284,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       <div className="mb-6">
         <div className="text-xs font-medium text-purple-700 mb-1">Governance console</div>
         <h1 className="text-2xl font-semibold text-purple-950">GSHA Administration & Governance</h1>

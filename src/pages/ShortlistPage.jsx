@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import CompanyCard from '../components/CompanyCard';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 export default function ShortlistPage() {
   const { user, shortlist } = useAuth();
@@ -29,7 +30,7 @@ export default function ShortlistPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
         <div>
           <div className="text-xs font-medium text-purple-700 mb-1">My account</div>

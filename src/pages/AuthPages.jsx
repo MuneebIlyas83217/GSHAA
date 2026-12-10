@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import OtpTimer, { useOtpCountdown, OTP_EXPIRY_SECONDS } from '../components/OtpTimer';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 const COMPANY_DEMO_ACCOUNTS = [
   { label: 'Company User', email: 'nadeem@techmentor.pk' },
@@ -128,8 +129,8 @@ function FormInput({ label, type = 'text', value, onChange, placeholder, require
 
 function FormCard({ title, subtitle, children, maxWidth = 'max-w-md' }) {
   return (
-    <div className={`${maxWidth} mx-auto px-4 py-12 animate-fadein`}>
-      <div className="bg-white border border-cream-200 rounded-2xl p-7 sm:p-9 shadow-card">
+    <div className={`${PAGE_CONTAINER} py-12 animate-fadein`}>
+      <div className={`${maxWidth} mx-auto bg-white border border-cream-200 rounded-2xl p-6 sm:p-9 shadow-card text-left`}>
         <h1 className="text-2xl font-semibold text-purple-950 mb-1">{title}</h1>
         {subtitle && <p className="text-sm text-lavender-700 mb-6 leading-relaxed">{subtitle}</p>}
         {children}
@@ -515,7 +516,7 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
         </form>
       )}
 
-      <div className="mt-5 pt-4 border-t border-cream-200 text-center">
+      <div className="mt-5 pt-4 border-t border-cream-200 text-left sm:text-center">
         <button
           type="button"
           onClick={onBack}
@@ -645,7 +646,7 @@ export function LoginPage() {
         <button
           type="button"
           onClick={() => switchMode('buyer')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I&apos;m looking for one
@@ -653,7 +654,7 @@ export function LoginPage() {
         <button
           type="button"
           onClick={() => switchMode('company')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I&apos;m a software house
@@ -735,7 +736,7 @@ export function LoginPage() {
       </form>
 
       {!isBuyer && (
-        <div className="mt-3 text-center">
+        <div className="mt-3 text-left sm:text-center">
           <button
             type="button"
             onClick={() => { setError(''); setForgotOpen(true); }}
@@ -833,7 +834,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('buyer')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm looking for one
@@ -841,7 +842,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('company')}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm a software house
@@ -884,7 +885,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
 
 
-          <p className="text-[11px] text-lavender-700 text-center">
+          <p className="text-[11px] text-lavender-700 text-left">
             Every member gets an equal listing. No fees for placement, no rankings.
           </p>
           <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
@@ -901,7 +902,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         </form>
       )}
 
-      <div className="mt-5 pt-5 border-t border-cream-200 text-center text-xs font-semibold">
+      <div className="mt-5 pt-5 border-t border-cream-200 text-left sm:text-center text-xs font-semibold">
         <Link to={isBuyer ? '/login?type=buyer' : '/login?type=company'} className="text-purple-700 hover:text-purple-600">
           Already have an account? Sign In
         </Link>

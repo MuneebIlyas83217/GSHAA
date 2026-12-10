@@ -6,6 +6,7 @@ import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '', ...props }) => (
@@ -252,6 +253,7 @@ export default function CompanyDashboardPage() {
     { id: 'logo',     label: 'Logo',      done: Boolean(company.logoUrl?.trim()) },
     { id: 'services', label: 'Services',  done: Boolean(company.services?.length > 0) },
     { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSizeBand?.trim()) },
+    { id: 'foundingYear', label: 'Business since', done: Boolean(company.foundingYear) },
     { id: 'location', label: 'Location',  done: Boolean(company.address?.trim() || company.city?.trim()) },
   ];
   const completedTasks = profileTasks.filter(t => t.done).length;
@@ -269,7 +271,7 @@ export default function CompanyDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       {/* Page header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
@@ -482,6 +484,22 @@ export default function CompanyDashboardPage() {
                   onChange={e => setCompany({ ...company, teamSizeBand: e.target.value })}>
                   {['1-10','11-50','51-200','201-500','500+'].map(b => <option key={b}>{b}</option>)}
                 </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Business Since (Year)</label>
+                <input
+                  type="number"
+                  min={1980}
+                  max={2030}
+                  inputMode="numeric"
+                  placeholder="e.g. 2017"
+                  className={InputCls}
+                  value={company.foundingYear || ''}
+                  onChange={e => {
+                    const value = e.target.value;
+                    setCompany({ ...company, foundingYear: value === '' ? null : Number(value) });
+                  }}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Area *</label>

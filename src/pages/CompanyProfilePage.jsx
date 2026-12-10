@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import VerificationBadge from '../components/VerificationBadge';
 import { useAuth } from '../context/useAuth';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();
@@ -110,7 +111,7 @@ export default function CompanyProfilePage() {
   }
 
   if (loading) return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
+    <div className={`${PAGE_CONTAINER} py-10`}>
       <div className="skeleton h-48 rounded-2xl mb-5" />
       <div className="grid grid-cols-3 gap-5">
         <div className="col-span-2 space-y-5"><div className="skeleton h-40 rounded-2xl" /><div className="skeleton h-56 rounded-2xl" /></div>
@@ -130,12 +131,15 @@ export default function CompanyProfilePage() {
   );
 
   const { company, products } = data;
+  const primaryLocation = company.locations?.[0];
+  const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company.city || '';
+  const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company.city].filter(Boolean).join(', ');
   const jsonLd = { '@context':'https://schema.org','@type':'Organization', name:company.name, description:company.tagline||company.description, url:company.website, email:company.email, telephone:company.phone, address:{ '@type':'PostalAddress', addressLocality:company.city||'Gujranwala', addressCountry:'PK' } };
 
   const InputCls = "w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
 
       {/* Breadcrumb */}
@@ -146,31 +150,46 @@ export default function CompanyProfilePage() {
       </div>
 
       {/* Header card */}
-      <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card">
+      <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card text-left">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-5">
+          <div className="flex items-start gap-5 min-w-0 text-left">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden">
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-2xl" />
               ) : null}
               <span style={{ display: company.logoUrl ? 'none' : 'inline' }}>{company.name.slice(0,2).toUpperCase()}</span>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5">{company.name}</h1>
-              <p className="text-lavender-700 text-sm mb-3">{company.tagline}</p>
-              <div className="flex flex-wrap items-center gap-3 mb-3">
+            <div className="min-w-0 text-left">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5 break-words">{company.name}</h1>
+              <p className="text-lavender-700 text-sm mb-2">{company.tagline}</p>
+
+              {/* Address — one line only (area preferred over the full street address) */}
+              {locationLabel && (
+                <div className="flex items-center gap-1.5 text-xs text-lavender-700 font-medium min-w-0">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                  <span className="truncate" title={fullAddress}>{locationLabel}</span>
+                </div>
+              )}
+
+              {/* Verification, team and business year sit directly under the address */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2.5 text-xs text-lavender-700 font-medium">
                 <VerificationBadge level={company.verificationLevel} />
                 {company.membershipStatus === 'member' && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-900">
+                  <span className="inline-flex items-center gap-1.5 text-ink-900">
                     <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
                     GSHA Member
                   </span>
                 )}
-              </div>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-lavender-700 font-medium">
-                {company.locations?.[0]?.address && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{company.locations[0].address}</span>}
-                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{company.teamSizeBand} employees</span>
-                {company.foundingYear && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Est. {company.foundingYear}</span>}
+                {company.teamSizeBand && (
+                  <span className="inline-flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees
+                  </span>
+                )}
+                {company.foundingYear && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> Business Since {company.foundingYear}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -178,20 +197,20 @@ export default function CompanyProfilePage() {
           <div className="flex flex-wrap gap-2.5 shrink-0">
             {company.website && (
               <a href={company.website.startsWith('http')?company.website:`https://${company.website}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors">
-                <Globe className="w-4 h-4 text-lavender-600" /> Website
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors whitespace-nowrap">
+                <Globe className="w-4 h-4 text-lavender-600 shrink-0" /> Website
               </a>
             )}
             {company.whatsapp && (
               <a href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 rounded-xl text-sm font-semibold transition-colors">
-                <WhatsAppIcon className="w-4 h-4" />
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>WhatsApp</span>
               </a>
             )}
             <button onClick={() => setShowReport(true)}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors">
-              <Flag className="w-3.5 h-3.5" /> Report
+              className="inline-flex items-center gap-1 px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors whitespace-nowrap">
+              <Flag className="w-3.5 h-3.5 shrink-0" /> Report
             </button>
           </div>
         </div>
