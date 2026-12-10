@@ -152,50 +152,42 @@ export default function CompanyProfilePage() {
       {/* Header card */}
       <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card text-left">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-5 min-w-0 text-left">
+          <div className="flex flex-col md:flex-row md:items-start gap-5 min-w-0 text-left">
+            {/* Logo */}
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden">
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-2xl" />
               ) : null}
               <span style={{ display: company.logoUrl ? 'none' : 'inline' }}>{company.name.slice(0,2).toUpperCase()}</span>
             </div>
-            <div className="min-w-0 text-left">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5 break-words">{company.name}</h1>
-              <p className="text-lavender-700 text-sm mb-2 text-left">{company.tagline}</p>
 
-              {/* Address — one line only (area preferred over the full street address) */}
-              {locationLabel && (
-                <div className="flex items-center gap-1.5 text-xs text-lavender-700 font-medium min-w-0">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                  <span className="truncate" title={fullAddress}>{locationLabel}</span>
-                </div>
+            {/* Tagline — placed right below the logo */}
+            <p className="mt-2 text-lg sm:text-xl font-semibold text-purple-950 text-left break-words">{company.tagline}</p>
+
+            {/* Verification, team and business year — above the tagline */}
+            <div className="flex flex-col md:flex-row items-center gap-3 mt-3 text-xs text-lavender-700 font-medium">
+              <VerificationBadge level={company.verificationLevel} />
+              {company.membershipStatus === 'member' && (
+                <span className="inline-flex items-center gap-1.5 text-ink-900">
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
+                  GSHA Member
+                </span>
               )}
-
-              {/* Verification, team and business year sit directly under the address */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2.5 text-xs text-lavender-700 font-medium">
-                <VerificationBadge level={company.verificationLevel} />
-                {company.membershipStatus === 'member' && (
-                  <span className="inline-flex items-center gap-1.5 text-ink-900">
-                    <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
-                    GSHA Member
-                  </span>
-                )}
-                {company.membershipStatus === 'non_member' && (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2 py-1">
-                    Pending Review
-                  </span>
-                )}
-                {company.teamSizeBand && (
-                  <span className="inline-flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees
-                  </span>
-                )}
-                {company.foundingYear && (
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> Business Since {company.foundingYear}
-                  </span>
-                )}
-              </div>
+              {company.membershipStatus === 'non_member' && (
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2 py-1">
+                  Pending Review
+                </span>
+              )}
+              {company.teamSizeBand && (
+                <span className="inline-flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees
+                </span>
+              )}
+              {company.foundingYear && (
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> Business Since {company.foundingYear}
+                </span>
+              )}
             </div>
           </div>
 
