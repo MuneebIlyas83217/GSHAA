@@ -295,21 +295,27 @@ export default function CompanyProfilePage() {
             </section>
           )}
 
-          {/* Tech + Industries */}
-          <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <div className="text-xs font-medium text-lavender-600 mb-3">Technologies & Stack</div>
-              <div className="flex flex-wrap gap-1.5">
-                {(company.technologies||[]).map(t => <span key={t} className="tag bg-cream-50 border border-cream-200 text-purple-900">{t}</span>)}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-medium text-lavender-600 mb-3">Industries Served</div>
-              <div className="flex flex-wrap gap-1.5">
-                {(company.industries||[]).map(ind => <span key={ind} className="tag bg-sand-100 border border-sand-200 text-ink-900">{ind}</span>)}
-              </div>
-            </div>
-          </section>
+          {/* Tech + Industries (each block only when it has content) */}
+          {(company.technologies?.length > 0 || company.industries?.length > 0) && (
+            <section className={`bg-white border border-cream-200 rounded-2xl p-6 shadow-card grid grid-cols-1 ${company.technologies?.length > 0 && company.industries?.length > 0 ? 'sm:grid-cols-2' : ''} gap-6`}>
+              {company.technologies?.length > 0 && (
+                <div>
+                  <div className="text-xs font-medium text-lavender-600 mb-3">Technologies &amp; Stack</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {company.technologies.map(t => <span key={t} className="tag bg-cream-50 border border-cream-200 text-purple-900">{t}</span>)}
+                  </div>
+                </div>
+              )}
+              {company.industries?.length > 0 && (
+                <div>
+                  <div className="text-xs font-medium text-lavender-600 mb-3">Industries Served</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {company.industries.map(ind => <span key={ind} className="tag bg-sand-100 border border-sand-200 text-ink-900">{ind}</span>)}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
           {company.teamMembers?.length > 0 && (
             <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
