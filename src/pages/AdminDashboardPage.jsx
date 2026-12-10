@@ -305,6 +305,28 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function retireCategory(category) {
+    if (!window.confirm(`Remove "${category.name}" from the taxonomy? It will no longer be selectable, but existing companies keep it.`)) return;
+    try {
+      const res = await apiFetch(`/taxonomy/categories/${category._id}/retire`, { method: 'POST' });
+      setMsg({ type: 'success', text: res.message || 'Category removed.' });
+      loadTab('taxonomy');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function removeUser(target) {
+    if (!window.confirm(`Remove ${target.name || target.email}? This cannot be undone.`)) return;
+    try {
+      const res = await apiFetch(`/admin/users/${target._id}`, { method: 'DELETE' });
+      setMsg({ type: 'success', text: res.message });
+      loadTab('users');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
   async function runCsvImport() {
     try {
       const res = await apiFetch('/admin/import-csv', { method: 'POST', body: JSON.stringify({ csvText }) });
@@ -371,7 +393,8 @@ export default function AdminDashboardPage() {
                 <th className="py-2.5 pr-3">Name</th>
                 <th className="py-2.5 pr-3">Email</th>
                 <th className="py-2.5 pr-3">Company</th>
-                <th className="py-2.5">Role</th>
+                <th className="py-2.5 pr-3">Role</th>
+                <th className="py-2.5">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cream-100">
@@ -380,7 +403,7 @@ export default function AdminDashboardPage() {
                   <td className="py-2.5 pr-3 font-semibold text-purple-950">{u.name}</td>
                   <td className="py-2.5 pr-3 text-ink-900">{u.email}</td>
                   <td className="py-2.5 pr-3 text-ink-900">{u.companyId?.name || '—'}</td>
-                  <td className="py-2.5">
+                  <td className="py-2.5 pr-3">
                     <select
                       value={u.role}
                       onChange={(e) => changeUserRole(u._id, e.target.value)}
@@ -390,6 +413,15 @@ export default function AdminDashboardPage() {
                         <option key={r} value={r}>{r}</option>
                       ))}
                     </select>
+                  </td>
+                  <td className="py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => removeUser(u)}
+                      className="px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                    >
+                      Remove
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -690,12 +722,41 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
                       {isOpen && (
-                        <div className="pt-3 border-t border-cream-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-purple-900 bg-cream-50/60 p-3 rounded-lg">
-                          <div><strong>Tagline:</strong> {c.tagline || '—'}</div>
-                          <div><strong>Phone:</strong> {c.phone || '—'}</div>
-                          <div><strong>Team Size:</strong> {c.teamSizeBand || '—'}</div>
-                          <div><strong>Services:</strong> {c.services?.map((s) => s.name).join(', ') || '—'}</div>
-                          <div className="sm:col-span-2"><strong>Description:</strong> {c.description || '—'}</div>
+                        <div className="pt-3 border-t border-cream-200 space-y-3 text-xs text-purple-900 bg-cream-50/60 p-3 rounded-lg">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div><strong>Email:</strong> {c.email || '—'}</div>
+                            <div><strong>Phone:</strong> {c.phone || '—'}</div>
+                            <div><strong>WhatsApp:</strong> {c.whatsapp || '—'}</div>
+                            <div><strong>Website:</strong> {c.website || '—'}</div>
+                            <div><strong>Team Size:</strong> {c.teamSizeBand || '—'}</div>
+                            <div><strong>Business Since:</strong> {c.foundingYear || '—'}</div>
+                            <div><strong>Verification:</strong> {formatEnum(c.verificationLevel)}</div>
+                            <div><strong>Membership:</strong> {formatEnum(c.membershipStatus)}</div>
+                            <div className="sm:col-span-2">
+                              <strong>Location:</strong>{' '}
+                              {[c.locations?.[0]?.address, c.locations?.[0]?.area, c.city].filter(Boolean).join(', ') || '—'}
+                            </div>
+                          </div>
+                          {c.tagline && <div><strong>Tagline:</strong> {c.tagline}</div>}
+                          {c.description && <div className="whitespace-pre-line"><strong>Description:</strong> {c.description}</div>}
+                          {c.services?.length > 0 && (
+                            <div><strong>Services:</strong> {c.services.map((s) => s.name).join(', ')}</div>
+                          )}
+                          {c.technologies?.length > 0 && (
+                            <div><strong>Technologies:</strong> {c.technologies.join(', ')}</div>
+                          )}
+                          {c.industries?.length > 0 && (
+                            <div><strong>Industries:</strong> {c.industries.join(', ')}</div>
+                          )}
+                          {c.socialLinks && Object.values(c.socialLinks).some(Boolean) && (
+                            <div>
+                              <strong>Social:</strong>{' '}
+                              {Object.entries(c.socialLinks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')}
+                            </div>
+                          )}
+                          {c.portfolio?.length > 0 && <div><strong>Portfolio:</strong> {c.portfolio.length} item(s)</div>}
+                          {c.teamMembers?.length > 0 && <div><strong>Team members:</strong> {c.teamMembers.length}</div>}
+                          {c.ownerUserId && <div><strong>Owner account:</strong> {String(c.ownerUserId)}</div>}
                         </div>
                       )}
                     </div>
@@ -889,9 +950,23 @@ export default function AdminDashboardPage() {
             <h2 className="font-semibold text-purple-950 mb-3">Active Categories ({taxonomy.categories.length})</h2>
             <div className="space-y-2 max-h-96 overflow-y-auto text-sm">
               {taxonomy.categories.map((c) => (
-                <div key={c._id} className="flex justify-between items-center border-b border-cream-100 pb-2">
-                  <span className="text-purple-900">{c.name} <span className="text-xs text-lavender-600">({c.type})</span></span>
-                  <span className="text-xs text-lavender-600 font-mono">/{c.slug}</span>
+                <div key={c._id} className="flex justify-between items-center gap-2 border-b border-cream-100 pb-2">
+                  <span className="text-purple-900 min-w-0 truncate">
+                    {c.name} <span className="text-xs text-lavender-600">({c.type})</span>
+                    {c.isRetired && <span className="ml-1.5 text-[10px] font-semibold uppercase text-rose-700">retired</span>}
+                  </span>
+                  <span className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs text-lavender-600 font-mono hidden sm:inline">/{c.slug}</span>
+                    {!c.isRetired && (
+                      <button
+                        type="button"
+                        onClick={() => retireCategory(c)}
+                        className="px-2 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </span>
                 </div>
               ))}
             </div>
