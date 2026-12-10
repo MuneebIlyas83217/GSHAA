@@ -19,6 +19,43 @@ function renderInline(text) {
   });
 }
 
+function TeamSection() {
+  const [members, setMembers] = useState(null);
+
+  useEffect(() => {
+    apiFetch('/content/team')
+      .then((d) => setMembers(d.members || []))
+      .catch(() => setMembers([]));
+  }, []);
+
+  // Hidden entirely until an admin adds team members from the console.
+  if (!members?.length) return null;
+
+  return (
+    <section className="mt-10" aria-labelledby="meet-our-team">
+      <h2 id="meet-our-team" className="text-xl sm:text-2xl font-semibold text-ink-900 tracking-tight mb-4">
+        Meet our team
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {members.map((m) => (
+          <div key={m._id} className="bg-white border border-sand-200 rounded-2xl p-5 shadow-card flex flex-col items-center text-center">
+            <div className="w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-lg flex items-center justify-center shrink-0 overflow-hidden mb-3">
+              {m.photoUrl ? (
+                <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
+              ) : (
+                (m.name || 'TM').slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div className="font-semibold text-purple-950 break-words">{m.name}</div>
+            {m.role && <div className="text-[11px] font-semibold uppercase tracking-wide text-rust-700 mt-0.5">{m.role}</div>}
+            {m.description && <p className="text-xs text-lavender-700 leading-relaxed mt-2">{m.description}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const FALLBACK_PAGES = {
   'about-us': {
     title: 'About Gujranwala Software House Association (GSHA)',
@@ -149,6 +186,7 @@ export default function ContentPageView() {
         </div>
       </aside>
       </div>
+      {(slug === 'about-us' || slug === 'about') && <TeamSection />}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export default function CompanyCard({ company }) {
   const isSaved = shortlist?.some((id) => String(id) === String(company._id));
 
   const primaryArea = company.locations?.[0]?.area || '';
-  const locationLabel = primaryArea ? `${primaryArea}, Gujranwala` : (company.city || 'Gujranwala');
+  const locationLabel = [primaryArea, company.city || 'Gujranwala'].filter(Boolean).join(', ');
 
   return (
     <div
@@ -25,9 +25,9 @@ export default function CompanyCard({ company }) {
         <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Avatar */}
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden">
+            <div className={`w-9 h-9 sm:w-11 sm:h-11 ${company.logoUrl && !imgErr ? 'rounded-full' : 'rounded-xl'} bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl && !imgErr ? (
-                <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-xl" />
+                <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-full" />
               ) : (
                 company.name.slice(0, 2).toUpperCase()
               )}

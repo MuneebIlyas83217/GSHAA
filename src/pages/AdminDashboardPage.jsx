@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
-  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -23,11 +23,11 @@ const formatEnum = (val) => {
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
 const ROLE_TABS = {
-  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users', 'deletions'],
+  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'team', 'users', 'deletions'],
   moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'audit', 'deletions'],
   governance_committee: ['overview', 'moderation', 'analytics', 'audit', 'deletions'],
   membership_officer: ['overview', 'memberships', 'import', 'analytics'],
-  content_editor: ['overview', 'content', 'taxonomy'],
+  content_editor: ['overview', 'content', 'team', 'taxonomy'],
   auditor: ['overview', 'audit', 'analytics'],
 };
 
@@ -40,6 +40,7 @@ const ALL_TABS = [
   { id: 'analytics', label: 'Sector Analytics', Icon: BarChart3 },
   { id: 'audit', label: 'Audit Log', Icon: History },
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
+  { id: 'team', label: 'Team Members', Icon: UserPlus },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
   { id: 'deletions', label: 'Deletion Requests', Icon: Users },
 ];
@@ -63,6 +64,7 @@ const NAV_GROUPS = [
       { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
       { id: 'import', label: 'Bulk import', Icon: FileUp },
       { id: 'content', label: 'Legal and policies', Icon: FileText },
+      { id: 'team', label: 'Team members', Icon: UserPlus },
     ],
   },
   {
@@ -113,6 +115,9 @@ export default function AdminDashboardPage() {
   const [expandedModId, setExpandedModId] = useState(null);
   const [modFilter, setModFilter] = useState('all');
   const [companySearch, setCompanySearch] = useState('');
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [teamForm, setTeamForm] = useState({ name: '', role: '', description: '', photoUrl: '' });
+  const [teamBusy, setTeamBusy] = useState(false);
   const [adminTheme, setAdminTheme] = useState(() => (localStorage.getItem('gsha_admin_theme') === 'light' ? 'light' : 'dark'));
   const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwdBusy, setPwdBusy] = useState(false);
@@ -198,6 +203,9 @@ export default function AdminDashboardPage() {
       } else if (activeTab === 'users') {
         const d = await apiFetch('/admin/users');
         setUsersList(d.users || []);
+      } else if (activeTab === 'team') {
+        const d = await apiFetch('/admin/team');
+        setTeamMembers(d.members || []);
       }
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
@@ -324,6 +332,48 @@ export default function AdminDashboardPage() {
       loadTab('users');
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function addTeamMember(e) {
+    e.preventDefault();
+    setTeamBusy(true);
+    try {
+      const res = await apiFetch('/admin/team', { method: 'POST', body: JSON.stringify(teamForm) });
+      setTeamMembers((prev) => [...prev, res.member]);
+      setTeamForm({ name: '', role: '', description: '', photoUrl: '' });
+      setMsg({ type: 'success', text: `${res.member.name} added to the About Us team section.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setTeamBusy(false);
+    }
+  }
+
+  async function removeTeamMember(member) {
+    if (!window.confirm(`Remove ${member.name} from the team section?`)) return;
+    try {
+      const res = await apiFetch(`/admin/team/${member._id}`, { method: 'DELETE' });
+      setTeamMembers((prev) => prev.filter((m) => m._id !== member._id));
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function handleTeamPhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setMsg({ type: 'error', text: 'Only PNG, JPG or WEBP photos are allowed.' });
+      return;
+    }
+    try {
+      const { compressImage } = await import('../utils/image');
+      const small = await compressImage(file, { maxDimension: 256, quality: 0.8 });
+      setTeamForm((prev) => ({ ...prev, photoUrl: small }));
+    } catch {
+      setMsg({ type: 'error', text: 'That image could not be read. Please use a PNG, JPG or WEBP.' });
     }
   }
 
@@ -1086,6 +1136,62 @@ export default function AdminDashboardPage() {
                   Publish New Version
                 </button>
               </form>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* TEAM MEMBERS (About Us) */}
+      {tab === 'team' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-1">Add team member</h2>
+            <p className="text-xs text-lavender-700 mb-4">
+              Shown in the &quot;Meet our team&quot; section on the About Us page. The section stays hidden until someone is added.
+            </p>
+            <form onSubmit={addTeamMember} className="space-y-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-purple-900 text-cream-50 font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+                  {teamForm.photoUrl ? <img src={teamForm.photoUrl} alt="" className="w-full h-full object-cover" /> : (teamForm.name.slice(0, 2).toUpperCase() || 'TM')}
+                </div>
+                <label className="text-xs font-semibold text-purple-800 border border-cream-200 rounded-lg px-3 py-1.5 cursor-pointer hover:bg-cream-50">
+                  Upload photo
+                  <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={handleTeamPhoto} className="hidden" />
+                </label>
+                {teamForm.photoUrl && (
+                  <button type="button" onClick={() => setTeamForm({ ...teamForm, photoUrl: '' })} className="text-xs font-semibold text-rose-700">Remove photo</button>
+                )}
+              </div>
+              <input type="text" required maxLength={80} placeholder="Full name" className={InputCls} value={teamForm.name} onChange={e => setTeamForm({ ...teamForm, name: e.target.value })} />
+              <input type="text" maxLength={120} placeholder="Role (e.g. Chairperson)" className={InputCls} value={teamForm.role} onChange={e => setTeamForm({ ...teamForm, role: e.target.value })} />
+              <textarea rows={3} maxLength={300} placeholder="Short description" className={InputCls} value={teamForm.description} onChange={e => setTeamForm({ ...teamForm, description: e.target.value })} />
+              <button type="submit" disabled={teamBusy} className="bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
+                {teamBusy ? 'Adding…' : 'Add to team section'}
+              </button>
+            </form>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Team on About Us ({teamMembers.length})</h2>
+            {teamMembers.length === 0 ? (
+              <p className="text-sm text-lavender-700">No team members yet. The section is hidden on the public page until you add one.</p>
+            ) : (
+              <div className="space-y-3">
+                {teamMembers.map((m) => (
+                  <div key={m._id} className="flex items-center gap-3 border border-cream-200 rounded-xl p-3">
+                    <div className="w-11 h-11 rounded-full bg-purple-900 text-cream-50 text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden">
+                      {m.photoUrl ? <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" /> : m.name.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-sm text-purple-950 truncate">{m.name}</div>
+                      <div className="text-xs text-lavender-700 truncate">{m.role || 'Team member'}</div>
+                    </div>
+                    <button type="button" onClick={() => removeTeamMember(m)} aria-label={`Remove ${m.name}`} className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg shrink-0">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
           </Card>
         </div>

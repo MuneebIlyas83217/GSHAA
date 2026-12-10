@@ -149,6 +149,8 @@ export default function CompanyProfilePage() {
   const primaryLocation = company?.locations?.[0];
   const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company?.city || '';
   const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company?.city].filter(Boolean).join(', ');
+  // Header one-liner: always lead with the Gujranwala area when we have it.
+  const addressLine = [primaryLocation?.area, primaryLocation?.city || company?.city || 'Gujranwala'].filter(Boolean).join(', ');
   const jsonLd = { '@context':'https://schema.org','@type':'Organization', name:company?.name, description:company?.tagline||company?.description, url:company?.website, email:company?.email, telephone:company?.phone, address:{ '@type':'PostalAddress', addressLocality:company?.city||'Gujranwala', addressCountry:'PK' } };
 
   const InputCls = "w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400";
@@ -169,9 +171,9 @@ export default function CompanyProfilePage() {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-6">
           <div className="flex items-start gap-4 sm:gap-5 min-w-0">
             {/* Logo */}
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden">
+            <div className={`w-12 h-12 sm:w-16 sm:h-16 ${company.logoUrl ? 'rounded-full' : 'rounded-2xl'} bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl ? (
-                <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-2xl" />
+                <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-full" />
               ) : null}
               <span style={{ display: company.logoUrl ? 'none' : 'inline' }}>{company.name.slice(0,2).toUpperCase()}</span>
             </div>

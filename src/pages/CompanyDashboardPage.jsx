@@ -70,6 +70,7 @@ export default function CompanyDashboardPage() {
   const [customCategory, setCustomCategory] = useState('');
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
+  const [logoBroken, setLogoBroken] = useState(false);
   const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwdBusy, setPwdBusy] = useState(false);
 
@@ -163,10 +164,14 @@ export default function CompanyDashboardPage() {
       return;
     }
     setMsg({ type: '', text: '' });
-    const fd = new FormData();
-    fd.append('logo', file);
     try {
+      // Downscale first: the logo is stored inline with the company record.
+      const dataUrl = await compressImage(file, { maxDimension: 512, quality: 0.85 });
+      const blob = await (await fetch(dataUrl)).blob();
+      const fd = new FormData();
+      fd.append('logo', new File([blob], 'logo.jpg', { type: blob.type }));
       const res = await apiFetch('/companies/me/logo', { method: 'POST', body: fd });
+      setLogoBroken(false);
       setCompany(res.company);
       setMsg({ type: 'success', text: 'Company logo uploaded and saved.' });
     } catch (err) {
@@ -178,6 +183,7 @@ export default function CompanyDashboardPage() {
     setMsg({ type: '', text: '' });
     try {
       const res = await apiFetch('/companies/me/logo', { method: 'DELETE' });
+      setLogoBroken(false);
       setCompany(res.company);
       setMsg({ type: 'success', text: 'Company logo removed.' });
     } catch (err) {
@@ -580,8 +586,8 @@ export default function CompanyDashboardPage() {
             <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               <label className="relative w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
-                {company.logoUrl ? (
-                  <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+                {company.logoUrl && !logoBroken ? (
+                  <img src={company.logoUrl} alt={company.name} onError={() => setLogoBroken(true)} className="w-full h-full object-cover" />
                 ) : (
                   company.name.slice(0, 2).toUpperCase()
                 )}
@@ -595,6 +601,11 @@ export default function CompanyDashboardPage() {
                 <p className="text-xs text-lavender-700">
                   Click the logo to upload a new image (PNG, JPG, or WEBP, max 2 MB).
                 </p>
+                {company.logoUrl && logoBroken && (
+                  <p className="text-xs font-semibold text-rose-700">
+                    The saved logo could not be loaded. Please upload it again.
+                  </p>
+                )}
                 {company.logoUrl && (
                   <button
                     type="button"
@@ -942,7 +953,7 @@ export default function CompanyDashboardPage() {
                     try {
                       updateMember({ photoUrl: await compressImage(raw) });
                     } catch {
-                      updateMember({ photoUrl: raw });
+                      toast.error('That image could not be read. Please use a PNG, JPG or WEBP under 2 MB.');
                     }
                   };
                   reader.readAsDataURL(file);

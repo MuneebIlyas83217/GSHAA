@@ -880,7 +880,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         </>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-          <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Techmentor" />
+          <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Your Company Name" />
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
           <FormInput label="Password" type="password" required minLength={8} autoComplete="new-password" {...FC('password')} placeholder="Choose a password">
             <p className="text-[11px] text-lavender-700 mt-1">At least 8 characters. You&apos;ll verify your business email with a 6-digit code next.</p>
