@@ -180,6 +180,11 @@ export default function CompanyProfilePage() {
                     GSHA Member
                   </span>
                 )}
+                {company.membershipStatus === 'non_member' && (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2 py-1">
+                    Pending Review
+                  </span>
+                )}
                 {company.teamSizeBand && (
                   <span className="inline-flex items-center gap-1">
                     <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees

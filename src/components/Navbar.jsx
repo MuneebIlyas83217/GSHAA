@@ -320,7 +320,7 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
                           >
                             <Building2 className="w-4 h-4 text-lavender-700" />
-                            <span>Company Dashboard</span>
+                            <span>Dashboard</span>
                           </Link>
                         )}
                         {isAdmin && (
@@ -360,17 +360,6 @@ export default function Navbar() {
                             {darkMode ? <Sun className="w-4 h-4 text-lavender-700" /> : <Moon className="w-4 h-4 text-lavender-700" />}
                             <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
                           </span>
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-1 rounded border border-cream-200 text-xs text-purple-900 hover:bg-cream-50 transition-colors">
-                        <button
-                          type="button"
-                          onClick={toggleTheme}
-                          className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-purple-700 ${darkMode ? 'text-lavender-400' : 'text-purple-600'}`}
-                          aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                        >
-                          {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-4" />}
-                          <span>{darkMode ? 'Light' : 'Dark'}</span>
                         </button>
                       </div>
                       <div className="pt-1 mt-1 border-t border-cream-100">
