@@ -245,18 +245,10 @@ export default function CompanyProfilePage() {
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-3">About {company.name}</h2>
             <p className="text-sm text-purple-900/85 leading-relaxed whitespace-pre-line mb-5">{company.description}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 border-t border-cream-100 text-sm">
+            <div className="grid grid-cols-1 gap-4 pt-5 border-t border-cream-100 text-sm">
               <div>
                 <div className="text-xs font-medium text-lavender-600 mb-1">Languages</div>
                 <div className="text-purple-900">{company.languages?.join(', ') || 'English, Urdu'}</div>
-              </div>
-              <div>
-                <div className="text-xs font-medium text-lavender-600 mb-1">Client Types</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(company.clientTypes||[]).map(ct => (
-                    <span key={ct} className="tag bg-cream-50 border border-cream-200 text-purple-900">{ct}</span>
-                  ))}
-                </div>
               </div>
             </div>
           </section>

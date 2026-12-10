@@ -51,8 +51,9 @@ export default function CompanyCard({ company }) {
                 )}
                 <VerificationBadge level={company.verificationLevel} />
                 {company.foundingYear && (
-                  <span className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap">
-                    <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.foundingYear}
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={1.5} />
+                    <span className="hidden sm:inline">Business Since</span> {company.foundingYear}
                   </span>
                 )}
               </div>
