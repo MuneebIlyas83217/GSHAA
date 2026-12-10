@@ -9,14 +9,11 @@ import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
 import VerificationBadge from '../components/VerificationBadge';
 import { useAuth } from '../context/useAuth';
-import WhatsAppIcon from '../components/WhatsAppIcon';
-import { PAGE_CONTAINER } from '../utils/layout';
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const [data, setData] = useState(null);
-  const [similarCompanies, setSimilarCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -111,7 +108,7 @@ export default function CompanyProfilePage() {
   }
 
   if (loading) return (
-    <div className={`${PAGE_CONTAINER} py-10`}>
+    <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="skeleton h-48 rounded-2xl mb-5" />
       <div className="grid grid-cols-3 gap-5">
         <div className="col-span-2 space-y-5"><div className="skeleton h-40 rounded-2xl" /><div className="skeleton h-56 rounded-2xl" /></div>
@@ -131,15 +128,15 @@ export default function CompanyProfilePage() {
   );
 
   const { company, products } = data;
-  const primaryLocation = company.locations?.[0];
-  const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company.city || '';
-  const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company.city].filter(Boolean).join(', ');
-  const jsonLd = { '@context':'https://schema.org','@type':'Organization', name:company.name, description:company.tagline||company.description, url:company.website, email:company.email, telephone:company.phone, address:{ '@type':'PostalAddress', addressLocality:company.city||'Gujranwala', addressCountry:'PK' } };
+  const primaryLocation = company?.locations?.[0];
+  const locationLabel = primaryLocation?.area?.trim() || primaryLocation?.city || company?.city || '';
+  const fullAddress = primaryLocation?.address?.trim() || [locationLabel, primaryLocation?.city || company?.city].filter(Boolean).join(', ');
+  const jsonLd = { '@context':'https://schema.org','@type':'Organization', name:company?.name, description:company?.tagline||company?.description, url:company?.website, email:company?.email, telephone:company?.phone, address:{ '@type':'PostalAddress', addressLocality:company?.city||'Gujranwala', addressCountry:'PK' } };
 
   const InputCls = "w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400";
 
   return (
-    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
 
       {/* Breadcrumb */}
@@ -150,64 +147,51 @@ export default function CompanyProfilePage() {
       </div>
 
       {/* Header card */}
-      <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card text-left">
+      <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex flex-col md:flex-row md:items-start gap-5 min-w-0 text-left">
-            {/* Logo */}
+          <div className="flex items-start gap-5">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden">
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-2xl" />
               ) : null}
               <span style={{ display: company.logoUrl ? 'none' : 'inline' }}>{company.name.slice(0,2).toUpperCase()}</span>
             </div>
-
-            {/* Tagline — placed right below the logo */}
-            <p className="mt-2 text-lg sm:text-xl font-semibold text-purple-950 text-left break-words">{company.tagline}</p>
-
-            {/* Verification, team and business year — above the tagline */}
-            <div className="flex flex-col md:flex-row items-center gap-3 mt-3 text-xs text-lavender-700 font-medium">
-              <VerificationBadge level={company.verificationLevel} />
-              {company.membershipStatus === 'member' && (
-                <span className="inline-flex items-center gap-1.5 text-ink-900">
-                  <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
-                  GSHA Member
-                </span>
-              )}
-              {company.membershipStatus === 'non_member' && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2 py-1">
-                  Pending Review
-                </span>
-              )}
-              {company.teamSizeBand && (
-                <span className="inline-flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees
-                </span>
-              )}
-              {company.foundingYear && (
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> Business Since {company.foundingYear}
-                </span>
-              )}
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5">{company.name}</h1>
+              <p className="text-lavender-700 text-sm mb-3">{company.tagline}</p>
+              <div className="flex flex-wrap items-center gap-3 mb-3">
+                <VerificationBadge level={company.verificationLevel} />
+                {company.membershipStatus === 'member' && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-900">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
+                    GSHA Member
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-lavender-700 font-medium">
+                {company.locations?.[0]?.address && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{company.locations[0].address}</span>}
+                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{company.teamSizeBand} employees</span>
+                {company.foundingYear && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Est. {company.foundingYear}</span>}
+              </div>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
             {company.website && (
               <a href={company.website.startsWith('http')?company.website:`https://${company.website}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors whitespace-nowrap">
-                <Globe className="w-4 h-4 text-lavender-600 shrink-0" /> Website
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors">
+                <Globe className="w-4 h-4 text-lavender-600" /> Website
               </a>
             )}
             {company.whatsapp && (
               <a href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
-                <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                <span>WhatsApp</span>
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-xl text-sm font-bold transition-colors">
+                <MessageCircle className="w-4 h-4" /> WhatsApp Chat
               </a>
             )}
             <button onClick={() => setShowReport(true)}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors whitespace-nowrap">
-              <Flag className="w-3.5 h-3.5 shrink-0" /> Report
+              className="inline-flex items-center gap-1 px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors">
+              <Flag className="w-3.5 h-3.5" /> Report
             </button>
           </div>
         </div>
@@ -250,13 +234,13 @@ export default function CompanyProfilePage() {
           </section>
 
           {/* Products */}
-          {products.length > 0 && (
+          {(products || []).length > 0 && (
             <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-base font-semibold text-purple-950 mb-4 flex items-center gap-2">
                 <Package className="w-4 h-4 text-ink-900" /> Software Products
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {products.map(prod => (
+                {(products || []).map(prod => (
                   <div key={prod._id} className="border border-cream-200 rounded-xl p-4 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
@@ -293,95 +277,6 @@ export default function CompanyProfilePage() {
               </div>
             </div>
           </section>
-          {company.teamMembers?.length > 0 && (
-            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-              <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {company.teamMembers.map((member, idx) => {
-                  const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
-                  return (
-                    <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                          {member.photoUrl ? (
-                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
-                          ) : (
-                            fullName.slice(0, 2).toUpperCase()
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
-                          {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
-                        </div>
-                      </div>
-                      {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
-                      {member.favoriteProject && (
-                        <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
-                          Favorite project: {member.favoriteProject}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {company.portfolio?.length > 0 && (
-            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-              <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {company.portfolio.map((item, idx) => (
-                  <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                    <div className="font-semibold text-purple-950">{item.title}</div>
-                    {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
-                    {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
-                    {item.url && (
-                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
-                        View Project →
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {company.awards?.length > 0 && (
-            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-              <h2 className="text-lg font-semibold text-purple-950 mb-4">Awards</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {company.awards.map((aw, idx) => (
-                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                    <div className="font-semibold text-purple-950 text-sm">{aw.title}</div>
-                    <div className="text-xs text-lavender-700 mt-1">
-                      {[aw.issuer, aw.year].filter(Boolean).join(' · ')}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {company.reviews?.length > 0 && (
-            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-              <h2 className="text-lg font-semibold text-purple-950 mb-4">Reviews</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {company.reviews.map((rev, idx) => (
-                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div>
-                        <div className="font-semibold text-purple-950 text-sm">{rev.author || 'Verified Client'}</div>
-                        {rev.role && <div className="text-xs text-lavender-700">{rev.role}</div>}
-                      </div>
-                      <span className="text-xs font-bold text-rust-700">{rev.rating || 5} ★</span>
-                    </div>
-                    <p className="text-sm text-purple-900 leading-relaxed">{rev.comment}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Sidebar */}
@@ -474,69 +369,6 @@ export default function CompanyProfilePage() {
             {company.phone && <div className="flex items-center gap-2 text-purple-900"><Phone className="w-4 h-4 text-lavender-600 shrink-0" />{company.phone}</div>}
           </div>
         </div>
-      </div>
-
-      {/* Similar Businesses */}
-      <div className="mt-10 space-y-8">
-        {similarCompanies.length > 0 && (
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-lg font-semibold text-purple-950 mb-4">Similar Businesses</h2>
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-3 no-scrollbar">
-              {similarCompanies.map((sc) => (
-                <Link
-                  key={sc._id}
-                  to={`/companies/${sc.slug}`}
-                  className="min-w-[85%] sm:min-w-0 snap-start border border-cream-200 rounded-2xl p-5 hover:border-purple-300 hover:shadow-sm transition-all flex flex-col gap-3 bg-cream-50/30"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                      {sc.logoUrl ? (
-                        <img src={sc.logoUrl} alt={sc.name} className="w-full h-full object-cover" />
-                      ) : (
-                        sc.name.slice(0, 2).toUpperCase()
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-semibold text-purple-950 text-base truncate">{sc.name}</div>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-lavender-700 mt-0.5">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 shrink-0" />
-                          {sc.locations?.[0]?.area ? `${sc.locations[0].area}, ` : ''}{sc.city || 'Gujranwala'}
-                        </span>
-                        {sc.teamSizeBand && (
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 shrink-0" />
-                            {sc.teamSizeBand}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <VerificationBadge level={sc.verificationLevel} linkable={false} />
-
-                  <p className="text-xs text-lavender-800 line-clamp-2 leading-relaxed">
-                    {sc.tagline || sc.description}
-                  </p>
-
-                  {sc.services?.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {sc.services.slice(0, 3).map((srv, idx) => (
-                        <span key={idx} className="text-[11px] bg-white border border-cream-200 text-purple-900 px-2 py-0.5 rounded-md font-medium">
-                          {srv.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="pt-2.5 mt-auto border-t border-cream-200 text-xs font-semibold text-rust-700">
-                    View profile →
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Report Modal */}
