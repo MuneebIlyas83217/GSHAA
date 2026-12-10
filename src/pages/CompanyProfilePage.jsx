@@ -258,7 +258,7 @@ export default function CompanyProfilePage() {
           {/* Services */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-4">Services</h2>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(company.services||[]).map((srv, idx) => (
                 <div key={idx} className="p-4 border border-cream-200 rounded-xl bg-cream-50/70">
                   <div className="font-semibold text-purple-950 text-sm mb-1">{srv.name}</div>
