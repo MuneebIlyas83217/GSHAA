@@ -17,12 +17,19 @@ import ShortlistPage from './pages/ShortlistPage';
 import ContactPage from './pages/ContactPage';
 import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ProfilePage from './pages/ProfilePage';
 
 const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
 function ProtectedRoute({ children, allowedRoles, requireCompany = false }) {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="py-24 flex items-center justify-center" role="status" aria-label="Loading">
+        <div className="w-8 h-8 rounded-full border-2 border-lavender-300 border-t-purple-700 animate-spin" />
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login?type=company" replace />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
   if (requireCompany && !user.companyId) return <Navigate to="/" replace />;
@@ -37,63 +44,81 @@ function ScrollToTop() {
   return null;
 }
 
+function AppLayout() {
+  const { pathname } = useLocation();
+  // The admin console is a standalone full-screen app: no public header/footer.
+  const isAdminConsole = pathname.startsWith('/admin');
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {!isAdminConsole && <Navbar />}
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/directory" element={<DirectoryPage />} />
+          <Route path="/services/:serviceSlug" element={<DirectoryPage />} />
+          <Route path="/products/:productSlug" element={<DirectoryPage />} />
+          <Route path="/city/:citySlug" element={<DirectoryPage />} />
+          <Route path="/companies/:slug" element={<CompanyProfilePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register-company" element={<RegisterCompanyPage />} />
+          <Route path="/register-buyer" element={<RegisterBuyerPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/shortlist" element={<ShortlistPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute requireCompany>
+                <CompanyDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={STAFF_ROLES}>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/page/:slug" element={<ContentPageView />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      {!isAdminConsole && <Footer />}
+      {!isAdminConsole && <CookieConsentBanner />}
+      <Toaster
+        position="bottom-right"
+        closeButton
+        toastOptions={{
+          style: {
+            fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+            background: '#fdfaf5',
+            color: '#042436',
+            border: '1px solid #eadec9',
+          },
+        }}
+      />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <div className="min-h-screen flex flex-col">
-          <Navbar />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/directory" element={<DirectoryPage />} />
-              <Route path="/services/:serviceSlug" element={<DirectoryPage />} />
-              <Route path="/products/:productSlug" element={<DirectoryPage />} />
-              <Route path="/city/:citySlug" element={<DirectoryPage />} />
-              <Route path="/companies/:slug" element={<CompanyProfilePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register-company" element={<RegisterCompanyPage />} />
-              <Route path="/register-buyer" element={<RegisterBuyerPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route path="/shortlist" element={<ShortlistPage />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute requireCompany>
-                    <CompanyDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute allowedRoles={STAFF_ROLES}>
-                    <AdminDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/page/:slug" element={<ContentPageView />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/faq" element={<FaqPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </main>
-          <Footer />
-          <CookieConsentBanner />
-          <Toaster
-            position="bottom-right"
-            closeButton
-            toastOptions={{
-              style: {
-                fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
-                background: '#fdfaf5',
-                color: '#042436',
-                border: '1px solid #eadec9',
-              },
-            }}
-          />
-        </div>
+        <AppLayout />
       </BrowserRouter>
     </AuthProvider>
   );

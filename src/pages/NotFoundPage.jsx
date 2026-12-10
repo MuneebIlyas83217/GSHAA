@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export default function NotFoundPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center animate-fadein">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center animate-fadein">
       <div className="relative flex items-center justify-center gap-2 sm:gap-6 select-none mb-6">
         <span className="text-[7rem] sm:text-[10rem] font-extrabold leading-none text-cream-200 tracking-tighter">
           4
@@ -67,9 +67,9 @@ export default function NotFoundPage() {
         </span>
       </div>
 
-      <p className="text-base sm:text-lg font-bold text-purple-950 mb-6">
+      <h1 className="text-base sm:text-lg font-bold text-purple-950 mb-6">
         uh-oh! Nothing here...
-      </p>
+      </h1>
 
       <Link
         to="/"

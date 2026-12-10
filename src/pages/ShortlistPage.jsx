@@ -8,16 +8,32 @@ import CompanyCard from '../components/CompanyCard';
 import { PAGE_CONTAINER } from '../utils/layout';
 
 export default function ShortlistPage() {
-  const { user, shortlist } = useAuth();
+  const { user, shortlist, toggleShortlist, refreshMe } = useAuth();
   const [companies, setCompanies] = useState([]);
 
   useEffect(() => {
     if (!shortlist?.length) { setCompanies([]); return; }
-    apiFetch('/companies?limit=50').then(d => {
-      const savedIds = new Set(shortlist.map(String));
-      setCompanies((d.companies||[]).filter(c => savedIds.has(String(c._id))));
-    }).catch(() => {});
-  }, [shortlist]);
+
+    if (user) {
+      apiFetch('/auth/shortlist-companies')
+        .then(d => {
+          setCompanies(d.companies || []);
+          // The server prunes saves for companies that no longer exist; sync the navbar count.
+          if ((d.shortlist || []).length !== shortlist.length) refreshMe();
+        })
+        .catch(() => {});
+      return;
+    }
+
+    // Guests: resolve saved ids against the public directory and drop dead saves.
+    apiFetch('/companies?limit=50')
+      .then(d => {
+        const byId = new Map((d.companies || []).map(c => [String(c._id), c]));
+        setCompanies(shortlist.map(id => byId.get(String(id))).filter(Boolean));
+        shortlist.forEach(id => { if (!byId.has(String(id))) toggleShortlist(id); });
+      })
+      .catch(() => {});
+  }, [shortlist.map(String).join(','), user?.id]);
 
   async function handleExport() {
     const res = await fetch(apiUrl('/auth/export-data'), { headers: { Authorization: `Bearer ${getToken()}` } });
@@ -49,9 +65,9 @@ export default function ShortlistPage() {
       {!user && (
         <div className="bg-cream-100 border border-cream-200 rounded-2xl p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-purple-950">Sign in to view your saved shortlist</p>
+            <p className="text-sm font-semibold text-purple-950">Your shortlist is saved on this device</p>
             <p className="text-xs text-lavender-700 mt-0.5">
-              Your saved shortlist is tied to your buyer account. Sign in to sync and access it across devices.
+              Sign in to sync these saved companies to your account and access them on other devices.
             </p>
           </div>
           <Link

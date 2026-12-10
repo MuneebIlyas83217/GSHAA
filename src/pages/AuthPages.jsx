@@ -94,7 +94,7 @@ function GoogleSignInButton({ onSuccess }) {
   );
 }
 
-function FormInput({ label, type = 'text', value, onChange, placeholder, required, minLength, children }) {
+function FormInput({ label, type = 'text', value, onChange, placeholder, required, minLength, autoComplete, children }) {
   const [show, setShow] = useState(false);
   const isPass = type === 'password';
   return (
@@ -108,6 +108,7 @@ function FormInput({ label, type = 'text', value, onChange, placeholder, require
           placeholder={placeholder}
           required={required}
           minLength={minLength}
+          autoComplete={autoComplete}
           className="w-full border border-cream-200 rounded-xl px-4 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400 pr-10"
         />
         {isPass && (
@@ -557,7 +558,6 @@ export function LoginPage() {
     setMode(nextMode);
     setError('');
     setMfaRequired(false);
-    if (nextMode === 'buyer') setAuthMethod('otp');
     setSearchParams({ type: nextMode });
   }
 
@@ -677,26 +677,24 @@ export function LoginPage() {
       )} */}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {!isBuyer && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
-              <span>Sign-in method</span>
-              <button
-                type="button"
-                onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
-                className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
-              >
-                {authMethod === 'otp' ? 'Admin password sign-in' : 'Use Email OTP'}
-              </button>
-            </div>
-            {authMethod === 'password' && (
-              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-[11px] text-lavender-800">
-                <Info className="w-3.5 h-3.5 text-rust-700 shrink-0 mt-0.5" />
-                <span>Password login is for GSHA Admins only. Software houses sign in with Email OTP.</span>
-              </div>
-            )}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-lavender-700">
+            <span>Sign-in method</span>
+            <button
+              type="button"
+              onClick={() => { setAuthMethod(authMethod === 'otp' ? 'password' : 'otp'); setError(''); }}
+              className="text-ink-900 hover:text-rust-700 underline underline-offset-2 font-semibold"
+            >
+              {authMethod === 'otp' ? 'Use password instead' : 'Use Email OTP'}
+            </button>
           </div>
-        )}
+          {authMethod === 'password' && (
+            <div className="flex items-start gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-[11px] text-lavender-800">
+              <Info className="w-3.5 h-3.5 text-rust-700 shrink-0 mt-0.5" />
+              <span>Sign in with the password you chose when creating your account, or switch to a one-time code sent to your email.</span>
+            </div>
+          )}
+        </div>
 
         <FormInput
           label={isBuyer ? 'Buyer Email' : 'Business Email'}
@@ -735,17 +733,15 @@ export function LoginPage() {
         </button>
       </form>
 
-      {!isBuyer && (
-        <div className="mt-3 text-left sm:text-center">
-          <button
-            type="button"
-            onClick={() => { setError(''); setForgotOpen(true); }}
-            className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
-          >
-            Forgot password?
-          </button>
-        </div>
-      )}
+      <div className="mt-3 text-left sm:text-center">
+        <button
+          type="button"
+          onClick={() => { setError(''); setForgotOpen(true); }}
+          className="text-xs font-semibold text-purple-700 hover:text-purple-600 underline underline-offset-2"
+        >
+          Forgot password?
+        </button>
+      </div>
 
       <div className="mt-5 pt-5 border-t border-cream-200 flex justify-between items-center text-xs font-semibold">
         {isBuyer ? (
@@ -768,8 +764,8 @@ export function RegisterPage({ defaultType = 'buyer' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialType = searchParams.get('type') === 'company' ? 'company' : searchParams.get('type') === 'buyer' ? 'buyer' : defaultType;
   const [accountType, setAccountType] = useState(initialType);
-  const [buyerForm, setBuyerForm] = useState({ name: '', email: '', consentGiven: false });
-  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', consentGiven: false });
+  const [buyerForm, setBuyerForm] = useState({ name: '', email: '', password: '', consentGiven: false });
+  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', password: '', consentGiven: false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
@@ -865,6 +861,9 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput label="Full Name" required {...FB('name')} placeholder="Your full name" />
             <FormInput label="Buyer Email" type="email" required {...FB('email')} placeholder="you@example.com" />
+            <FormInput label="Password" type="password" required minLength={8} autoComplete="new-password" {...FB('password')} placeholder="Choose a password">
+              <p className="text-[11px] text-lavender-700 mt-1">At least 8 characters. You&apos;ll verify your email with a 6-digit code next.</p>
+            </FormInput>
           
             <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
               {loading ? 'Creating account…' : 'Create account'}
@@ -883,6 +882,9 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Techmentor" />
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
+          <FormInput label="Password" type="password" required minLength={8} autoComplete="new-password" {...FC('password')} placeholder="Choose a password">
+            <p className="text-[11px] text-lavender-700 mt-1">At least 8 characters. You&apos;ll verify your business email with a 6-digit code next.</p>
+          </FormInput>
 
 
           <p className="text-[11px] text-lavender-700 text-left">

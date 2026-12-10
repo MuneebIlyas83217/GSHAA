@@ -27,7 +27,7 @@ export default function CookieConsentBanner() {
     <div className={`fixed bottom-5 left-4 right-4 md:left-6 md:right-auto md:max-w-sm bg-purple-950 border border-white/15 shadow-lg rounded-2xl p-5 z-40 ${closing ? 'animate-modal-exit' : 'animate-modal'}`}>
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="text-sm font-semibold text-sand-50">Privacy & Cookies</div>
-        <button onClick={() => accept('essential')} className="btn-press text-rust-300 hover:text-white mt-0.5">
+        <button onClick={() => accept('essential')} aria-label="Dismiss cookie banner" className="btn-press text-rust-300 hover:text-white mt-0.5">
           <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>

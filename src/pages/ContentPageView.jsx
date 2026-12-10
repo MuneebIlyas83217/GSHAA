@@ -55,7 +55,7 @@ export default function ContentPageView() {
 
   if (error) return <NotFoundPage />;
   if (!page) return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4">
       <div className="skeleton h-8 w-56 rounded-xl" />
       <div className="skeleton h-4 w-full rounded-lg" />
       <div className="skeleton h-4 w-5/6 rounded-lg" />
@@ -80,7 +80,7 @@ export default function ContentPageView() {
           className="absolute inset-0 pointer-events-none"
           style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
         />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">
             GSHA Governance &amp; Information
           </div>
@@ -90,7 +90,7 @@ export default function ContentPageView() {
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Body */}
       <div className="lg:col-span-8 bg-white border border-sand-200 rounded-2xl p-6 sm:p-9 shadow-card">

@@ -39,20 +39,17 @@ export default function CompanyCard({ company }) {
               >
                 {company.name}
               </Link>
-              <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-lavender-700 mt-1 tabular-nums">
-                <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
-                  <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} />
-                  <span className="truncate">{locationLabel}</span>
-                </span>
-                {/* Team size and verification badge stay together on one row */}
-                <div className="inline-flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5">
-                  {company.teamSizeBand && (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                      <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand}
-                    </span>
-                  )}
-                  <VerificationBadge level={company.verificationLevel} />
-                </div>
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs text-lavender-700 mt-1 min-w-0 tabular-nums">
+                <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} />
+                <span className="truncate">{locationLabel}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-lavender-700 mt-1.5 tabular-nums">
+                {company.teamSizeBand && (
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand}
+                  </span>
+                )}
+                <VerificationBadge level={company.verificationLevel} />
                 {company.foundingYear && (
                   <span className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap">
                     <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} /> {company.foundingYear}

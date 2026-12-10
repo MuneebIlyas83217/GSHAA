@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, Settings } from 'lucide-react';
+import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, UserCheck, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import WhatsAppIcon from './WhatsAppIcon';
@@ -16,7 +16,6 @@ const SERVICE_LINKS = [
   ['Custom ERP & SaaS', '/services/custom-erp-saas'],
   ['Cloud & DevOps', '/services/cloud-devops'],
   ['UI/UX Design', '/services/ui-ux-design'],
-  ['QA & Software Testing', '/services/qa-software-testing'],
   ['SEO & Digital Marketing', '/services/seo-digital-marketing'],
 ];
 
@@ -92,6 +91,14 @@ export default function Navbar() {
     setOpenDropdown(null);
     setMobileSection(null);
   }, [location.pathname, location.search]);
+
+  // Prevent the page behind the full-screen mobile menu from scrolling.
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -169,6 +176,80 @@ export default function Navbar() {
       </div>
     );
   };
+
+  const closeDropdown = () => setOpenDropdown(null);
+
+  const notificationsPanel = (
+    <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-cream-200 rounded-2xl shadow-lg p-3 z-50">
+      <div className="text-xs font-semibold text-purple-950 px-2 py-1.5 border-b border-cream-100">
+        Notifications
+      </div>
+      <div className="py-4 px-2 text-center text-xs text-lavender-700">
+        {user?.companyId ? (
+          <Link to="/dashboard" onClick={closeDropdown} className="text-purple-700 hover:underline font-medium">
+            View incoming inquiries in your dashboard →
+          </Link>
+        ) : (
+          'No new notifications'
+        )}
+      </div>
+    </div>
+  );
+
+  const userPanel = user && (
+    <div className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white border border-cream-200 rounded-2xl shadow-lg py-2 z-50">
+      <div className="px-4 py-2.5 border-b border-cream-100">
+        <div className="text-sm font-semibold text-purple-950 truncate">{user.name}</div>
+        <div className="text-xs text-lavender-700 truncate">{user.email}</div>
+      </div>
+      <div className="py-1">
+        {!user.companyId && (
+          <Link to="/profile" onClick={closeDropdown} className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+            <UserRound className="w-4 h-4 text-lavender-700" />
+            <span>My Profile</span>
+          </Link>
+        )}
+        {user.companyId && (
+          <Link to="/login?type=buyer" onClick={closeDropdown} className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+            <UserCheck className="w-4 h-4 text-lavender-700" />
+            <span>Switch to Buyer</span>
+          </Link>
+        )}
+        {user.companyId && (
+          <Link to="/dashboard" onClick={closeDropdown} className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+            <Building2 className="w-4 h-4 text-lavender-700" />
+            <span>Dashboard</span>
+          </Link>
+        )}
+        {isAdmin && (
+          <Link to="/admin" onClick={closeDropdown} className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+            <Shield className="w-4 h-4 text-lavender-700" />
+            <span>Admin &amp; Governance</span>
+          </Link>
+        )}
+        <Link to="/shortlist" onClick={closeDropdown} className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+          <Bookmark className="w-4 h-4 text-lavender-700" />
+          <span>My Shortlist</span>
+        </Link>
+        <button type="button" onClick={toggleTheme} className="w-full flex items-center justify-between px-4 py-2 text-sm text-purple-950 hover:bg-cream-50">
+          <span className="flex items-center gap-2.5">
+            {darkMode ? <Sun className="w-4 h-4 text-lavender-700" /> : <Moon className="w-4 h-4 text-lavender-700" />}
+            <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
+          </span>
+        </button>
+      </div>
+      <div className="pt-1 mt-1 border-t border-cream-100">
+        <button
+          type="button"
+          onClick={() => { closeDropdown(); logout(); toast('Signed out'); navigate('/'); }}
+          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <header
@@ -274,22 +355,7 @@ export default function Navbar() {
                   >
                     <Bell className="w-4 h-4" strokeWidth={1.5} />
                   </button>
-                  {openDropdown === 'notifications' && (
-                    <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-cream-200 rounded-2xl shadow-lg p-3 z-50">
-                      <div className="text-xs font-semibold text-purple-950 px-2 py-1.5 border-b border-cream-100">
-                        Notifications
-                      </div>
-                      <div className="py-4 px-2 text-center text-xs text-lavender-700">
-                        {user.companyId ? (
-                          <Link to="/dashboard" onClick={() => setOpenDropdown(null)} className="text-purple-700 hover:underline font-medium">
-                            View incoming inquiries in your dashboard →
-                          </Link>
-                        ) : (
-                          'No new notifications'
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  {openDropdown === 'notifications' && notificationsPanel}
                 </div>
 
                 {/* User Avatar Dropdown */}
@@ -306,84 +372,7 @@ export default function Navbar() {
                     
                   </button>
 
-                  {openDropdown === 'user' && (
-                    <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-cream-200 rounded-2xl shadow-lg py-2 z-50">
-                      <div className="px-4 py-2.5 border-b border-cream-100">
-                        <div className="text-sm font-semibold text-purple-950 truncate">{user.name}</div>
-                        <div className="text-xs text-lavender-700 truncate">{user.email}</div>
-                      </div>
-                      <div className="py-1">
-                        {user.companyId && (
-                          <Link
-                            to="/dashboard"
-                            onClick={() => setOpenDropdown(null)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                          >
-                            <Building2 className="w-4 h-4 text-lavender-700" />
-                            <span>Dashboard</span>
-                          </Link>
-                        )}
-                        {isAdmin && (
-                          <Link
-                            to="/admin"
-                            onClick={() => setOpenDropdown(null)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                          >
-                            <Shield className="w-4 h-4 text-lavender-700" />
-                            <span>Admin & Governance</span>
-                          </Link>
-                        )}
-                        {user.companyId && (
-                          <Link
-                            to="/login?type=buyer"
-                            onClick={() => setOpenDropdown(null)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                          >
-                            <UserCheck className="w-4 h-4 text-lavender-700" />
-                            <span>Switch to Buyer</span>
-                          </Link>
-                        )}
-                        <Link
-                          to="/shortlist"
-                          onClick={() => setOpenDropdown(null)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                        >
-                          <Bookmark className="w-4 h-4 text-lavender-700" />
-                          <span>My Shortlist</span>
-                        </Link>
-                        {user.companyId && (
-                          <Link
-                            to="/dashboard"
-                            onClick={() => setOpenDropdown(null)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                          >
-                            <Settings className="w-4 h-4 text-lavender-700" />
-                            <span>Account Settings</span>
-                          </Link>
-                        )}
-                        <button
-                          type="button"
-                          onClick={toggleTheme}
-                          className="w-full flex items-center justify-between px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
-                        >
-                          <span className="flex items-center gap-2.5">
-                            {darkMode ? <Sun className="w-4 h-4 text-lavender-700" /> : <Moon className="w-4 h-4 text-lavender-700" />}
-                            <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
-                          </span>
-                        </button>
-                      </div>
-                      <div className="pt-1 mt-1 border-t border-cream-100">
-                        <button
-                          type="button"
-                          onClick={() => { setOpenDropdown(null); logout(); toast('Signed out'); navigate('/'); }}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          <span>Sign Out</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  {openDropdown === 'user' && userPanel}
                 </div>
               </>
             )}
@@ -394,27 +383,33 @@ export default function Navbar() {
           <div className="lg:hidden flex items-center gap-1.5 shrink-0">
             {user && (
               <>
-                <button
-                  type="button"
-                  onClick={() => setOpenDropdown(openDropdown === 'notifications' ? null : 'notifications')}
-                  aria-label="Notifications"
-                  className="p-2 text-lavender-700 hover:text-ink-900 rounded-full hover:bg-cream-100"
-                >
-                  <Bell className="w-4 h-4" strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpenDropdown(openDropdown === 'user' ? null : 'user')}
-                  aria-label="User menu"
-                  className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center uppercase"
-                >
-                  {(user.name || user.email || 'U').charAt(0)}
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === 'notifications' ? null : 'notifications')}
+                    aria-label="Notifications"
+                    className="p-2 text-lavender-700 hover:text-ink-900 rounded-full hover:bg-cream-100"
+                  >
+                    <Bell className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                  {openDropdown === 'notifications' && notificationsPanel}
+                </div>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === 'user' ? null : 'user')}
+                    aria-label="User menu"
+                    className="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center uppercase"
+                  >
+                    {(user.name || user.email || 'U').charAt(0)}
+                  </button>
+                  {openDropdown === 'user' && userPanel}
+                </div>
               </>
             )}
             <button
               className="p-2 rounded-lg text-ink-900 hover:text-ink-700 hover:bg-sand-100 transition-colors duration-150"
-              onClick={() => setOpen(!open)}
+              onClick={() => { setOpen(!open); setOpenDropdown(null); }}
               aria-label="Toggle menu"
             >
               {open ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
@@ -494,6 +489,7 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
+                  {!user.companyId && <Link to="/profile" className="block px-3 py-2.5 text-sm font-medium text-ink-900">My Profile</Link>}
                   {(user.role === 'buyer' || shortlist?.length > 0) && (
                     <Link to="/shortlist" className="flex items-center justify-between px-3 py-2.5 text-sm font-medium text-purple-950 hover:bg-cream-100 rounded-lg">
                       <span>Shortlist</span>
@@ -502,7 +498,7 @@ export default function Navbar() {
                       )}
                     </Link>
                   )}
-                  {user.companyId && <Link to="/dashboard" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Company Dashboard</Link>}
+                  {user.companyId && <Link to="/dashboard" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Dashboard</Link>}
                   {isAdmin && <Link to="/admin" className="block px-3 py-2.5 text-sm font-medium text-ink-900">Admin & Governance</Link>}
                   <button onClick={() => { logout(); toast('Signed out'); navigate('/'); }} className="block px-3 py-2.5 text-sm text-rose-600 font-medium">Sign Out</button>
                 </>

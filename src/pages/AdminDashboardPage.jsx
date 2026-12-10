@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2
+  Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
-import { PAGE_CONTAINER } from '../utils/layout';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '' }) => (
@@ -23,15 +23,16 @@ const formatEnum = (val) => {
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
 const ROLE_TABS = {
-  super_admin: ['moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users', 'deletions'],
-  moderator: ['moderation', 'taxonomy', 'analytics', 'audit', 'deletions'],
-  governance_committee: ['moderation', 'analytics', 'audit', 'deletions'],
-  membership_officer: ['memberships', 'import', 'analytics'],
-  content_editor: ['content', 'taxonomy'],
-  auditor: ['audit', 'analytics'],
+  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'users', 'deletions'],
+  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'audit', 'deletions'],
+  governance_committee: ['overview', 'moderation', 'analytics', 'audit', 'deletions'],
+  membership_officer: ['overview', 'memberships', 'import', 'analytics'],
+  content_editor: ['overview', 'content', 'taxonomy'],
+  auditor: ['overview', 'audit', 'analytics'],
 };
 
 const ALL_TABS = [
+  { id: 'overview', label: 'Overview', Icon: LayoutGrid },
   { id: 'moderation', label: 'Moderation Queue', Icon: Shield },
   { id: 'memberships', label: 'Memberships', Icon: Users },
   { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
@@ -41,6 +42,38 @@ const ALL_TABS = [
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
   { id: 'deletions', label: 'Deletion Requests', Icon: Users },
+];
+
+// Sidebar structure for the console shell.
+const NAV_GROUPS = [
+  { label: null, items: [{ id: 'overview', label: 'Overview', Icon: LayoutGrid }] },
+  {
+    label: 'Review',
+    items: [
+      { id: 'moderation', filter: 'listings', label: 'Listings', Icon: Building2, badge: 'pendingListings' },
+      { id: 'moderation', filter: 'edits', label: 'Profile edits', Icon: PenLine, badge: 'pendingEdits' },
+      { id: 'moderation', filter: 'verification', label: 'Verification', Icon: ShieldCheck, badge: 'pendingVerifications' },
+      { id: 'moderation', filter: 'reports', label: 'Reports', Icon: Flag, badge: 'reports' },
+    ],
+  },
+  { label: 'Members', items: [{ id: 'memberships', label: 'Companies and fees', Icon: Users }] },
+  {
+    label: 'Content',
+    items: [
+      { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
+      { id: 'import', label: 'Bulk import', Icon: FileUp },
+      { id: 'content', label: 'Legal and policies', Icon: FileText },
+    ],
+  },
+  {
+    label: 'Insights and security',
+    items: [
+      { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+      { id: 'audit', label: 'Audit log', Icon: History },
+      { id: 'users', label: 'Roles and MFA', Icon: KeyRound },
+      { id: 'deletions', label: 'Deletion requests', Icon: UserMinus },
+    ],
+  },
 ];
 
 export default function AdminDashboardPage() {
@@ -78,6 +111,47 @@ export default function AdminDashboardPage() {
   const [mfaCode, setMfaCode] = useState('');
   const [deletionRequests, setDeletionRequests] = useState([]);
   const [expandedModId, setExpandedModId] = useState(null);
+  const [modFilter, setModFilter] = useState('all');
+  const [companySearch, setCompanySearch] = useState('');
+  const [adminTheme, setAdminTheme] = useState(() => (localStorage.getItem('gsha_admin_theme') === 'light' ? 'light' : 'dark'));
+  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwdBusy, setPwdBusy] = useState(false);
+
+  function toggleAdminTheme() {
+    const next = adminTheme === 'dark' ? 'light' : 'dark';
+    setAdminTheme(next);
+    localStorage.setItem('gsha_admin_theme', next);
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    if (pwdForm.newPassword.length < 8) {
+      setMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setPwdBusy(true);
+    try {
+      const res = await apiFetch('/auth/change-password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword: pwdForm.currentPassword, newPassword: pwdForm.newPassword })
+      });
+      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setPwdBusy(false);
+    }
+  }
+
+  function selectTab(id, filter) {
+    setTab(id);
+    if (id === 'moderation') setModFilter(filter || 'all');
+  }
 
   const isConflict = (companyId) => {
     if (!user) return false;
@@ -88,7 +162,19 @@ export default function AdminDashboardPage() {
   async function loadTab(activeTab) {
     setMsg({ type: '', text: '' });
     try {
-      if (activeTab === 'moderation') {
+      if (activeTab === 'overview') {
+        const [q, logs, mem] = await Promise.allSettled([
+          apiFetch('/admin/moderation-queue'),
+          apiFetch('/admin/audit-logs'),
+          apiFetch('/admin/memberships')
+        ]);
+        if (q.status === 'fulfilled') setQueue(q.value);
+        if (logs.status === 'fulfilled') setAuditLogs(logs.value.logs || []);
+        if (mem.status === 'fulfilled') setMemberships(mem.value.companies || []);
+        if ([q, logs, mem].every((r) => r.status === 'rejected')) {
+          setMsg({ type: 'error', text: 'Could not load the overview. Open a queue from the sidebar instead.' });
+        }
+      } else if (activeTab === 'moderation') {
         const d = await apiFetch('/admin/moderation-queue');
         setQueue(d);
       } else if (activeTab === 'memberships') {
@@ -269,6 +355,76 @@ export default function AdminDashboardPage() {
     }
   }
 
+  function renderUserTable(title, list) {
+    return (
+      <Card className="p-6 overflow-x-auto">
+        <div className="flex items-baseline justify-between gap-3 mb-4">
+          <h2 className="font-semibold text-purple-950">{title}</h2>
+          <span className="text-xs font-semibold text-lavender-700 tabular-nums">{list.length}</span>
+        </div>
+        {list.length === 0 ? (
+          <p className="text-sm text-lavender-700">No accounts in this group.</p>
+        ) : (
+          <table className="w-full text-xs text-left">
+            <thead className="uppercase text-lavender-700 border-b border-cream-200">
+              <tr>
+                <th className="py-2.5 pr-3">Name</th>
+                <th className="py-2.5 pr-3">Email</th>
+                <th className="py-2.5 pr-3">Company</th>
+                <th className="py-2.5">Role</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-cream-100">
+              {list.map((u) => (
+                <tr key={u._id}>
+                  <td className="py-2.5 pr-3 font-semibold text-purple-950">{u.name}</td>
+                  <td className="py-2.5 pr-3 text-ink-900">{u.email}</td>
+                  <td className="py-2.5 pr-3 text-ink-900">{u.companyId?.name || '—'}</td>
+                  <td className="py-2.5">
+                    <select
+                      value={u.role}
+                      onChange={(e) => changeUserRole(u._id, e.target.value)}
+                      className="border border-cream-200 rounded-lg px-2 py-1 bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                    >
+                      {['buyer', 'company_user', 'moderator', 'membership_officer', 'content_editor', 'auditor', 'governance_committee', 'super_admin'].map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+    );
+  }
+
+  const queueCounts = {
+    pendingListings: queue.pendingListings.length,
+    pendingEdits: queue.pendingEdits.length,
+    pendingVerifications: queue.pendingVerifications.length,
+    reports: queue.reports.length
+  };
+
+  const navGroups = NAV_GROUPS
+    .map((group) => ({ ...group, items: group.items.filter((item) => allowedTabIds.includes(item.id)) }))
+    .filter((group) => group.items.length > 0);
+
+  const activeTabMeta = ALL_TABS.find((t) => t.id === tab);
+  const activeTitle = tab === 'overview'
+    ? 'Overview'
+    : (tab === 'moderation' && modFilter !== 'all'
+      ? (NAV_GROUPS[1].items.find((i) => i.filter === modFilter)?.label || activeTabMeta?.label)
+      : activeTabMeta?.label) || 'Console';
+
+  const filteredMemberships = memberships.filter((c) => {
+    const q = companySearch.trim().toLowerCase();
+    return !q || `${c.name || ''} ${c.email || ''}`.toLowerCase().includes(q);
+  });
+  const paidMembers = memberships.filter((c) => c.membershipFeeStatus === 'paid').length;
+  const emailVerifiedCompanies = memberships.filter((c) => c.verificationLevel && c.verificationLevel !== 'unverified').length;
+
   if (!user || allowedTabIds.length === 0) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
@@ -284,44 +440,230 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
-      <div className="mb-6">
-        <div className="text-xs font-medium text-purple-700 mb-1">Governance console</div>
-        <h1 className="text-2xl font-semibold text-purple-950">GSHA Administration & Governance</h1>
-        <p className="text-sm text-lavender-700 mt-1">
-          Signed in as <strong className="font-semibold text-purple-950">{user?.name}</strong> ({formatEnum(user?.role)})
-        </p>
-      </div>
+    <div className={`admin-console ${adminTheme === 'dark' ? 'admin-dark' : 'admin-light'} min-h-screen bg-ink-950 text-sand-50`}>
+      <div className="mx-auto max-w-[1600px] lg:flex">
+        {/* Sidebar */}
+        <aside className="hidden lg:flex lg:flex-col lg:w-72 shrink-0 bg-ink-900 border-r border-white/10 h-screen sticky top-0 overflow-y-auto px-4 py-6">
+          <div className="px-2 mb-7 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <img
+                src={adminTheme === 'dark' ? '/gsha-logo-footer.png' : '/gsha-logo.png'}
+                alt="Gujranwala Software House Association"
+                className="h-9 w-auto max-w-[10.5rem] object-contain object-left"
+              />
+              <div className="text-xs text-ink-200/70 mt-1.5">Admin console</div>
+            </div>
+            <button
+              type="button"
+              onClick={toggleAdminTheme}
+              aria-label={adminTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={adminTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="p-2 rounded-lg border border-white/10 text-ink-200 hover:text-sand-50 hover:bg-white/5 transition-colors shrink-0"
+            >
+              {adminTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
 
-      {msg.text && (
-        <div
-          className={`p-3.5 rounded-xl text-sm mb-6 flex items-center gap-2 border ${
-            msg.type === 'success' ? 'bg-sage-50 text-sage-800 border-sage-200' : 'bg-rose-50 text-rose-800 border-rose-200'
-          }`}
-        >
-          {msg.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-          <span>{msg.text}</span>
+          <nav className="flex-1 space-y-5">
+            {navGroups.map((group, gi) => (
+              <div key={`${group.label || 'main'}-${gi}`}>
+                {group.label && (
+                  <div className="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-200/50">{group.label}</div>
+                )}
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = tab === item.id && (item.id !== 'moderation' || modFilter === (item.filter || 'all'));
+                    const count = item.badge ? queueCounts[item.badge] : 0;
+                    const Icon = item.Icon;
+                    return (
+                      <button
+                        key={`${item.id}-${item.filter || 'main'}`}
+                        type="button"
+                        onClick={() => selectTab(item.id, item.filter)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
+                          active ? 'bg-white/10 text-sand-50' : 'text-ink-200/80 hover:bg-white/5 hover:text-sand-50'
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-rust-400' : 'text-ink-200/60'}`} />
+                        <span className="flex-1 min-w-0 truncate">{item.label}</span>
+                        {count > 0 && (
+                          <span className="shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rust-700 text-sand-50 text-[11px] font-bold flex items-center justify-center tabular-nums">{count}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+
+          <div className="mt-6 pt-4 border-t border-white/10 flex items-center gap-3 px-1">
+            <div className="w-9 h-9 rounded-full bg-rust-700 text-sand-50 font-bold flex items-center justify-center shrink-0">
+              {(user?.name || 'G').charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold truncate">{user?.name}</div>
+              <div className="text-xs text-ink-200/60 truncate">{formatEnum(user?.role)}</div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main */}
+        <div className="flex-1 min-w-0">
+          <div className="px-4 sm:px-6 lg:px-10 py-5 lg:py-8">
+            {/* Top bar */}
+            <div className="flex flex-wrap items-center gap-3 lg:gap-5 mb-6">
+              <h1 className="text-2xl sm:text-3xl font-bold text-sand-50 flex-1 min-w-0 truncate">{activeTitle}</h1>
+              <div className="relative w-full sm:w-72">
+                <Search className="w-4 h-4 text-ink-200/50 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={companySearch}
+                  onChange={(e) => setCompanySearch(e.target.value)}
+                  placeholder="Search companies or emails"
+                  aria-label="Search companies or emails"
+                  className="w-full bg-transparent border border-white/15 rounded-lg pl-9 pr-3 py-2 text-sm text-sand-50 placeholder:text-ink-200/40 focus:outline-none focus:border-rust-500"
+                />
+              </div>
+              <a href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-200/80 hover:text-sand-50 whitespace-nowrap">
+                View public site <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={toggleAdminTheme}
+                aria-label={adminTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={adminTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="lg:hidden p-2 rounded-lg border border-white/10 text-ink-200 hover:text-sand-50 hover:bg-white/5 transition-colors shrink-0"
+              >
+                {adminTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {/* Mobile nav */}
+            <div className="lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 mb-5 overflow-x-auto no-scrollbar">
+              <div className="flex gap-2 w-max pb-1">
+                {navGroups.flatMap((group) => group.items).map((item) => {
+                  const active = tab === item.id && (item.id !== 'moderation' || modFilter === (item.filter || 'all'));
+                  const Icon = item.Icon;
+                  return (
+                    <button
+                      key={`m-${item.id}-${item.filter || 'main'}`}
+                      type="button"
+                      onClick={() => selectTab(item.id, item.filter)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
+                        active ? 'bg-rust-700 text-sand-50 border-rust-700' : 'bg-ink-900 text-ink-200 border-white/15 hover:text-sand-50'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" /> {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {msg.text && (
+              <div
+                className={`p-3.5 rounded-xl text-sm mb-6 flex items-center gap-2 border ${
+                  msg.type === 'success' ? 'bg-sage-50 text-sage-800 border-sage-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+                }`}
+              >
+                {msg.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+                <span>{msg.text}</span>
+              </div>
+            )}
+
+            <div className="pb-10">
+
+      {/* OVERVIEW */}
+      {tab === 'overview' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {[
+              { label: 'Pending listings', value: queueCounts.pendingListings, note: queueCounts.pendingListings ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingListings > 0, onClick: () => selectTab('moderation', 'listings') },
+              { label: 'Pending edits', value: queueCounts.pendingEdits, note: queueCounts.pendingEdits ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingEdits > 0, onClick: () => selectTab('moderation', 'edits') },
+              { label: 'Verification queue', value: queueCounts.pendingVerifications, note: queueCounts.pendingVerifications ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingVerifications > 0, onClick: () => selectTab('moderation', 'verification') },
+              { label: 'Open reports', value: queueCounts.reports, note: queueCounts.reports ? 'Needs a decision' : 'All clear', dot: queueCounts.reports > 0, onClick: () => selectTab('moderation', 'reports') },
+              { label: 'Paid members', value: paidMembers, note: `of ${memberships.length} companies`, onClick: () => selectTab('memberships') },
+              { label: 'Companies', value: memberships.length, note: `${emailVerifiedCompanies} email verified`, onClick: () => selectTab('memberships') }
+            ].map((stat) => (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={stat.onClick}
+                className="text-left bg-ink-900 border border-white/10 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+              >
+                <div className="flex items-center gap-2 text-sm text-ink-200">
+                  {stat.dot && <span className="w-2 h-2 rounded-full bg-rust-500 shrink-0" />}
+                  <span className="truncate">{stat.label}</span>
+                </div>
+                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">{stat.value}</div>
+                <div className="text-xs text-ink-200/60 mt-1">{stat.note}</div>
+              </button>
+            ))}
+          </div>
+
+          <section className="bg-ink-900 border border-white/10 rounded-2xl">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+              <h2 className="font-semibold text-sand-50">Needs attention</h2>
+              <button type="button" onClick={() => selectTab('moderation', 'all')} className="text-sm font-medium text-rust-400 hover:text-rust-300 whitespace-nowrap">Open all queues</button>
+            </div>
+            <div className="divide-y divide-white/10">
+              {queue.pendingListings[0] && (
+                <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                  <span className="px-2.5 py-0.5 rounded-full border border-white/20 text-xs text-ink-200 whitespace-nowrap">New listing</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-sand-50 truncate">{queue.pendingListings[0].name}</div>
+                    <div className="text-xs text-ink-200/70 truncate">
+                      {[queue.pendingListings[0].city, queue.pendingListings[0].email, queue.pendingListings[0].website].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                  <button onClick={() => selectTab('moderation', 'listings')} className="px-4 py-1.5 rounded-lg border border-white/25 text-sm font-semibold text-sand-50 hover:bg-white/5 whitespace-nowrap">Review</button>
+                </div>
+              )}
+              {queue.reports[0] && (
+                <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                  <span className="px-2.5 py-0.5 rounded-full border border-rust-500/40 text-xs text-rust-300 whitespace-nowrap capitalize">{String(queue.reports[0].reason || 'report').replace(/_/g, ' ')}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-sand-50 truncate">{queue.reports[0].companyId?.name || 'Company report'}</div>
+                    <div className="text-xs text-ink-200/70 line-clamp-2">{queue.reports[0].details}</div>
+                  </div>
+                  <button onClick={() => selectTab('moderation', 'reports')} className="px-4 py-1.5 rounded-lg border border-white/25 text-sm font-semibold text-sand-50 hover:bg-white/5 whitespace-nowrap">Review</button>
+                </div>
+              )}
+              {!queue.pendingListings.length && !queue.reports.length && (
+                <div className="px-5 py-8 text-center text-sm text-ink-200/60">Nothing needs your attention right now.</div>
+              )}
+            </div>
+          </section>
+
+          <section className="bg-ink-900 border border-white/10 rounded-2xl">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+              <h2 className="font-semibold text-sand-50">Recent activity</h2>
+              <button type="button" onClick={() => selectTab('audit')} className="text-sm font-medium text-rust-400 hover:text-rust-300 whitespace-nowrap">View audit log</button>
+            </div>
+            <div className="divide-y divide-white/10">
+              {auditLogs.slice(0, 4).map((log) => (
+                <div key={log._id} className="flex flex-wrap items-start justify-between gap-2 px-5 py-3.5">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-sand-50">{formatEnum(String(log.action || '').toLowerCase())}</div>
+                    <div className="text-xs text-ink-200/70 truncate">{log.actorEmail}</div>
+                  </div>
+                  <div className="text-xs text-ink-200/60 whitespace-nowrap shrink-0">
+                    {new Date(log.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+              ))}
+              {!auditLogs.length && <div className="px-5 py-8 text-center text-sm text-ink-200/60">No recent activity.</div>}
+            </div>
+          </section>
         </div>
       )}
-
-      <div className="flex flex-wrap gap-2 border-b border-cream-200 pb-4 mb-6">
-        {tabs.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              tab === id ? 'bg-ink-900 text-sand-50 shadow-sm' : 'bg-white border border-cream-200 text-ink-900 hover:bg-cream-100'
-            }`}
-          >
-            <Icon className="w-4 h-4" /> {label}
-          </button>
-        ))}
-      </div>
 
       {/* MODERATION QUEUE */}
       {tab === 'moderation' && (
         <div className="space-y-6">
-          <Card className="p-6">
+          <Card className={`p-6 ${modFilter === 'all' || modFilter === 'listings' ? '' : 'hidden'}`}>
             <h2 className="font-semibold text-purple-950 mb-3">Pending Company Listings ({queue.pendingListings.length})</h2>
             {queue.pendingListings.length === 0 ? (
               <p className="text-xs text-lavender-700">No pending listings.</p>
@@ -363,7 +705,7 @@ export default function AdminDashboardPage() {
             )}
           </Card>
 
-          <Card className="p-6">
+          <Card className={`p-6 ${modFilter === 'all' || modFilter === 'edits' ? '' : 'hidden'}`}>
             <h2 className="font-semibold text-purple-950 mb-3">Pending Material Edits ({queue.pendingEdits.length})</h2>
             {queue.pendingEdits.length === 0 ? (
               <p className="text-xs text-lavender-700">No pending material edits.</p>
@@ -389,7 +731,7 @@ export default function AdminDashboardPage() {
             )}
           </Card>
 
-          <Card className="p-6">
+          <Card className={`p-6 ${modFilter === 'all' || modFilter === 'verification' ? '' : 'hidden'}`}>
             <h2 className="font-semibold text-purple-950 mb-3">Business Verification Queue ({queue.pendingVerifications.length})</h2>
             {queue.pendingVerifications.length === 0 ? (
               <p className="text-xs text-lavender-700">No pending verification documents.</p>
@@ -428,7 +770,7 @@ export default function AdminDashboardPage() {
             )}
           </Card>
 
-          <Card className="p-6">
+          <Card className={`p-6 ${modFilter === 'all' || modFilter === 'reports' ? '' : 'hidden'}`}>
             <h2 className="font-semibold text-purple-950 mb-3">Abuse Reports & Appeals ({queue.reports.length})</h2>
             {queue.reports.length === 0 ? (
               <p className="text-xs text-lavender-700">No open reports.</p>
@@ -477,7 +819,7 @@ export default function AdminDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-cream-100">
-              {memberships.map((c) => (
+              {filteredMemberships.map((c) => (
                 <tr key={c._id}>
                   <td className="py-3 pr-4 font-semibold text-purple-950">{c.name}</td>
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.verificationLevel)}</td>
@@ -697,39 +1039,39 @@ export default function AdminDashboardPage() {
             )}
           </Card>
 
-          <Card className="p-6 overflow-x-auto">
-            <h2 className="font-semibold text-purple-950 mb-4">User Role Assignments</h2>
-            <table className="w-full text-xs text-left">
-              <thead className="uppercase text-lavender-700 border-b border-cream-200">
-                <tr>
-                  <th className="py-2.5 pr-3">Name</th>
-                  <th className="py-2.5 pr-3">Email</th>
-                  <th className="py-2.5 pr-3">Company</th>
-                  <th className="py-2.5">Role</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cream-100">
-                {usersList.map((u) => (
-                  <tr key={u._id}>
-                    <td className="py-2.5 pr-3 font-semibold text-purple-950">{u.name}</td>
-                    <td className="py-2.5 pr-3 text-ink-900">{u.email}</td>
-                    <td className="py-2.5 pr-3 text-ink-900">{u.companyId?.name || '—'}</td>
-                    <td className="py-2.5">
-                      <select
-                        value={u.role}
-                        onChange={(e) => changeUserRole(u._id, e.target.value)}
-                        className="border border-cream-200 rounded-lg px-2 py-1 bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500"
-                      >
-                        {['buyer', 'company_user', 'moderator', 'membership_officer', 'content_editor', 'auditor', 'governance_committee', 'super_admin'].map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-1">Change Password</h2>
+            <p className="text-xs text-lavender-700 mb-4">Update the password used to sign in to your admin account.</p>
+            <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current Password</label>
+                <input type="password" required autoComplete="current-password" className={InputCls}
+                  value={pwdForm.currentPassword}
+                  onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">New Password</label>
+                <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+                  value={pwdForm.newPassword}
+                  onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm New Password</label>
+                <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+                  value={pwdForm.confirmPassword}
+                  onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} />
+              </div>
+              <div className="sm:col-span-3">
+                <button type="submit" disabled={pwdBusy} className="bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
+                  {pwdBusy ? 'Updating…' : 'Update Password'}
+                </button>
+              </div>
+            </form>
           </Card>
+
+          {renderUserTable('Company accounts', usersList.filter((u) => u.companyId || u.role === 'company_user'))}
+          {renderUserTable('Buyer accounts', usersList.filter((u) => !u.companyId && u.role === 'buyer'))}
+          {renderUserTable('GSHA staff', usersList.filter((u) => !u.companyId && !['buyer', 'company_user'].includes(u.role)))}
         </div>
       )}
 
@@ -785,6 +1127,10 @@ export default function AdminDashboardPage() {
           )}
         </Card>
       )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -162,7 +162,7 @@ export default function Footer() {
               </div>
             </a>
             <a
-              href="mailto:info@gsha.pk"
+              href="mailto:hello@gsha.pk"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
             >
               <Mail className="w-4 h-4 text-sand-300 shrink-0" />
@@ -269,11 +269,11 @@ export default function Footer() {
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
               </div>
-              <a href="mailto:info@gsha.pk" className="flex items-center gap-2 hover:text-white">
+              <a href="mailto:hello@gsha.pk" className="flex items-center gap-2 min-h-[24px] hover:text-white">
                 <Mail className="w-3.5 h-3.5 text-sand-300 shrink-0" />
                 <span>hello@gsha.pk</span>
               </a>
-              <a href="tel:+92550000000" className="flex items-center gap-2 hover:text-white">
+              <a href="tel:+923111122144" className="flex items-center gap-2 min-h-[24px] hover:text-white">
                 <Phone className="w-3.5 h-3.5 text-sand-300 shrink-0" />
                 <span>+923 111 122 144</span>
               </a>

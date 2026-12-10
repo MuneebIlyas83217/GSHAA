@@ -374,7 +374,7 @@ export default function HomePage() {
               </div>
 
               {/* Diamond navigation points */}
-              <div className="flex items-center justify-center gap-3 mt-6" role="tablist" aria-label="Company carousel navigation">
+              <div className="flex items-center justify-center gap-3 mt-6" aria-label="Company carousel navigation">
                 {Array.from({ length: totalSlides }).map((_, idx) => {
                   const isActive = activeSlide === idx;
                   return (
@@ -383,7 +383,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => goToSlide(idx)}
                       aria-label={idx === totalSlides - 1 ? 'Go to See More slide' : `Go to company ${idx + 1}`}
-                      aria-selected={isActive}
+                      aria-current={isActive ? 'true' : undefined}
                       className={`rounded-full transition-all duration-300 ${
                         isActive
                           ? 'w-1 h-1 bg-ink-900 shadow-[0_0_0_3px_rgba(4,36,54,0.22)] scale-110'

@@ -85,6 +85,12 @@
   .btn-press:active:not(:disabled) {
     transform: scale(0.97);
   }
+  /* Button labels stay on one line on small screens. */
+  @media (max-width: 640px) {
+    .btn-press {
+      white-space: nowrap;
+    }
+  }
 }
 
 @layer utilities {
@@ -296,14 +302,30 @@ html.dark .border-sand-200 {
   border-color: #273244 !important;
 }
 
-html.dark .text-purple-950,
-html.dark .text-purple-900,
-html.dark .text-ink-900 {
+html.dark [class*="text-purple-950"],
+html.dark [class*="text-purple-900"],
+html.dark [class*="text-ink-900"] {
   color: #f1f5f9 !important;
 }
 
 html.dark .text-lavender-700,
 html.dark .text-lavender-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark [class*="text-lavender-800"],
+html.dark [class*="text-lavender-500"],
+html.dark .text-purple-800,
+html.dark .text-purple-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark [class*="text-rust-700"],
+html.dark [class*="text-rust-600"] {
+  color: #fdba74 !important;
+}
+
+html.dark [class*="text-muted-600"] {
   color: #94a3b8 !important;
 }
 
@@ -363,4 +385,163 @@ html.dark .text-sage-700 {
 html.dark .text-amber-800,
 html.dark .text-amber-700 {
   color: #fcd34d !important;
+}
+
+/* ─── Admin console: standalone dark surface using the GSHA palette ─── */
+.admin-console.admin-dark [class*="bg-white"]:not([class*="bg-white/"]) {
+  background-color: #0a2b3d !important;
+  color: #fdf9f1;
+}
+
+.admin-console.admin-dark [class*="bg-cream-50"] {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #fdf9f1;
+}
+
+.admin-console.admin-dark [class*="bg-cream-100"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #fdf9f1;
+}
+
+.admin-console.admin-dark .hover\:bg-cream-50:hover,
+.admin-console.admin-dark .hover\:bg-cream-100:hover,
+.admin-console.admin-dark .hover\:bg-cream-200:hover {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  color: #fdf9f1 !important;
+}
+
+.admin-console.admin-dark .border-cream-200,
+.admin-console.admin-dark .border-cream-100,
+.admin-console.admin-dark .border-sand-200 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.admin-console.admin-dark .divide-cream-100 > :not([hidden]) ~ :not([hidden]),
+.admin-console.admin-dark .divide-cream-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.admin-console.admin-dark [class*="text-purple-950"],
+.admin-console.admin-dark [class*="text-purple-900"] {
+  color: #fdf9f1 !important;
+}
+
+.admin-console.admin-dark [class*="text-purple-800"],
+.admin-console.admin-dark [class*="text-purple-700"] {
+  color: #e6b49e !important;
+}
+
+.admin-console.admin-dark [class*="text-lavender-"],
+.admin-console.admin-dark [class*="text-ink-900"] {
+  color: #afc9d3 !important;
+}
+
+.admin-console.admin-dark input,
+.admin-console.admin-dark select,
+.admin-console.admin-dark textarea {
+  background-color: #062b3e !important;
+  color: #fdf9f1 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.admin-console.admin-dark input::placeholder,
+.admin-console.admin-dark textarea::placeholder {
+  color: rgba(175, 201, 211, 0.5) !important;
+}
+
+.admin-console.admin-dark .bg-sage-50 {
+  background-color: rgba(22, 163, 74, 0.16) !important;
+  border-color: rgba(22, 163, 74, 0.35) !important;
+  color: #86efac !important;
+}
+
+.admin-console.admin-dark .bg-rose-50 {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+  border-color: rgba(225, 29, 72, 0.35) !important;
+  color: #fda4af !important;
+}
+
+.admin-console.admin-dark [class*="text-rose-700"] {
+  color: #fda4af !important;
+}
+
+.admin-console.admin-dark [class*="text-sage-800"],
+.admin-console.admin-dark [class*="text-sage-700"] {
+  color: #86efac !important;
+}
+
+.admin-console.admin-dark .bg-lavender-100,
+.admin-console.admin-dark .bg-lavender-200 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.admin-console.admin-dark .bg-lavender-600,
+.admin-console.admin-dark .bg-lavender-700 {
+  background-color: #3c4a4f !important;
+  color: #ffffff !important;
+}
+
+.admin-console.admin-dark .bg-purple-700,
+.admin-console.admin-dark .bg-purple-900 {
+  background-color: #a0401d !important;
+  color: #ffffff !important;
+}
+
+.admin-console.admin-dark .shadow-card {
+  box-shadow: none;
+}
+
+.admin-console.admin-dark table thead {
+  color: #afc9d3 !important;
+}
+
+/* Admin console: light (day) theme */
+.admin-console.admin-light {
+  background-color: #fdf9f1;
+  color: #042436;
+}
+
+.admin-light .bg-ink-950 {
+  background-color: #fdf9f1 !important;
+}
+
+.admin-light .bg-ink-900 {
+  background-color: #ffffff !important;
+}
+
+.admin-light .text-sand-50 {
+  color: #042436 !important;
+}
+
+.admin-light [class*="text-ink-200"] {
+  color: #5a6065 !important;
+}
+
+.admin-light [class*="border-white/"] {
+  border-color: rgba(4, 36, 54, 0.12) !important;
+}
+
+.admin-light [class~="bg-white/10"] {
+  background-color: rgba(160, 64, 29, 0.12) !important;
+}
+
+.admin-light .hover\:bg-white\/5:hover {
+  background-color: rgba(4, 36, 54, 0.05) !important;
+}
+
+.admin-light .hover\:text-sand-50:hover {
+  color: #042436 !important;
+}
+
+.admin-light [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(4, 36, 54, 0.08) !important;
+}
+
+.admin-light input[type="search"] {
+  background-color: #ffffff !important;
+  color: #042436 !important;
+}
+
+.admin-light input[type="search"]::placeholder {
+  color: rgba(90, 96, 101, 0.55) !important;
 }

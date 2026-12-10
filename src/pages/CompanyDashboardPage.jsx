@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
 import { PAGE_CONTAINER } from '../utils/layout';
+import { compressImage, isOversizedDataUrl } from '../utils/image';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '', ...props }) => (
@@ -69,6 +70,8 @@ export default function CompanyDashboardPage() {
   const [customCategory, setCustomCategory] = useState('');
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
+  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwdBusy, setPwdBusy] = useState(false);
 
   async function loadAll() {
     try {
@@ -91,17 +94,60 @@ export default function CompanyDashboardPage() {
   }
 
   useEffect(() => {
-    document.title = 'Company Dashboard — Gujranwala Software House Association';
+    document.title = 'Dashboard — Gujranwala Software House Association';
     loadAll();
   }, []);
 
   async function saveProfile(e) {
     e.preventDefault(); setMsg({ type: '', text: '' });
     try {
-      const res = await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(company) });
+      // Keep inline team photos small so the company document stays lightweight.
+      const members = company.teamMembers || [];
+      let changed = false;
+      const nextMembers = [];
+      for (const member of members) {
+        if (isOversizedDataUrl(member.photoUrl)) {
+          try {
+            const small = await compressImage(member.photoUrl);
+            if (small !== member.photoUrl) {
+              nextMembers.push({ ...member, photoUrl: small });
+              changed = true;
+              continue;
+            }
+          } catch { /* keep the original if it cannot be decoded */ }
+        }
+        nextMembers.push(member);
+      }
+      const payload = changed ? { ...company, teamMembers: nextMembers } : company;
+      const res = await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(payload) });
       setCompany(res.company);
       setMsg({ type: 'success', text: res.message });
     } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    if (pwdForm.newPassword.length < 8) {
+      setMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setPwdBusy(true);
+    try {
+      const res = await apiFetch('/auth/change-password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword: pwdForm.currentPassword, newPassword: pwdForm.newPassword })
+      });
+      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setPwdBusy(false);
+    }
   }
 
   async function uploadLogoImage(e) {
@@ -270,21 +316,79 @@ export default function CompanyDashboardPage() {
     setTab('profile');
   }
 
+  const changePasswordCard = (
+    <Card className="p-6 mt-5 md:col-span-2">
+      <h2 className="font-semibold text-purple-950 mb-1">Change Password</h2>
+      <p className="text-xs text-lavender-700 mb-4">Update the password used to sign in to your GSHA account.</p>
+      <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current Password</label>
+          <input type="password" required autoComplete="current-password" className={InputCls}
+            value={pwdForm.currentPassword}
+            onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">New Password</label>
+          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+            value={pwdForm.newPassword}
+            onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm New Password</label>
+          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+            value={pwdForm.confirmPassword}
+            onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} />
+        </div>
+        <div className="sm:col-span-3">
+          <Btn type="submit" variant="primary" disabled={pwdBusy}>
+            {pwdBusy ? 'Updating…' : 'Update Password'}
+          </Btn>
+        </div>
+      </form>
+    </Card>
+  );
+
   return (
     <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       {/* Page header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
-          <SectionTitle>Company dashboard</SectionTitle>
+          <SectionTitle>Dashboard</SectionTitle>
           <h1 className="text-2xl font-semibold text-purple-950">{company.name}</h1>
           <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-medium">
             <span className={`px-2.5 py-0.5 rounded-full bg-cream-100 border border-cream-200 capitalize ${statusColors[company.listingStatus] || 'text-purple-800'}`}>
               {company.listingStatus === 'pending_review' ? 'Pending review' : company.listingStatus.replace(/_/g, ' ')}
             </span>
             <VerificationBadge level={company.verificationLevel} />
-            <span className="text-lavender-700">
-              Membership: {company.membershipStatus}
-            </span>
+            {company.membershipStatus === 'non_member' ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Pending Review</span>
+            ) : (
+              <span className="text-lavender-700 capitalize">
+                Membership: {String(company.membershipStatus || 'member').replace(/_/g, ' ')}
+              </span>
+            )}
+          </div>
+          <div className="mt-3 w-full max-w-xs">
+            <div className="flex items-center justify-between text-[11px] font-medium text-lavender-700 mb-1">
+              <span>Profile completion</span>
+              <span className="tabular-nums">{profilePercent}%</span>
+            </div>
+            <div
+              className="flex gap-1"
+              role="progressbar"
+              aria-label="Profile completion"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={profilePercent}
+            >
+              {profileTasks.map((task) => (
+                <div
+                  key={task.id}
+                  title={`${task.label}: ${task.done ? 'completed' : 'not completed'}`}
+                  className={`h-1.5 flex-1 rounded-full transition-colors ${task.done ? 'bg-rust-700' : 'bg-cream-200'}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
         {onboardingSkipped && completedTasks < profileTasks.length && (
@@ -368,9 +472,34 @@ export default function CompanyDashboardPage() {
         </div>
       )}
 
+      {/* Mobile tab navigation: the sidebar is desktop-only */}
+      <div className="lg:hidden sticky top-[4.5rem] z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 mb-4 bg-cream-50/95 backdrop-blur border-b border-cream-200">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          {tabs.map(({ id, label, Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
+                  active
+                    ? 'bg-ink-900 text-sand-50 border-ink-900 shadow-sm'
+                    : 'bg-white text-purple-950 border-cream-200 hover:border-lavender-400'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-sand-50' : 'text-sage-600'}`} />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Sidebar + Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-3">
+        <aside className="hidden lg:block lg:col-span-3">
           <Card className="p-2 space-y-1">
             {tabs.map(({ id, label, Icon }) => {
               const active = tab === id;
@@ -394,43 +523,50 @@ export default function CompanyDashboardPage() {
               );
             })}
 
-            <div className="pt-3 mt-2 border-t border-cream-200 px-2 pb-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-600 px-1.5 mb-1.5">
-                Profile Sections
-              </div>
-              <div className="space-y-0.5">
-                {[
-                  { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
-                  { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSizeBand || company.teamMembers?.length) },
-                  { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
-                  { id: 'sec-locations', label: 'Locations', done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city) },
-                  { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
-                  { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
-                  { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
-                  { id: 'sec-industries', label: 'Industries', done: Boolean(company.industries?.length) },
-                  { id: 'sec-project-client', label: 'Clients', done: Boolean(company.clientTypes?.length) },
-                  { id: 'sec-project-client', label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
-                ].map((sec) => (
-                  <button
-                    key={sec.label}
-                    type="button"
-                    onClick={() => {
-                      setTab('profile');
-                      setTimeout(() => {
-                        document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }, 60);
-                    }}
-                    className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${sec.done ? 'text-sage-600' : 'text-lavender-300'}`} />
-                      <span className="truncate">{sec.label}</span>
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
-                  </button>
-                ))}
-              </div>
-            </div>
+            {(() => {
+              const doneSections = [
+                { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
+                { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSizeBand || company.teamMembers?.length) },
+                { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
+                { id: 'sec-locations', label: 'Locations', done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city) },
+                { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
+                { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
+                { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
+                { id: 'sec-industries', label: 'Industries', done: Boolean(company.industries?.length) },
+                { id: 'sec-project-client', label: 'Clients', done: Boolean(company.clientTypes?.length) },
+                { id: 'sec-project-client', label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
+              ].filter((sec) => sec.done);
+
+              if (!doneSections.length) return null;
+              return (
+                <div className="pt-3 mt-2 border-t border-cream-200 px-2 pb-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-600 px-1.5 mb-1.5">
+                    Profile Sections
+                  </div>
+                  <div className="space-y-0.5">
+                    {doneSections.map((sec) => (
+                      <button
+                        key={sec.label}
+                        type="button"
+                        onClick={() => {
+                          setTab('profile');
+                          setTimeout(() => {
+                            document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }, 60);
+                        }}
+                        className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-sage-600" />
+                          <span className="truncate">{sec.label}</span>
+                        </span>
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </Card>
         </aside>
 
@@ -438,8 +574,9 @@ export default function CompanyDashboardPage() {
 
       {/* ── TAB: PROFILE ── */}
       {tab === 'profile' && (
+        <>
         <form onSubmit={saveProfile} className="space-y-5">
-          <Card className="p-6">
+          <Card className="p-6 max-w-2xl">
             <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               <label className="relative w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
@@ -472,13 +609,19 @@ export default function CompanyDashboardPage() {
           </Card>
 
           <Card id="sec-company-info" className="p-6 scroll-mt-24">
-            <h2 className="font-semibold text-purple-950 mb-5">Basic Information</h2>
+            <h2 className="font-semibold text-purple-950 mb-5">Key details</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               {[['name','Company Name'],['tagline','Tagline'],['website','Website URL'],['phone','Phone'],['whatsapp','WhatsApp (digits + country code)']].map(([key, label]) => (
                 <div key={key}>
                   <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
                   <input type="text" className={InputCls} value={company[key] || ''}
-                    onChange={e => setCompany({ ...company, [key]: e.target.value })} maxlength={key === 'tagline' ? 120 : undefined} />
+                    onChange={e => setCompany({ ...company, [key]: e.target.value })} maxLength={key === 'tagline' ? 120 : undefined} />
+                  {key === 'tagline' && (
+                    <div className="flex items-center justify-between text-[11px] text-lavender-500 mt-1">
+                      <span>Maximum 120 characters</span>
+                      <span className="tabular-nums">{(company.tagline || '').length}/120</span>
+                    </div>
+                  )}
                 </div>
               ))}
               <div>
@@ -534,7 +677,7 @@ export default function CompanyDashboardPage() {
               </div>
             </div>
             <div className="mt-4">
-              <label className="block text-xs font-medium text-lavender-700 mb-1.5">Company Description</label>
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">Description</label>
               <textarea rows={4} className={InputCls} value={company.description || ''}
                 onChange={e => setCompany({ ...company, description: e.target.value })} />
             </div>
@@ -558,7 +701,7 @@ export default function CompanyDashboardPage() {
                     }}
                     className={`tag border transition-colors ${
                       active
-                        ? 'bg-ink-900 text-sand-50 border-ink-900'
+                        ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
                         : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
                     }`}
                   >
@@ -578,7 +721,7 @@ export default function CompanyDashboardPage() {
                   <button type="button" key={tech} onClick={() => {
                     const next = active ? company.technologies.filter(t => t !== tech) : [...(company.technologies||[]), tech];
                     setCompany({ ...company, technologies: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-purple-900 text-cream-50 border-purple-900 dark:tag-bg-cream-900 dark:text-cream-950' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400 dark:border-lavender-500 dark:text-purple-400'}`}>
+                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
                     {tech}
                   </button>
                 );
@@ -620,7 +763,7 @@ export default function CompanyDashboardPage() {
                   <button type="button" key={ind} onClick={() => {
                     const next = active ? company.industries.filter(i => i !== ind) : [...(company.industries||[]), ind];
                     setCompany({ ...company, industries: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-ink-900 text-sand-50 border-ink-900' : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'}`}>
+                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'}`}>
                     {ind}
                   </button>
                 );
@@ -794,7 +937,14 @@ export default function CompanyDashboardPage() {
                     return;
                   }
                   const reader = new FileReader();
-                  reader.onload = () => updateMember({ photoUrl: String(reader.result || '') });
+                  reader.onload = async () => {
+                    const raw = String(reader.result || '');
+                    try {
+                      updateMember({ photoUrl: await compressImage(raw) });
+                    } catch {
+                      updateMember({ photoUrl: raw });
+                    }
+                  };
                   reader.readAsDataURL(file);
                 };
 
@@ -1076,6 +1226,9 @@ export default function CompanyDashboardPage() {
 
           <Btn type="submit" variant="primary">Save Profile Changes</Btn>
         </form>
+
+        {changePasswordCard}
+        </>
       )}
 
       {/* ── TAB: PRODUCTS ── */}
@@ -1299,6 +1452,8 @@ export default function CompanyDashboardPage() {
               </Btn>
             </div>
           </Card>
+
+          {changePasswordCard}
         </div>
       )}
 

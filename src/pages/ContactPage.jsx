@@ -39,7 +39,7 @@ export default function ContactPage() {
           className="absolute inset-0 pointer-events-none"
           style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
         />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">Secretariat &amp; Support</div>
           <h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight mb-2">Contact GSHA</h1>
           <p className="text-sm sm:text-base text-sand-200/80 max-w-2xl">
@@ -48,7 +48,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Info cards */}

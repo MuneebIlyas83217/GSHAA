@@ -2,18 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import {
-  MapPin, Globe, Phone, Mail, MessageCircle, Calendar, Users,
-  Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft
+  Globe, Phone, Mail, Calendar, Users, MapPin,
+  Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft, ArrowRight
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
 import VerificationBadge from '../components/VerificationBadge';
+import CompanyCard from '../components/CompanyCard';
 import { useAuth } from '../context/useAuth';
+import WhatsAppIcon from '../components/WhatsAppIcon';
+import { PAGE_CONTAINER } from '../utils/layout';
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [similarCompanies, setSimilarCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -51,10 +55,24 @@ export default function CompanyProfilePage() {
 
   useEffect(() => {
     setLoading(true);
+    setData(null);
+    setError('');
     apiFetch(`/companies/${slug}`)
       .then(d => {
         setData(d);
         document.title = `${d.company.name} — GSHA Gujranwala Directory`;
+        // Team photos are large inline images; load them after the page is usable.
+        apiFetch(`/companies/${slug}/team-photos`)
+          .then(photos => {
+            setData(prev => {
+              if (!prev) return prev;
+              const teamMembers = (prev.company.teamMembers || []).map((m, i) => (
+                photos.photos?.[i] ? { ...m, photoUrl: photos.photos[i] } : m
+              ));
+              return { ...prev, company: { ...prev.company, teamMembers } };
+            });
+          })
+          .catch(() => {});
         apiFetch('/companies?limit=6')
           .then(res => setSimilarCompanies((res.companies || []).filter(c => c._id !== d.company._id).slice(0, 4)))
           .catch(() => {});
@@ -108,10 +126,10 @@ export default function CompanyProfilePage() {
   }
 
   if (loading) return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
+    <div className={`${PAGE_CONTAINER} py-10`}>
       <div className="skeleton h-48 rounded-2xl mb-5" />
-      <div className="grid grid-cols-3 gap-5">
-        <div className="col-span-2 space-y-5"><div className="skeleton h-40 rounded-2xl" /><div className="skeleton h-56 rounded-2xl" /></div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 space-y-5"><div className="skeleton h-40 rounded-2xl" /><div className="skeleton h-56 rounded-2xl" /></div>
         <div className="skeleton h-96 rounded-2xl" />
       </div>
     </div>
@@ -136,7 +154,7 @@ export default function CompanyProfilePage() {
   const InputCls = "w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
 
       {/* Breadcrumb */}
@@ -147,51 +165,74 @@ export default function CompanyProfilePage() {
       </div>
 
       {/* Header card */}
-      <div className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-card">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-2xl flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="bg-white border border-cream-200 rounded-2xl p-5 sm:p-8 mb-6 shadow-card text-left">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-6">
+          <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+            {/* Logo */}
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden">
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-2xl" />
               ) : null}
               <span style={{ display: company.logoUrl ? 'none' : 'inline' }}>{company.name.slice(0,2).toUpperCase()}</span>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-purple-950 mb-1.5">{company.name}</h1>
-              <p className="text-lavender-700 text-sm mb-3">{company.tagline}</p>
-              <div className="flex flex-wrap items-center gap-3 mb-3">
+
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-semibold text-purple-950 break-words">{company.name}</h1>
+              {(fullAddress || locationLabel) && (
+                <div className="flex items-center gap-1.5 text-xs sm:text-sm text-lavender-700 mt-1 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.5} />
+                  <span className="truncate">{fullAddress || locationLabel}</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5 text-xs text-lavender-700 font-medium">
                 <VerificationBadge level={company.verificationLevel} />
                 {company.membershipStatus === 'member' && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-900">
+                  <span className="inline-flex items-center gap-1.5 text-ink-900">
                     <span className="w-1.5 h-1.5 rounded-full bg-ink-900 shrink-0" />
                     GSHA Member
                   </span>
                 )}
+                {company.membershipStatus === 'non_member' && (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-cream-50 border border-cream-200 text-purple-900 text-xs px-2 py-1">
+                    Pending Review
+                  </span>
+                )}
+                {company.teamSizeBand && (
+                  <span className="inline-flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> {company.teamSizeBand} employees
+                  </span>
+                )}
+                {company.foundingYear && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} /> Business Since {company.foundingYear}
+                  </span>
+                )}
               </div>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-lavender-700 font-medium">
-                {company.locations?.[0]?.address && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{company.locations[0].address}</span>}
-                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{company.teamSizeBand} employees</span>
-                {company.foundingYear && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Est. {company.foundingYear}</span>}
-              </div>
+
+              {company.tagline && (
+                <p className="mt-2 text-sm sm:text-lg font-medium text-purple-900/80 break-words">{company.tagline}</p>
+              )}
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
             {company.website && (
               <a href={company.website.startsWith('http')?company.website:`https://${company.website}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors">
-                <Globe className="w-4 h-4 text-lavender-600" /> Website
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors whitespace-nowrap">
+                <Globe className="w-4 h-4 text-lavender-600 shrink-0" /> Website
               </a>
             )}
             {company.whatsapp && (
               <a href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-xl text-sm font-bold transition-colors">
-                <MessageCircle className="w-4 h-4" /> WhatsApp Chat
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                <span>WhatsApp</span>
               </a>
             )}
-            <button onClick={() => setShowReport(true)}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors">
-              <Flag className="w-3.5 h-3.5" /> Report
+            <button onClick={() => setShowReport(true)} aria-label="Report listing"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors whitespace-nowrap">
+              <Flag className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">Report</span>
             </button>
           </div>
         </div>
@@ -204,7 +245,7 @@ export default function CompanyProfilePage() {
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-3">About {company.name}</h2>
             <p className="text-sm text-purple-900/85 leading-relaxed whitespace-pre-line mb-5">{company.description}</p>
-            <div className="grid grid-cols-2 gap-4 pt-5 border-t border-cream-100 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 border-t border-cream-100 text-sm">
               <div>
                 <div className="text-xs font-medium text-lavender-600 mb-1">Languages</div>
                 <div className="text-purple-900">{company.languages?.join(', ') || 'English, Urdu'}</div>
@@ -277,6 +318,95 @@ export default function CompanyProfilePage() {
               </div>
             </div>
           </section>
+          {company.teamMembers?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {company.teamMembers.map((member, idx) => {
+                  const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
+                  return (
+                    <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            fullName.slice(0, 2).toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
+                          {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
+                        </div>
+                      </div>
+                      {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
+                      {member.favoriteProject && (
+                        <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
+                          Favorite project: {member.favoriteProject}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {company.portfolio?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {company.portfolio.map((item, idx) => (
+                  <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="font-semibold text-purple-950">{item.title}</div>
+                    {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
+                    {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
+                        View Project →
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {company.awards?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Awards</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {company.awards.map((aw, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="font-semibold text-purple-950 text-sm">{aw.title}</div>
+                    <div className="text-xs text-lavender-700 mt-1">
+                      {[aw.issuer, aw.year].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {company.reviews?.length > 0 && (
+            <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-purple-950 mb-4">Reviews</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {company.reviews.map((rev, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div>
+                        <div className="font-semibold text-purple-950 text-sm">{rev.author || 'Verified Client'}</div>
+                        {rev.role && <div className="text-xs text-lavender-700">{rev.role}</div>}
+                      </div>
+                      <span className="text-xs font-bold text-rust-700">{rev.rating || 5} ★</span>
+                    </div>
+                    <p className="text-sm text-purple-900 leading-relaxed">{rev.comment}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sidebar */}
@@ -365,11 +495,28 @@ export default function CompanyProfilePage() {
           {/* Contact */}
           <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card text-sm space-y-2.5">
             <div className="text-xs font-medium text-lavender-600 mb-2">Contact Details</div>
-            {company.email && <div className="flex items-center gap-2 text-purple-900"><Mail className="w-4 h-4 text-lavender-600 shrink-0" />{company.email}</div>}
-            {company.phone && <div className="flex items-center gap-2 text-purple-900"><Phone className="w-4 h-4 text-lavender-600 shrink-0" />{company.phone}</div>}
+            {company.email && <div className="flex items-center gap-2 text-purple-900 min-w-0"><Mail className="w-4 h-4 text-lavender-600 shrink-0" /><span className="break-all">{company.email}</span></div>}
+            {company.phone && <div className="flex items-center gap-2 text-purple-900 min-w-0"><Phone className="w-4 h-4 text-lavender-600 shrink-0" /><span className="break-all">{company.phone}</span></div>}
           </div>
         </div>
       </div>
+
+      {/* Similar Businesses */}
+      {similarCompanies.length > 0 && (
+        <div className="mt-10 bg-white border border-cream-200 rounded-2xl p-5 sm:p-6 shadow-card">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="text-lg font-semibold text-purple-950">Similar Businesses</h2>
+            <Link to="/directory" className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800">
+              View all <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+            {similarCompanies.map((sc) => (
+              <CompanyCard key={sc._id} company={sc} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Report Modal */}
       {showReport && createPortal(

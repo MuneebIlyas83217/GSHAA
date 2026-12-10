@@ -3,6 +3,7 @@ import { apiFetch, getToken, setToken } from '../utils/api';
 import { AuthContext } from './useAuth';
 
 const GUEST_SHORTLIST_KEY = 'gsha_guest_shortlist';
+let guestMergePromise = null;
 
 function readGuestShortlist() {
   try {
@@ -19,6 +20,36 @@ export function AuthProvider({ children }) {
   const [guestShortlist, setGuestShortlist] = useState(readGuestShortlist);
   const [loading, setLoading] = useState(true);
 
+  // The shortlist endpoint toggles, so the merge must run exactly once even when
+  // React StrictMode double-invokes effects in development.
+  const mergeGuestShortlist = (userData) => {
+    if (!guestMergePromise) {
+      guestMergePromise = (async () => {
+        const guest = readGuestShortlist();
+        if (!guest.length) return userData;
+
+        let shortlist = userData.shortlist || [];
+        const existing = new Set(shortlist.map(String));
+        for (const id of guest) {
+          if (existing.has(String(id))) continue;
+          try {
+            const data = await apiFetch(`/auth/shortlist/${id}`, { method: 'POST' });
+            shortlist = data.shortlist;
+            existing.add(String(id));
+          } catch {
+            // Keep the guest list so the merge can be retried on the next sign-in.
+            return userData;
+          }
+        }
+
+        localStorage.removeItem(GUEST_SHORTLIST_KEY);
+        setGuestShortlist([]);
+        return { ...userData, shortlist };
+      })().finally(() => { guestMergePromise = null; });
+    }
+    return guestMergePromise;
+  };
+
   async function refreshMe() {
     if (!getToken()) {
       setUser(null);
@@ -28,7 +59,8 @@ export function AuthProvider({ children }) {
     }
     try {
       const data = await apiFetch('/auth/me');
-      setUser(data.user);
+      const mergedUser = await mergeGuestShortlist(data.user);
+      setUser(mergedUser);
       setCompany(data.company);
     } catch {
       setToken(null);

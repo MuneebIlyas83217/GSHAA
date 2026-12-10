@@ -66,7 +66,7 @@ export default function FaqPage() {
 					className="absolute inset-0 pointer-events-none"
 					style={{ background: 'linear-gradient(120deg, rgba(4,36,54,0.92) 0%, rgba(4,36,54,0.78) 100%)' }}
 				/>
-				<div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+				<div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
 					<div className="text-xs font-semibold uppercase tracking-wider text-rust-300 mb-2">Help &amp; Information</div>
 					<h1 className="font-display text-3xl sm:text-4xl font-medium text-sand-50 tracking-tight">
 						Frequently Asked Questions
@@ -77,7 +77,7 @@ export default function FaqPage() {
 				</div>
 			</section>
 
-			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+			<div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
 				<div className="bg-white border border-sand-200 rounded-2xl divide-y divide-cream-200 shadow-card">
 					{GSHA_FAQS.map((item, idx) => (
