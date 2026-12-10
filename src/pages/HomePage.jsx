@@ -171,7 +171,7 @@ export default function HomePage() {
             </div>
 
             {/* Right: Live Directory Record Preview (3D animated, compact, hidden on mobile) */}
-            <div className="hidden lg:block lg:col-span-5 hero-3d-stage">
+            {/* <div className="hidden lg:block lg:col-span-5 hero-3d-stage">
               <div
                 onMouseMove={handleCardMove}
                 onMouseLeave={handleCardLeave}
@@ -268,7 +268,7 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
-            </div>
+            </div> */}
 
           </div>
         </div>
