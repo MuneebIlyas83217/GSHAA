@@ -333,6 +333,16 @@ export default function Navbar() {
                             <span>Admin & Governance</span>
                           </Link>
                         )}
+                        {user.companyId && (
+                          <Link
+                            to="/login?type=buyer"
+                            onClick={() => setOpenDropdown(null)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-sm text-purple-950 hover:bg-cream-50"
+                          >
+                            <UserCheck className="w-4 h-4 text-lavender-700" />
+                            <span>Switch to Buyer</span>
+                          </Link>
+                        )}
                         <Link
                           to="/shortlist"
                           onClick={() => setOpenDropdown(null)}

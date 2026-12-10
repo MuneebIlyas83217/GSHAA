@@ -834,7 +834,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('buyer')}
-          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-cream-50 text-ink-900 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm looking for one
@@ -842,7 +842,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('company')}
-          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-cream-50 text-ink-900 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm a software house
