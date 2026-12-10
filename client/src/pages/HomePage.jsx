@@ -138,7 +138,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-sand-200/85 text-sm sm:text-lg max-w-xl mb-6 sm:mb-8 leading-relaxed">
-                Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed and free in Year 1.
+                Vetted local engineering studios, transparent verification, and direct buyer inquiries — community-governed.
               </p>
 
               {/* Unified Search bar */}
@@ -418,7 +418,7 @@ export default function HomePage() {
                   Is your software house based in Gujranwala?
                 </h3>
                 <p className="text-sand-200/80 text-sm leading-relaxed">
-                  Get verified, list your services and software products for free in Year 1, and start receiving direct buyer inquiries from local and international clients.
+                  Get verified, list your services and software products, and start receiving direct buyer inquiries from local and international clients.
                 </p>
               </div>
               <div className="shrink-0">

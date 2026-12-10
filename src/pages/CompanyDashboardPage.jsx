@@ -251,7 +251,7 @@ export default function CompanyDashboardPage() {
     { id: 'tagline',  label: 'Tagline',   done: Boolean(company.tagline?.trim()) },
     { id: 'logo',     label: 'Logo',      done: Boolean(company.logoUrl?.trim()) },
     { id: 'services', label: 'Services',  done: Boolean(company.services?.length > 0) },
-    { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSize?.trim()) },
+    { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSizeBand?.trim()) },
     { id: 'location', label: 'Location',  done: Boolean(company.address?.trim() || company.city?.trim()) },
   ];
   const completedTasks = profileTasks.filter(t => t.done).length;
@@ -394,7 +394,7 @@ export default function CompanyDashboardPage() {
               <div className="space-y-0.5">
                 {[
                   { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
-                  { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSize || company.teamMembers?.length) },
+                  { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSizeBand || company.teamMembers?.length) },
                   { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
                   { id: 'sec-company-info', label: 'Locations', done: Boolean(company.address || company.city) },
                   { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
@@ -675,7 +675,7 @@ export default function CompanyDashboardPage() {
                   onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), facebook: e.target.value } })}
                 />
               </div>
-              <div>
+              {/* <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Customized URL / UTM Tracking</label>
                 <input
                   type="text"
@@ -684,8 +684,8 @@ export default function CompanyDashboardPage() {
                   value={company.utmTracking || ''}
                   onChange={(e) => setCompany({ ...company, utmTracking: e.target.value })}
                 />
-              </div>
-              <div>
+              </div> */}
+              {/* <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Diversity Recognitions</label>
                 <input
                   type="text"
@@ -694,7 +694,7 @@ export default function CompanyDashboardPage() {
                   value={company.diversityRecognition || ''}
                   onChange={(e) => setCompany({ ...company, diversityRecognition: e.target.value })}
                 />
-              </div>
+              </div> */}
             </div>
           </Card>
 
@@ -1220,7 +1220,7 @@ export default function CompanyDashboardPage() {
           </form>
 
           <Card className="p-6 space-y-4">
-            <h2 className="font-semibold text-purple-950 text-sm">Reports & Takedown Appeals</h2>
+            <h2 className="font-semibold text-purple-950 text-sm">Reports &amp; Takedown Appeals</h2>
             {reports.length === 0 ? (
               <p className="text-xs text-lavender-700">No reports or takedowns against your listing.</p>
             ) : (
@@ -1238,8 +1238,8 @@ export default function CompanyDashboardPage() {
                     </button>
                   )}
                 </div>
-              ))
-            )}
+              )))
+            }
           </Card>
         </div>
       )}
@@ -1407,8 +1407,8 @@ export default function CompanyDashboardPage() {
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </Card>
-              ))
-            )}
+              )))
+            }
           </div>
         </div>
       )}

@@ -511,7 +511,7 @@ GSHA provides four transparent verification levels so local and international bu
 - **Software & IT Focus**: The company must primarily provide software development, IT services, SaaS/software products, UI/UX, QA, or digital engineering.
 - **Based in Gujranwala**: The company must maintain an active office or engineering team in Gujranwala, Pakistan.
 - **Authentic Identity**: Companies must use a verifiable business email, active website, and accurate contact details.
-- **No Paid Placement**: Listings are community-funded and free in Year 1.`,
+- **No Paid Placement**: Listings are community-funded with no paid placement.`,
   },
   {
     slug: 'terms',

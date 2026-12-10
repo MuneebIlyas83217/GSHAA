@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
   Scale,
-  BadgeCheck,
   Mail,
   Phone,
   MapPin,
@@ -157,11 +156,11 @@ export default function Footer() {
           {/* Mobile Contact */}
           <div className="space-y-2 pt-2">
             <a href='https://maps.app.goo.gl/PRKV76dhQLZcrUkv8' >
-             <div className="flex items-center gap-2 text-sand-300">
+              <div className="flex items-center gap-2 text-sand-300">
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
               </div>
-          </a>
+            </a>
             <a
               href="mailto:info@gsha.pk"
               className="flex items-center gap-2.5 min-h-[44px] text-sm text-sand-200 hover:text-white"
@@ -169,7 +168,7 @@ export default function Footer() {
               <Mail className="w-4 h-4 text-sand-300 shrink-0" />
               <span>hello@gsha.pk</span>
             </a>
-              <a
+            <a
               href="https://wa.me/+923111122144"
               target="_blank"
               rel="noopener noreferrer"
@@ -208,10 +207,6 @@ export default function Footer() {
               <li className="flex items-center gap-2">
                 <Scale className="w-4 h-4 text-sand-300 shrink-0" />
                 <span>Equal listings. No paid placement.</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <BadgeCheck className="w-4 h-4 text-sand-300 shrink-0" />
-                <span>Free for founding members</span>
               </li>
             </ul>
           </div>
@@ -270,7 +265,7 @@ export default function Footer() {
             </div>
 
             <div className="space-y-1.5 text-xs text-sand-200">
-             <div className="flex items-center gap-2 text-sand-300">
+              <div className="flex items-center gap-2 text-sand-300">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span>Ali Center, Mumtaz Market, Gujranwala, Punjab, Pakistan</span>
               </div>
@@ -282,7 +277,7 @@ export default function Footer() {
                 <Phone className="w-3.5 h-3.5 text-sand-300 shrink-0" />
                 <span>+923 111 122 144</span>
               </a>
-             
+
             </div>
 
             <div className="flex items-center gap-3 mt-3">
@@ -330,11 +325,11 @@ export default function Footer() {
         {/* Bottom Legal Bar */}
         <div className="pt-6 mt-8 md:mt-0 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sand-200">
           <div className="flex flex-wrap items-center gap-2 order-1 sm:order-2">
-            <Link to="/page/terms" className="hover:text-white underline-offset-2 hover:underline">Terms</Link>
+            <Link to="/page/terms" className="hover:text-white  ">Terms</Link>
             <span aria-hidden="true">·</span>
-            <Link to="/page/privacy" className="hover:text-white underline-offset-2 hover:underline">Privacy</Link>
+            <Link to="/page/privacy" className="hover:text-white  ">Privacy</Link>
             <span aria-hidden="true">·</span>
-            <Link to="/page/review-policy" className="hover:text-white underline-offset-2 hover:underline">Verification policy</Link>
+            <Link to="/page/review-policy" className="hover:text-white  ">Verification policy</Link>
           </div>
           <span className="order-2 sm:order-1 text-center sm:text-left">
             © {year} Gujranwala Software House Association

@@ -657,8 +657,8 @@ export function RegisterCompanyPage() {
             <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({...form, consentGiven: e.target.checked})} className="mt-0.5 accent-purple-700" />
             <span>
               I consent to GSHA storing and displaying our listing per the{' '}
-              <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
-              <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
+              <Link to="/page/terms" className="text-purple-700 ">Terms</Link> &{' '}
+              <Link to="/page/privacy" className="text-purple-700 ">Privacy Policy</Link>.
             </span>
           </label>
 

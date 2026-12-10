@@ -78,7 +78,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-sand-300/75 mb-4">Join GSHA</div>
             <p className="text-xs text-sand-200/80 leading-relaxed mb-4">
-              Software house based in Gujranwala? Get listed and start receiving buyer inquiries — free in Year 1.
+              Software house based in Gujranwala? Get listed and start receiving buyer inquiries.
             </p>
             <Link
               to="/register-company"
@@ -92,7 +92,6 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-sand-300/70">
           <span>© {new Date().getFullYear()} Gujranwala Software Houses Association · GSHA.pk</span>
-          <span className="hidden sm:block">Free community-funded listing — Year 1</span>
         </div>
       </div>
     </footer>

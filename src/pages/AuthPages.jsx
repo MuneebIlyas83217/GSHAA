@@ -4,6 +4,7 @@ import { ShieldCheck, KeyRound, Building2, UserCheck, Eye, EyeOff, MailCheck, Re
 import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
 import { useAuth } from '../context/useAuth';
+import OtpTimer, { useOtpCountdown, OTP_EXPIRY_SECONDS } from '../components/OtpTimer';
 
 const COMPANY_DEMO_ACCOUNTS = [
   { label: 'Company User', email: 'nadeem@techmentor.pk' },
@@ -137,7 +138,7 @@ function FormCard({ title, subtitle, children, maxWidth = 'max-w-md' }) {
   );
 }
 
-function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo }) {
+function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLabel, redirectTo }) {
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
@@ -147,11 +148,19 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
   const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [expiresAt, setExpiresAt] = useState(
+    initialExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString()
+  );
+  const { expired, clock } = useOtpCountdown(expiresAt);
 
   const otp = digits.join('');
 
   async function verifyCode(code) {
     if (loading || code.length !== 6) return;
+    if (expired) {
+      setError('This OTP has expired. Please request a new code.');
+      return;
+    }
     setError('');
     setInfo('');
     setLoading(true);
@@ -216,6 +225,7 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
   }
 
   async function handleResend() {
+    if (resending || !expired) return;
     setError('');
     setInfo('');
     setResending(true);
@@ -226,6 +236,9 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
       });
       setInfo(res.message);
       toast.success(res.message);
+      setExpiresAt(res.otpExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString());
+      setDigits(['', '', '', '', '', '']);
+      inputRefs.current[0]?.focus();
       if (res.devOtp) setDevOtp(res.devOtp);
     } catch (err) {
       setError(err.message);
@@ -243,6 +256,11 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
     >
       {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl mb-4 font-medium">{error}</div>}
       {info && <div className="p-3 bg-sage-50 border border-sage-200 text-sage-800 text-xs rounded-xl mb-4 font-medium">{info}</div>}
+      {devOtp && (
+        <div className="p-3 bg-cream-50 border border-cream-200 text-ink-900 text-xs rounded-xl mb-4">
+          SMTP not configured in dev — use OTP: <code className="font-mono font-bold bg-white px-1.5 py-0.5 rounded">{devOtp}</code>
+        </div>
+      )}
   
       <form onSubmit={handleVerify} className="space-y-4">
         <div>
@@ -263,14 +281,15 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
               />
             ))}
           </div>
+          <OtpTimer expiresAt={expiresAt} />
         </div>
 
         <button
           type="submit"
-          disabled={loading || otp.length !== 6}
+          disabled={loading || expired || otp.length !== 6}
           className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
         >
-          {loading ? 'Verifying…' : 'Verify OTP & Continue'}
+          {loading ? 'Verifying…' : expired ? 'OTP Expired' : 'Verify OTP & Continue'}
         </button>
       </form>
 
@@ -279,11 +298,11 @@ function OtpVerificationStep({ email, initialDevOtp, accountLabel, redirectTo })
         <button
           type="button"
           onClick={handleResend}
-          disabled={resending}
+          disabled={resending || !expired}
           className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-600 disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
-          {resending ? 'Sending…' : 'Resend OTP'}
+          {resending ? 'Sending…' : expired ? 'Resend OTP' : `Resend in ${clock}`}
         </button>
       </div>
     </FormCard>
@@ -301,6 +320,8 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
+  const [expiresAt, setExpiresAt] = useState(null);
+  const { expired, clock } = useOtpCountdown(expiresAt);
 
   async function requestOtp(e) {
     if (e?.preventDefault) e.preventDefault();
@@ -313,6 +334,8 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
         body: JSON.stringify({ email })
       });
       setDevOtp(res.devOtp || '');
+      setExpiresAt(res.otpExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString());
+      setOtp('');
       setStep('otp');
       toast.success('6-digit password reset code sent to your email');
     } catch (err) {
@@ -325,6 +348,10 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
 
   async function verifyOtp(e) {
     e.preventDefault();
+    if (expired) {
+      setError('This code has expired. Please request a new one.');
+      return;
+    }
     setError('');
     setInfo('');
     setLoading(true);
@@ -432,14 +459,15 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
                 placeholder="Enter the code from your email"
                 className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-base font-bold tracking-wider bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
               />
-              <p className="text-[11px] text-lavender-600 mt-1.5">Paste the code exactly as it appears in the email. It expires in 10 minutes.</p>
+              <p className="text-[11px] text-lavender-600 mt-1.5">Paste the code exactly as it appears in the email.</p>
+              <OtpTimer expiresAt={expiresAt} />
             </div>
             <button
               type="submit"
-              disabled={loading || otp.length < 4}
+              disabled={loading || expired || otp.length < 4}
               className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
             >
-              {loading ? 'Confirming…' : 'Confirm Email & Continue'}
+              {loading ? 'Confirming…' : expired ? 'Code Expired' : 'Confirm Email & Continue'}
             </button>
           </form>
           <div className="mt-5 pt-4 border-t border-cream-200 flex items-center justify-between text-xs">
@@ -447,11 +475,11 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
             <button
               type="button"
               onClick={requestOtp}
-              disabled={loading}
+              disabled={loading || !expired}
               className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-600 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Resend code
+              {!expired ? `Resend in ${clock}` : 'Resend code'}
             </button>
           </div>
         </>
@@ -541,7 +569,7 @@ export function LoginPage() {
           body: JSON.stringify({ email })
         });
         toast.success('6-digit sign-in OTP sent to your email');
-        setOtpPending({ email: res.email, devOtp: res.devOtp });
+        setOtpPending({ email: res.email, devOtp: res.devOtp, expiresAt: res.otpExpiresAt });
         return;
       }
       const res = await apiFetch('/auth/login', {
@@ -595,6 +623,7 @@ export function LoginPage() {
       <OtpVerificationStep
         email={otpPending.email}
         initialDevOtp={otpPending.devOtp}
+        initialExpiresAt={otpPending.expiresAt}
         accountLabel={isBuyer ? 'Buyer' : 'Company / Staff'}
         redirectTo={isBuyer ? '/directory' : '/dashboard'}
       />
@@ -760,11 +789,11 @@ export function RegisterPage({ defaultType = 'buyer' }) {
       if (isBuyer) {
         const res = await apiFetch('/auth/register-buyer', { method: 'POST', body: JSON.stringify(buyerForm) });
         toast.success('6-digit verification OTP sent to your email');
-        setOtpPending({ email: res.user.email, devOtp: res.devOtp, accountLabel: 'Buyer', redirectTo: '/directory' });
+        setOtpPending({ email: res.user.email, devOtp: res.devOtp, expiresAt: res.otpExpiresAt, accountLabel: 'Buyer', redirectTo: '/directory' });
       } else {
         const res = await apiFetch('/auth/register-company', { method: 'POST', body: JSON.stringify(companyForm) });
         toast.success('6-digit verification OTP sent to your business email');
-        setOtpPending({ email: res.user.email, devOtp: res.devOtp, accountLabel: 'Company', redirectTo: '/dashboard' });
+        setOtpPending({ email: res.user.email, devOtp: res.devOtp, expiresAt: res.otpExpiresAt, accountLabel: 'Company', redirectTo: '/dashboard' });
       }
     } catch (err) {
       setError(err.message);
@@ -779,6 +808,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
       <OtpVerificationStep
         email={otpPending.email}
         initialDevOtp={otpPending.devOtp}
+        initialExpiresAt={otpPending.expiresAt}
         accountLabel={otpPending.accountLabel}
         redirectTo={otpPending.redirectTo}
       />
@@ -842,8 +872,8 @@ export function RegisterPage({ defaultType = 'buyer' }) {
             
               <span>
                 I agree to the{' '}
-                <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
-                <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
+                <Link to="/page/terms" className="text-purple-700 ">Terms</Link> &{' '}
+                <Link to="/page/privacy" className="text-purple-700 ">Privacy Policy</Link>.
               </span>
             </label>
           </form>
@@ -855,7 +885,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
 
 
           <p className="text-[11px] text-lavender-700 text-center">
-            Free in Year 1. Every member gets an equal listing. No fees for placement, no rankings.
+            Every member gets an equal listing. No fees for placement, no rankings.
           </p>
           <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
             {loading ? 'Creating account…' : 'Create account'}
@@ -864,8 +894,8 @@ export function RegisterPage({ defaultType = 'buyer' }) {
 
             <span>
               I consent to GSHA storing and displaying our listing per the{' '}
-              <Link to="/page/terms" className="text-purple-700 underline">Terms</Link> &{' '}
-              <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.
+              <Link to="/page/terms" className="text-purple-700 ">Terms</Link> &{' '}
+              <Link to="/page/privacy" className="text-purple-700 ">Privacy Policy</Link>.
             </span>
           </label>
         </form>

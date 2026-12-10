@@ -629,7 +629,7 @@ export default function HomePage() {
                   Is your software house based in Gujranwala?
                 </h3>
                 <p className="text-sand-200/80 text-sm leading-relaxed">
-                  Get verified, list your services and software products for free in Year 1, and start receiving direct buyer inquiries from local and international clients.
+                  Get verified, list your services and software products, and start receiving direct buyer inquiries from local and international clients.
                 </p>
               </div>
               <div className="shrink-0">
