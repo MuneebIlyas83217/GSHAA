@@ -8,6 +8,7 @@ import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
 import { PAGE_CONTAINER } from '../utils/layout';
 import { compressImage, isOversizedDataUrl } from '../utils/image';
+import PasswordSettings from '../components/PasswordSettings';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '', ...props }) => (
@@ -71,8 +72,6 @@ export default function CompanyDashboardPage() {
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
   const [logoBroken, setLogoBroken] = useState(false);
-  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [pwdBusy, setPwdBusy] = useState(false);
 
   async function loadAll() {
     try {
@@ -124,31 +123,6 @@ export default function CompanyDashboardPage() {
       setCompany(res.company);
       setMsg({ type: 'success', text: res.message });
     } catch (err) { setMsg({ type: 'error', text: err.message }); }
-  }
-
-  async function changePassword(e) {
-    e.preventDefault();
-    if (pwdForm.newPassword.length < 8) {
-      setMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
-      return;
-    }
-    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
-      return;
-    }
-    setPwdBusy(true);
-    try {
-      const res = await apiFetch('/auth/change-password', {
-        method: 'PUT',
-        body: JSON.stringify({ currentPassword: pwdForm.currentPassword, newPassword: pwdForm.newPassword })
-      });
-      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setMsg({ type: 'success', text: res.message });
-    } catch (err) {
-      setMsg({ type: 'error', text: err.message });
-    } finally {
-      setPwdBusy(false);
-    }
   }
 
   async function uploadLogoImage(e) {
@@ -321,38 +295,6 @@ export default function CompanyDashboardPage() {
     setOnboardingSkipped(false);
     setTab('profile');
   }
-
-  const changePasswordCard = (
-    <Card className="p-6 mt-5 md:col-span-2">
-      <h2 className="font-semibold text-purple-950 mb-1">Change Password</h2>
-      <p className="text-xs text-lavender-700 mb-4">Update the password used to sign in to your GSHA account.</p>
-      <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current Password</label>
-          <input type="password" required autoComplete="current-password" className={InputCls}
-            value={pwdForm.currentPassword}
-            onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">New Password</label>
-          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-            value={pwdForm.newPassword}
-            onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm New Password</label>
-          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-            value={pwdForm.confirmPassword}
-            onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} />
-        </div>
-        <div className="sm:col-span-3">
-          <Btn type="submit" variant="primary" disabled={pwdBusy}>
-            {pwdBusy ? 'Updating…' : 'Update Password'}
-          </Btn>
-        </div>
-      </form>
-    </Card>
-  );
 
   return (
     <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
@@ -1238,7 +1180,7 @@ export default function CompanyDashboardPage() {
           <Btn type="submit" variant="primary">Save Profile Changes</Btn>
         </form>
 
-        {changePasswordCard}
+        <PasswordSettings className="mt-5" />
         </>
       )}
 
@@ -1464,7 +1406,7 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          {changePasswordCard}
+          <PasswordSettings className="md:col-span-2" />
         </div>
       )}
 

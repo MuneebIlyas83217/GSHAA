@@ -764,8 +764,8 @@ export function RegisterPage({ defaultType = 'buyer' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialType = searchParams.get('type') === 'company' ? 'company' : searchParams.get('type') === 'buyer' ? 'buyer' : defaultType;
   const [accountType, setAccountType] = useState(initialType);
-  const [buyerForm, setBuyerForm] = useState({ name: '', email: '', password: '', consentGiven: false });
-  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', password: '', consentGiven: false });
+  const [buyerForm, setBuyerForm] = useState({ name: '', email: '', consentGiven: false });
+  const [companyForm, setCompanyForm] = useState({ companyName: '', email: '', consentGiven: false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpPending, setOtpPending] = useState(null);
@@ -861,9 +861,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput label="Full Name" required {...FB('name')} placeholder="Your full name" />
             <FormInput label="Buyer Email" type="email" required {...FB('email')} placeholder="you@example.com" />
-            <FormInput label="Password" type="password" required minLength={8} autoComplete="new-password" {...FB('password')} placeholder="Choose a password">
-              <p className="text-[11px] text-lavender-700 mt-1">At least 8 characters. You&apos;ll verify your email with a 6-digit code next.</p>
-            </FormInput>
+            <p className="text-[11px] text-lavender-700">We&apos;ll email you a 6-digit code to verify your address. You can enable password login later from your profile.</p>
           
             <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
               {loading ? 'Creating account…' : 'Create account'}
@@ -882,9 +880,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <FormInput label="Company Name" required {...FC('companyName')} placeholder="e.g. Your Company Name" />
           <FormInput label="Business Email" type="email" required {...FC('email')} placeholder="you@company.pk" />
-          <FormInput label="Password" type="password" required minLength={8} autoComplete="new-password" {...FC('password')} placeholder="Choose a password">
-            <p className="text-[11px] text-lavender-700 mt-1">At least 8 characters. You&apos;ll verify your business email with a 6-digit code next.</p>
-          </FormInput>
+          <p className="text-[11px] text-lavender-700">We&apos;ll email you a 6-digit code to verify your business address. You can enable password login later from your dashboard.</p>
 
 
           <p className="text-[11px] text-lavender-700 text-left">

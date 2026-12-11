@@ -25,7 +25,7 @@ export default function CompanyCard({ company }) {
         <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Avatar */}
-            <div className={`w-9 h-9 sm:w-11 sm:h-11 ${company.logoUrl && !imgErr ? 'rounded-full' : 'rounded-xl'} bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden`}>
+            <div className={`w-11 h-11 sm:w-12 sm:h-12 ${company.logoUrl && !imgErr ? 'rounded-full' : 'rounded-xl'} bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl && !imgErr ? (
                 <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-full" />
               ) : (

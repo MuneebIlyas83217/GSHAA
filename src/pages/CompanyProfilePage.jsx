@@ -171,7 +171,7 @@ export default function CompanyProfilePage() {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-6">
           <div className="flex items-start gap-4 sm:gap-5 min-w-0">
             {/* Logo */}
-            <div className={`w-12 h-12 sm:w-16 sm:h-16 ${company.logoUrl ? 'rounded-full' : 'rounded-2xl'} bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden`}>
+            <div className={`w-16 h-16 sm:w-20 sm:h-20 ${company.logoUrl ? 'rounded-full' : 'rounded-2xl'} bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-full" />
               ) : null}
@@ -258,7 +258,7 @@ export default function CompanyProfilePage() {
           {/* Services */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-4">Services</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {(company.services||[]).map((srv, idx) => (
                 <div key={idx} className="p-4 border border-cream-200 rounded-xl bg-cream-50/70">
                   <div className="font-semibold text-purple-950 text-sm mb-1">{srv.name}</div>
