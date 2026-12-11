@@ -43,10 +43,17 @@ export async function apiFetch(path, options = {}) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(apiUrl(path), {
-    ...options,
-    headers
-  });
+  let res;
+  try {
+    res = await fetch(apiUrl(path), {
+      ...options,
+      headers
+    });
+  } catch {
+    // Network-level failure (server down, offline, DNS): fetch rejects with a
+    // generic "Failed to fetch"; give the user something actionable instead.
+    throw new Error('Could not reach the GSHA server. Check your connection and try again.');
+  }
 
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
