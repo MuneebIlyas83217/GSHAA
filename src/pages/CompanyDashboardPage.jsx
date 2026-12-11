@@ -1,0 +1,1677 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil
+} from 'lucide-react';
+import { apiFetch, getToken, apiUrl } from '../utils/api';
+import { toast } from 'sonner';
+import { useAuth } from '../context/useAuth';
+import VerificationBadge from '../components/VerificationBadge';
+import { PAGE_CONTAINER } from '../utils/layout';
+import { compressImage, isOversizedDataUrl } from '../utils/image';
+
+/* ─── Shared styled primitives ─── */
+const Card = ({ children, className = '', ...props }) => (
+  <div {...props} className={`bg-white border border-cream-200 rounded-2xl shadow-card ${className}`}>{children}</div>
+);
+
+const SectionTitle = ({ children }) => (
+  <div className="text-xs font-medium text-purple-700 mb-1">{children}</div>
+);
+
+const Btn = ({ children, onClick, type = 'button', variant = 'primary', disabled, className = '' }) => {
+  const base = 'btn-press inline-flex items-center justify-center gap-1.5 font-semibold text-sm px-4 py-2 rounded-xl disabled:opacity-40';
+  const variants = {
+    primary:  'bg-purple-700 hover:bg-purple-600 text-white',
+    dark:     'bg-purple-950 hover:bg-purple-900 text-cream-50',
+    lavender: 'bg-lavender-200 hover:bg-lavender-300 text-purple-950',
+    sage:     'bg-sage-600 hover:bg-sage-700 text-white',
+    ghost:    'bg-cream-50 hover:bg-cream-100 text-purple-900 border border-cream-200',
+    danger:   'bg-rose-700 hover:bg-rose-800 text-white',
+  };
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${variants[variant]} ${className}`}>
+      {children}
+    </button>
+  );
+};
+
+const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
+
+export default function CompanyDashboardPage() {
+  const { user } = useAuth();
+  const [tab, setTab] = useState('profile');
+  const [company, setCompany] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [verifications, setVerifications] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], technologies: [], industries: [] });
+  const [msg, setMsgState] = useState({ type: '', text: '' });
+
+  function setMsg(next) {
+    setMsgState(next);
+    if (next?.text) {
+      if (next.type === 'success') toast.success(next.text);
+      else if (next.type === 'error') toast.error(next.text);
+      else toast(next.text);
+    }
+  }
+
+  const [newProd, setNewProd] = useState({ name: '', description: '', categoryName: '', pricingModel: 'Subscription', demoLink: '' });
+  const [docType, setDocType] = useState('ntn');
+  const [docNumber, setDocNumber] = useState('');
+  const [docFile, setDocFile] = useState(null);
+  const [noteInputs, setNoteInputs] = useState({});
+  const [notifPrefs, setNotifPrefs] = useState(user?.notificationPrefs || { emailOnInquiry: true, emailOnModeration: true, weeklyDigest: false });
+  const [onboardingSkipped, setOnboardingSkipped] = useState(() => localStorage.getItem('gsha_onboarding_skipped') === 'true');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [customTech, setCustomTech] = useState('');
+  const [customIndustry, setCustomIndustry] = useState('');
+  const [customCategory, setCustomCategory] = useState('');
+  const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
+  const [editingMemberIdx, setEditingMemberIdx] = useState(null);
+  const [logoBroken, setLogoBroken] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwdBusy, setPwdBusy] = useState(false);
+
+  async function loadAll() {
+    try {
+      const [prof, inq, ver, rep, tax] = await Promise.all([
+        apiFetch('/companies/me/profile'),
+        apiFetch('/inquiries/me'),
+        apiFetch('/verification/me'),
+        apiFetch('/reports/my-company'),
+        apiFetch('/taxonomy')
+      ]);
+      setCompany(prof.company);
+      setProducts(prof.products || []);
+      setInquiries(inq.inquiries || []);
+      setVerifications(ver.records || []);
+      setReports(rep.reports || []);
+      setTaxonomy(tax);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  useEffect(() => {
+    document.title = 'Dashboard — Gujranwala Software House Association';
+    loadAll();
+  }, []);
+
+  async function saveProfile(e) {
+    e.preventDefault(); setMsg({ type: '', text: '' });
+    try {
+      // Keep inline team photos small so the company document stays lightweight.
+      const members = company.teamMembers || [];
+      let changed = false;
+      const nextMembers = [];
+      for (const member of members) {
+        if (isOversizedDataUrl(member.photoUrl)) {
+          try {
+            const small = await compressImage(member.photoUrl);
+            if (small !== member.photoUrl) {
+              nextMembers.push({ ...member, photoUrl: small });
+              changed = true;
+              continue;
+            }
+          } catch { /* keep the original if it cannot be decoded */ }
+        }
+        nextMembers.push(member);
+      }
+      const payload = changed ? { ...company, teamMembers: nextMembers } : company;
+      const res = await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(payload) });
+      setCompany(res.company);
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    if (pwdForm.newPassword.length < 8) {
+      setMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setPwdBusy(true);
+    try {
+      const res = await apiFetch('/auth/change-password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword: pwdForm.currentPassword, newPassword: pwdForm.newPassword })
+      });
+      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setPwdBusy(false);
+    }
+  }
+
+  async function uploadLogoImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Only PNG, JPG, or WEBP images are allowed.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Logo image must be 2 MB or smaller.');
+      return;
+    }
+    setMsg({ type: '', text: '' });
+    try {
+      // Downscale first: the logo is stored inline with the company record.
+      const dataUrl = await compressImage(file, { maxDimension: 512, quality: 0.85 });
+      const blob = await (await fetch(dataUrl)).blob();
+      const fd = new FormData();
+      fd.append('logo', new File([blob], 'logo.jpg', { type: blob.type }));
+      const res = await apiFetch('/companies/me/logo', { method: 'POST', body: fd });
+      setLogoBroken(false);
+      setCompany(res.company);
+      setMsg({ type: 'success', text: 'Company logo uploaded and saved.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function removeLogoImage() {
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await apiFetch('/companies/me/logo', { method: 'DELETE' });
+      setLogoBroken(false);
+      setCompany(res.company);
+      setMsg({ type: 'success', text: 'Company logo removed.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function addProduct(e) {
+    e.preventDefault();
+    if (!newProd.name?.trim()) {
+      setMsg({ type: 'error', text: 'Product name is required.' });
+      return;
+    }
+    try {
+      const res = await apiFetch('/companies/me/products', { method: 'POST', body: JSON.stringify(newProd) });
+      setProducts([...products, res.product]);
+      setNewProd({ name: '', description: '', categoryName: '', pricingModel: 'Subscription', demoLink: '' });
+      setMsg({ type: 'success', text: 'Product added.' });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function deleteProduct(id) {
+    await apiFetch(`/companies/me/products/${id}`, { method: 'DELETE' });
+    setProducts(products.filter(p => p._id !== id));
+    toast('Product removed.');
+  }
+
+  async function updateInquiry(id, status, noteText = '') {
+    const res = await apiFetch(`/inquiries/me/${id}`, { method: 'PATCH', body: JSON.stringify({ status, noteText }) });
+    setInquiries(inquiries.map(i => i._id === id ? res.inquiry : i));
+    if (noteText) setNoteInputs({ ...noteInputs, [id]: '' });
+    toast.success(noteText ? 'Internal note added.' : `Inquiry marked as ${status}.`);
+  }
+
+  async function uploadVerification(e) {
+    e.preventDefault();
+    if (!docFile) {
+      setMsg({ type: 'error', text: 'Please select a verification document file to upload.' });
+      return;
+    }
+    const fd = new FormData();
+    fd.append('document', docFile);
+    fd.append('documentType', docType);
+    fd.append('documentNumber', docNumber);
+    try {
+      const res = await apiFetch('/verification/submit', { method: 'POST', body: fd });
+      setVerifications([res.record, ...verifications]);
+      setDocNumber(''); setDocFile(null);
+      setMsg({ type: 'success', text: 'Verification document submitted to GSHA review queue.' });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function submitAppeal(reportId, appealText) {
+    const res = await apiFetch(`/reports/${reportId}/appeal`, { method: 'POST', body: JSON.stringify({ appealText }) });
+    setReports(reports.map(r => r._id === reportId ? res.report : r));
+    setMsg({ type: 'success', text: 'Appeal submitted for governance review.' });
+  }
+
+  async function saveNotifPrefs() {
+    await apiFetch('/auth/notifications', { method: 'PUT', body: JSON.stringify(notifPrefs) });
+    setMsg({ type: 'success', text: 'Notification preferences saved.' });
+  }
+
+  async function exportMyData() {
+    const res = await fetch(apiUrl('/auth/export-data'), { headers: { Authorization: `Bearer ${getToken()}` } });
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'gsha-company-data.json'; a.click();
+    toast.success('Exported company data (JSON).');
+  }
+
+  async function requestDeletion() {
+    const res = await apiFetch('/auth/request-deletion', { method: 'POST', body: JSON.stringify({ reason: 'Company dashboard request' }) });
+    setMsg({ type: 'success', text: res.message });
+  }
+
+  if (!user?.companyId) return (
+    <div className="max-w-lg mx-auto px-4 py-16 text-center animate-fadein">
+      <Card className="p-8">
+        <Building2 className="w-10 h-10 text-ink-900 mx-auto mb-3" strokeWidth={1.5} />
+        <h1 className="text-xl font-semibold text-purple-950 mb-2">Company Account Required</h1>
+        <p className="text-sm text-lavender-700">
+          Sign in with a company account to manage your software house profile, products, and inquiries.
+        </p>
+      </Card>
+    </div>
+  );
+
+  if (!company) return (
+    <div className="max-w-6xl mx-auto p-10">
+      <div className="space-y-4"><div className="skeleton h-20 rounded-2xl" /><div className="skeleton h-64 rounded-2xl" /></div>
+    </div>
+  );
+
+  const statusColors = {
+    approved: 'text-sage-700',
+    pending_review: 'text-purple-800',
+    more_info_requested: 'text-amber-700',
+    rejected: 'text-rose-700',
+    suspended: 'text-rose-800',
+    draft: 'text-lavender-700',
+  };
+
+  const tabs = [
+    { id: 'profile',      label: 'Profile Editor',       Icon: Building2 },
+    { id: 'products',     label: `Products (${products.length})`, Icon: Package },
+    { id: 'inquiries',    label: `Inquiries (${inquiries.length})`, Icon: Inbox },
+    { id: 'verification', label: 'Verification',          Icon: ShieldCheck },
+    { id: 'analytics',    label: 'Analytics',             Icon: BarChart3 },
+    { id: 'portfolio',    label: 'Portfolio',             Icon: Briefcase },
+    { id: 'badges',       label: 'Badges & Widgets',      Icon: Award },
+    { id: 'settings',     label: 'Settings & Privacy',    Icon: Settings },
+  ];
+
+  const profileTasks = [
+    { id: 'phone',    label: 'Phone',     done: Boolean(company.phone?.trim()) },
+    { id: 'website',  label: 'Website',   done: Boolean(company.website?.trim()) },
+    { id: 'tagline',  label: 'Tagline',   done: Boolean(company.tagline?.trim()) },
+    { id: 'logo',     label: 'Logo',      done: Boolean(company.logoUrl?.trim()) },
+    { id: 'services', label: 'Services',  done: Boolean(company.services?.length > 0) },
+    { id: 'teamSize', label: 'Team size', done: Boolean(company.teamSizeBand?.trim()) },
+    { id: 'foundingYear', label: 'Business since', done: Boolean(company.foundingYear) },
+    { id: 'location', label: 'Location',  done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city?.trim()), target: 'sec-locations' },
+  ];
+  const completedTasks = profileTasks.filter(t => t.done).length;
+  const profilePercent = Math.round((completedTasks / profileTasks.length) * 100);
+
+  function skipOnboarding() {
+    localStorage.setItem('gsha_onboarding_skipped', 'true');
+    setOnboardingSkipped(true);
+  }
+
+  function resumeOnboarding() {
+    localStorage.removeItem('gsha_onboarding_skipped');
+    setOnboardingSkipped(false);
+    setTab('profile');
+  }
+
+  const changePasswordCard = (
+    <Card className="p-6 mt-5 md:col-span-2">
+      <h2 className="font-semibold text-purple-950 mb-1">Change Password</h2>
+      <p className="text-xs text-lavender-700 mb-4">Update the password used to sign in to your GSHA account.</p>
+      <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current Password</label>
+          <input type="password" required autoComplete="current-password" className={InputCls}
+            value={pwdForm.currentPassword}
+            onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">New Password</label>
+          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+            value={pwdForm.newPassword}
+            onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm New Password</label>
+          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
+            value={pwdForm.confirmPassword}
+            onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} />
+        </div>
+        <div className="sm:col-span-3">
+          <Btn type="submit" variant="primary" disabled={pwdBusy}>
+            {pwdBusy ? 'Updating…' : 'Update Password'}
+          </Btn>
+        </div>
+      </form>
+    </Card>
+  );
+
+  return (
+    <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
+      {/* Page header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <SectionTitle>Dashboard</SectionTitle>
+          <h1 className="text-2xl font-semibold text-purple-950">{company.name}</h1>
+          <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-medium">
+            <span className={`px-2.5 py-0.5 rounded-full bg-cream-100 border border-cream-200 capitalize ${statusColors[company.listingStatus] || 'text-purple-800'}`}>
+              {company.listingStatus === 'pending_review' ? 'Pending review' : company.listingStatus.replace(/_/g, ' ')}
+            </span>
+            <VerificationBadge level={company.verificationLevel} />
+            {company.membershipStatus === 'non_member' ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Pending Review</span>
+            ) : (
+              <span className="text-lavender-700 capitalize">
+                Membership: {String(company.membershipStatus || 'member').replace(/_/g, ' ')}
+              </span>
+            )}
+          </div>
+          <div className="mt-3 w-full max-w-xs">
+            <div className="flex items-center justify-between text-[11px] font-medium text-lavender-700 mb-1">
+              <span>Profile completion</span>
+              <span className="tabular-nums">{profilePercent}%</span>
+            </div>
+            <div
+              className="flex gap-1"
+              role="progressbar"
+              aria-label="Profile completion"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={profilePercent}
+            >
+              {profileTasks.map((task) => (
+                <div
+                  key={task.id}
+                  title={`${task.label}: ${task.done ? 'completed' : 'not completed'}`}
+                  className={`h-1.5 flex-1 rounded-full transition-colors ${task.done ? 'bg-rust-700' : 'bg-cream-200'}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+        {onboardingSkipped && completedTasks < profileTasks.length && (
+          <Btn variant="ghost" onClick={resumeOnboarding} className="text-xs">
+            Resume profile setup ({completedTasks}/{profileTasks.length})
+          </Btn>
+        )}
+      </div>
+
+      {/* Post-signup Complete your profile checklist */}
+      {!onboardingSkipped && completedTasks < profileTasks.length && (
+        <Card className="p-5 sm:p-6 mb-6 border-purple-200 bg-gradient-to-br from-white to-cream-50">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-base font-semibold text-purple-950">Complete your profile</h2>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  {company.listingStatus === 'pending_review' ? 'Pending review' : company.listingStatus.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <p className="text-xs text-lavender-700 mt-1">
+                Finish these details so buyers can discover and contact your software house ({completedTasks} of {profileTasks.length} completed · {profilePercent}%).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={skipOnboarding}
+              className="text-xs font-semibold text-lavender-700 hover:text-purple-900 underline underline-offset-2"
+            >
+              Skip for now
+            </button>
+          </div>
+
+          <div className="w-full h-2 bg-cream-200 rounded-full overflow-hidden mb-4">
+            <div
+              className="h-full bg-purple-700 rounded-full transition-all duration-300"
+              style={{ width: `${profilePercent}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            {profileTasks.map(task => (
+              <button
+                key={task.id}
+                type="button"
+                onClick={() => {
+                  setTab('profile');
+                  if (task.target) {
+                    setTimeout(() => document.getElementById(task.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium text-left transition-colors ${
+                  task.done
+                    ? 'bg-sage-50 border-sage-200 text-sage-800'
+                    : 'bg-white border-cream-200 text-purple-900 hover:border-purple-300'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${task.done ? 'text-sage-600' : 'text-lavender-400'}`} />
+                <span className="truncate">{task.label}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Pending edits alert */}
+      {company.hasPendingEdits && (
+        <div className="bg-lavender-100 border border-lavender-300 text-purple-900 rounded-xl p-4 mb-5 flex items-center gap-3 text-sm">
+          <AlertTriangle className="w-5 h-5 text-purple-700 shrink-0" />
+          <span>You have material profile edits awaiting moderator approval. Your approved listing remains live in the meantime.</span>
+        </div>
+      )}
+
+      {/* Status message */}
+      {msg.text && (
+        <div className={`p-4 rounded-xl text-sm mb-5 flex items-center gap-2.5 border ${
+          msg.type === 'success' ? 'bg-sage-50 text-sage-800 border-sage-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+        }`}>
+          {msg.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+          {msg.text}
+        </div>
+      )}
+
+      {/* Mobile tab navigation: the sidebar is desktop-only */}
+      <div className="lg:hidden sticky top-[4.5rem] z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 mb-4 bg-cream-50/95 backdrop-blur border-b border-cream-200">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          {tabs.map(({ id, label, Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
+                  active
+                    ? 'bg-ink-900 text-sand-50 border-ink-900 shadow-sm'
+                    : 'bg-white text-purple-950 border-cream-200 hover:border-lavender-400'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-sand-50' : 'text-sage-600'}`} />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Sidebar + Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="hidden lg:block lg:col-span-3">
+          <Card className="p-2 space-y-1">
+            {tabs.map(({ id, label, Icon }) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors text-left ${
+                    active
+                      ? 'bg-ink-900 text-sand-50 shadow-sm'
+                      : 'text-purple-950 hover:bg-cream-50'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sand-50' : 'text-sage-600'}`} />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  <ChevronRight className={`w-4 h-4 shrink-0 ${active ? 'text-sand-200' : 'text-lavender-400'}`} />
+                </button>
+              );
+            })}
+
+            {(() => {
+              const doneSections = [
+                { id: 'sec-company-info', label: 'Company Information', done: Boolean(company.name && company.tagline) },
+                { id: 'sec-team', label: 'About The Team', done: Boolean(company.teamSizeBand || company.teamMembers?.length) },
+                { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
+                { id: 'sec-locations', label: 'Locations', done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city) },
+                { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
+                { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
+                { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
+                { id: 'sec-industries', label: 'Industries', done: Boolean(company.industries?.length) },
+                { id: 'sec-project-client', label: 'Clients', done: Boolean(company.clientTypes?.length) },
+                { id: 'sec-project-client', label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
+              ].filter((sec) => sec.done);
+
+              if (!doneSections.length) return null;
+              return (
+                <div className="pt-3 mt-2 border-t border-cream-200 px-2 pb-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-600 px-1.5 mb-1.5">
+                    Profile Sections
+                  </div>
+                  <div className="space-y-0.5">
+                    {doneSections.map((sec) => (
+                      <button
+                        key={sec.label}
+                        type="button"
+                        onClick={() => {
+                          setTab('profile');
+                          setTimeout(() => {
+                            document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }, 60);
+                        }}
+                        className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-sage-600" />
+                          <span className="truncate">{sec.label}</span>
+                        </span>
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </Card>
+        </aside>
+
+        <div className="lg:col-span-9 min-w-0">
+
+      {/* ── TAB: PROFILE ── */}
+      {tab === 'profile' && (
+        <>
+        <form onSubmit={saveProfile} className="space-y-5">
+          <Card className="p-6 max-w-2xl">
+            <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              <label className="relative w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
+                {company.logoUrl && !logoBroken ? (
+                  <img src={company.logoUrl} alt={company.name} onError={() => setLogoBroken(true)} className="w-full h-full object-cover" />
+                ) : (
+                  company.name.slice(0, 2).toUpperCase()
+                )}
+                {/* Only one camera icon on hover, removed the bottom circle */}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Camera className="w-5 h-5 text-white" />
+                </div>
+                <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={uploadLogoImage} className="hidden" />
+              </label>
+              <div className="flex-1 space-y-2">
+                <p className="text-xs text-lavender-700">
+                  Click the logo to upload a new image (PNG, JPG, or WEBP, max 2 MB).
+                </p>
+                {company.logoUrl && logoBroken && (
+                  <p className="text-xs font-semibold text-rose-700">
+                    The saved logo could not be loaded. Please upload it again.
+                  </p>
+                )}
+                {company.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={removeLogoImage}
+                    className="text-xs font-semibold text-rose-700 hover:text-rose-800 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 transition-colors"
+                  >
+                    Remove Logo
+                  </button>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          <Card id="sec-company-info" className="p-6 scroll-mt-24">
+            <h2 className="font-semibold text-purple-950 mb-5">Key details</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              {[['name','Company Name'],['tagline','Tagline'],['website','Website URL'],['phone','Phone'],['whatsapp','WhatsApp (digits + country code)']].map(([key, label]) => (
+                <div key={key}>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
+                  <input type="text" className={InputCls} value={company[key] || ''}
+                    onChange={e => setCompany({ ...company, [key]: e.target.value })} maxLength={key === 'tagline' ? 120 : undefined} />
+                  {key === 'tagline' && (
+                    <div className="flex items-center justify-between text-[11px] text-lavender-500 mt-1">
+                      <span>Maximum 120 characters</span>
+                      <span className="tabular-nums">{(company.tagline || '').length}/120</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Team Size Band</label>
+                <select className={InputCls} value={company.teamSizeBand}
+                  onChange={e => setCompany({ ...company, teamSizeBand: e.target.value })}>
+                  {['1-10','11-50','51-200','201-500','500+'].map(b => <option key={b}>{b}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Business Since (Year)</label>
+                <input
+                  type="number"
+                  min={1980}
+                  max={2030}
+                  inputMode="numeric"
+                  placeholder="e.g. 2017"
+                  className={InputCls}
+                  value={company.foundingYear || ''}
+                  onChange={e => {
+                    const value = e.target.value;
+                    setCompany({ ...company, foundingYear: value === '' ? null : Number(value) });
+                  }}
+                />
+              </div>
+              <div id="sec-locations" className="scroll-mt-24">
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Area *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Satellite Town, Model Town, GT Road"
+                  className={InputCls}
+                  value={company.locations?.[0]?.area || ''}
+                  onChange={e => {
+                    const first = { ...(company.locations?.[0] || { city: 'Gujranwala', isPrimary: true }), area: e.target.value };
+                    setCompany({ ...company, locations: [first, ...(company.locations?.slice(1) || [])] });
+                  }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Gujranwala Office Address *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Suite 12, IT Plaza, GT Road, Gujranwala"
+                  className={InputCls}
+                  value={company.locations?.[0]?.address || ''}
+                  onChange={e => {
+                    const first = { ...(company.locations?.[0] || { city: 'Gujranwala', isPrimary: true }), address: e.target.value };
+                    setCompany({ ...company, locations: [first, ...(company.locations?.slice(1) || [])] });
+                  }}
+                />
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">Description</label>
+              <textarea rows={4} className={InputCls} value={company.description || ''}
+                onChange={e => setCompany({ ...company, description: e.target.value })} />
+            </div>
+          </Card>
+
+          <Card id="sec-services" className="p-6 scroll-mt-24">
+            <h2 className="font-semibold text-purple-950 mb-1">Services Offered</h2>
+            <p className="text-xs text-lavender-700 mb-4">Select the primary software services your company provides.</p>
+            <div className="flex flex-wrap gap-2">
+              {(taxonomy.serviceCategories || []).filter((c) => !c.isRetired).map((cat) => {
+                const active = company.services?.some((s) => s.slug === cat.slug || s.name === cat.name);
+                return (
+                  <button
+                    type="button"
+                    key={cat._id || cat.slug}
+                    onClick={() => {
+                      const next = active
+                        ? (company.services || []).filter((s) => s.slug !== cat.slug && s.name !== cat.name)
+                        : [...(company.services || []), { categoryId: cat._id, name: cat.name, slug: cat.slug }];
+                      setCompany({ ...company, services: next });
+                    }}
+                    className={`tag border transition-colors ${
+                      active
+                        ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
+                        : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-4">Technologies</h2>
+            <div className="flex flex-wrap gap-2">
+              {taxonomy.technologies.map(tech => {
+                const active = company.technologies?.includes(tech);
+                return (
+                  <button type="button" key={tech} onClick={() => {
+                    const next = active ? company.technologies.filter(t => t !== tech) : [...(company.technologies||[]), tech];
+                    setCompany({ ...company, technologies: next });
+                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
+                    {tech}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2 mt-4">
+              <input
+                type="text"
+                placeholder="Add new technology…"
+                value={customTech}
+                onChange={(e) => setCustomTech(e.target.value)}
+                className={InputCls}
+              />
+              <Btn
+                variant="ghost"
+                onClick={() => {
+                  const val = customTech.trim();
+                  if (!val) return;
+                  if (!taxonomy.technologies.includes(val)) {
+                    setTaxonomy((prev) => ({ ...prev, technologies: [...prev.technologies, val] }));
+                  }
+                  if (!company.technologies?.includes(val)) {
+                    setCompany({ ...company, technologies: [...(company.technologies || []), val] });
+                  }
+                  setCustomTech('');
+                }}
+              >
+                Add
+              </Btn>
+            </div>
+          </Card>
+
+          <Card id="sec-industries" className="p-6 scroll-mt-24">
+            <h2 className="font-semibold text-purple-950 mb-4">Industries Served</h2>
+            <div className="flex flex-wrap gap-2">
+              {taxonomy.industries.map(ind => {
+                const active = company.industries?.includes(ind);
+                return (
+                  <button type="button" key={ind} onClick={() => {
+                    const next = active ? company.industries.filter(i => i !== ind) : [...(company.industries||[]), ind];
+                    setCompany({ ...company, industries: next });
+                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'}`}>
+                    {ind}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2 mt-4">
+              <input
+                type="text"
+                placeholder="Add new industry…"
+                value={customIndustry}
+                onChange={(e) => setCustomIndustry(e.target.value)}
+                className={InputCls}
+              />
+              <Btn
+                variant="ghost"
+                onClick={() => {
+                  const val = customIndustry.trim();
+                  if (!val) return;
+                  if (!taxonomy.industries.includes(val)) {
+                    setTaxonomy((prev) => ({ ...prev, industries: [...prev.industries, val] }));
+                  }
+                  if (!company.industries?.includes(val)) {
+                    setCompany({ ...company, industries: [...(company.industries || []), val] });
+                  }
+                  setCustomIndustry('');
+                }}
+              >
+                Add
+              </Btn>
+            </div>
+          </Card>
+
+          <Card id="sec-project-client" className="p-6 scroll-mt-24">
+            <h2 className="font-semibold text-purple-950 mb-4">Project & Client, Social Media & Tracking</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Min. Project Size</label>
+                <input
+                  type="text"
+                  placeholder="e.g. $5,000+"
+                  className={InputCls}
+                  value={company.minProjectSize || ''}
+                  onChange={(e) => setCompany({ ...company, minProjectSize: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Avg. Hourly Rate</label>
+                <input
+                  type="text"
+                  placeholder="e.g. $25 - $49 / hr"
+                  className={InputCls}
+                  value={company.hourlyRate || ''}
+                  onChange={(e) => setCompany({ ...company, hourlyRate: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">LinkedIn URL</label>
+                <input
+                  type="url"
+                  placeholder="https://linkedin.com/company/..."
+                  className={InputCls}
+                  value={company.socialLinks?.linkedin || ''}
+                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), linkedin: e.target.value } })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Facebook / X URL</label>
+                <input
+                  type="url"
+                  placeholder="https://facebook.com/..."
+                  className={InputCls}
+                  value={company.socialLinks?.facebook || ''}
+                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), facebook: e.target.value } })}
+                />
+              </div>
+              {/* <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Customized URL / UTM Tracking</label>
+                <input
+                  type="text"
+                  placeholder="e.g. ?utm_source=gsha"
+                  className={InputCls}
+                  value={company.utmTracking || ''}
+                  onChange={(e) => setCompany({ ...company, utmTracking: e.target.value })}
+                />
+              </div> */}
+              {/* <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Diversity Recognitions</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Women-owned, Youth-led"
+                  className={InputCls}
+                  value={company.diversityRecognition || ''}
+                  onChange={(e) => setCompany({ ...company, diversityRecognition: e.target.value })}
+                />
+              </div> */}
+            </div>
+          </Card>
+
+          {/* Meet the Team (up to 10 members) */}
+          <Card id="sec-team" className="p-6 scroll-mt-24">
+            <div className="flex items-start justify-between gap-4 mb-1">
+              <h2 className="font-semibold text-purple-950">Meet the Team</h2>
+              <span className="text-xs text-lavender-600">Optional</span>
+            </div>
+            <p className="text-xs text-lavender-700 mb-4">
+              Add up to 10 team members to feature on your company profile.
+            </p>
+
+            <div className="space-y-4">
+              {(company.teamMembers || []).length === 0 ? (
+                <p className="text-sm text-lavender-700">No team members added yet.</p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {(company.teamMembers || []).map((member, idx) => {
+                    const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member ${idx + 1}`;
+                    const initials = `${(member.firstName || fullName)[0] || 'T'}${(member.lastName || '')[0] || ''}`.toUpperCase();
+                    const isEditing = editingMemberIdx === idx;
+                    return (
+                      <div
+                        key={idx}
+                        className={`border rounded-xl p-4 bg-white flex flex-col items-center text-center gap-3 ${isEditing ? 'border-purple-400 ring-2 ring-purple-100' : 'border-cream-200'}`}
+                      >
+                        <div className="w-20 h-20 rounded-full overflow-hidden bg-lavender-100 text-purple-900 font-semibold flex items-center justify-center shrink-0">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-lg">{initials}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="font-semibold text-sm text-purple-950 truncate">{fullName}</div>
+                          <div className="text-xs text-lavender-700 mt-0.5 truncate">{member.role || 'Role not set'}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditingMemberIdx(isEditing ? null : idx)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-800 border border-cream-200 rounded-lg px-3 py-1.5 hover:bg-cream-50"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Edit
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {editingMemberIdx != null && (company.teamMembers || [])[editingMemberIdx] && (() => {
+                const idx = editingMemberIdx;
+                const member = company.teamMembers[idx];
+                const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member ${idx + 1}`;
+                const bioText = member.bio || '';
+                const updateMember = (patch) => {
+                  const next = (company.teamMembers || []).map((m, i) => (i === idx ? { ...m, ...patch } : m));
+                  setCompany({ ...company, teamMembers: next });
+                };
+                const removeMember = () => {
+                  const next = (company.teamMembers || []).filter((_, i) => i !== idx);
+                  setCompany({ ...company, teamMembers: next });
+                  setEditingMemberIdx(null);
+                };
+                const handlePhotoChange = (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+                  if (!allowedTypes.includes(file.type)) {
+                    toast.error('Only PNG, JPG, or WEBP images are allowed.');
+                    return;
+                  }
+                  if (file.size > 2 * 1024 * 1024) {
+                    toast.error('Team member photo must be 2 MB or smaller.');
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = async () => {
+                    const raw = String(reader.result || '');
+                    try {
+                      updateMember({ photoUrl: await compressImage(raw) });
+                    } catch {
+                      toast.error('That image could not be read. Please use a PNG, JPG or WEBP under 2 MB.');
+                    }
+                  };
+                  reader.readAsDataURL(file);
+                };
+
+                return (
+                  <div className="border border-cream-200 rounded-xl p-4 sm:p-5 bg-cream-50/40 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-semibold text-sm text-purple-950">Edit {fullName}</div>
+                      <button
+                        type="button"
+                        onClick={() => setEditingMemberIdx(null)}
+                        className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                      >
+                        Done
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">First Name</label>
+                        <input
+                          type="text"
+                          placeholder="First Name"
+                          className={InputCls}
+                          value={member.firstName || ''}
+                          onChange={(e) => updateMember({ firstName: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">Last Name</label>
+                        <input
+                          type="text"
+                          placeholder="Last Name"
+                          className={InputCls}
+                          value={member.lastName || ''}
+                          onChange={(e) => updateMember({ lastName: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-lavender-700 mb-1">Role</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Founder & QA Consultant"
+                          className={InputCls}
+                          value={member.role || ''}
+                          onChange={(e) => updateMember({ role: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Favorite Project</label>
+                          <span className="text-[11px] text-lavender-600">Optional</span>
+                        </div>
+                        <select
+                          className={InputCls}
+                          value={member.favoriteProject || ''}
+                          onChange={(e) => updateMember({ favoriteProject: e.target.value })}
+                        >
+                          <option value="">Select a Value</option>
+                          {(company.portfolio || []).map((p, pIdx) => (
+                            <option key={p.id || pIdx} value={p.title}>{p.title}</option>
+                          ))}
+                          {products.map((p) => (
+                            <option key={p._id} value={p.name}>{p.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+                      <div className="flex flex-col items-center justify-center">
+                        <label className="relative w-24 h-24 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
+                          {member.photoUrl ? (
+                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                          ) : (
+                            (member.firstName || fullName).slice(0, 2).toUpperCase()
+                          )}
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Camera className="w-6 h-6 text-white" />
+                          </div>
+                          <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-ink-900 text-white border-2 border-white flex items-center justify-center shadow-sm">
+                            <Camera className="w-3.5 h-3.5" />
+                          </span>
+                          <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={handlePhotoChange} className="hidden" />
+                        </label>
+                        {member.photoUrl && (
+                          <button
+                            type="button"
+                            onClick={() => updateMember({ photoUrl: '' })}
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-700 hover:text-rose-800"
+                          >
+                            <Trash2 className="w-3 h-3" /> Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Team Member Bio</label>
+                          <span className="text-[11px] text-lavender-600 tabular-nums">{bioText.length}/250</span>
+                        </div>
+                        <textarea
+                          rows={4}
+                          maxLength={250}
+                          placeholder="Short bio about this team member's background and expertise…"
+                          className={InputCls}
+                          value={bioText}
+                          onChange={(e) => updateMember({ bio: e.target.value.slice(0, 250) })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-cream-200">
+                      <label className="flex items-center gap-2.5 text-xs font-medium text-purple-950 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(member.featured)}
+                          onChange={(e) => updateMember({ featured: e.target.checked })}
+                          className="accent-purple-700 w-4 h-4"
+                        />
+                        <span>Feature in &apos;Overview by&apos; at the top of company profile</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={removeMember}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:text-rose-800"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {(company.teamMembers || []).length < 10 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [
+                      ...(company.teamMembers || []),
+                      { firstName: '', lastName: '', role: '', favoriteProject: '', photoUrl: '', bio: '', featured: false }
+                    ];
+                    setCompany({ ...company, teamMembers: next });
+                    setEditingMemberIdx(next.length - 1);
+                  }}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 hover:text-purple-800 py-1"
+                >
+                  <UserPlus className="w-4 h-4" /> Add a Team Member
+                </button>
+              )}
+            </div>
+          </Card>
+
+          {/* Awards & Client Reviews */}
+          <Card className="p-6 space-y-5">
+            <div>
+              <h2 className="font-semibold text-purple-950 mb-1">Awards &amp; Recognitions</h2>
+              <p className="text-xs text-lavender-700 mb-3">Add industry awards or certifications to display on your company profile.</p>
+              <div className="space-y-2.5">
+                {(company.awards || []).map((aw, idx) => (
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="Award Title"
+                      className={InputCls}
+                      value={aw.title || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, title: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Issuer (e.g. Clutch, PSEB)"
+                      className={InputCls}
+                      value={aw.issuer || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, issuer: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Year"
+                      className={InputCls}
+                      value={aw.year || ''}
+                      onChange={(e) => {
+                        const next = (company.awards || []).map((a, i) => (i === idx ? { ...a, year: e.target.value } : a));
+                        setCompany({ ...company, awards: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCompany({ ...company, awards: (company.awards || []).filter((_, i) => i !== idx) })}
+                      className="text-xs font-semibold text-rose-700 hover:text-rose-800 text-left sm:text-center"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCompany({ ...company, awards: [...(company.awards || []), { title: '', issuer: '', year: '' }] })}
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                >
+                  + Add Award
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-cream-200">
+              <h2 className="font-semibold text-purple-950 mb-1">Client Reviews</h2>
+              <p className="text-xs text-lavender-700 mb-3">Add verified client testimonials to showcase on your company profile.</p>
+              <div className="space-y-3">
+                {(company.reviews || []).map((rev, idx) => (
+                  <div key={idx} className="border border-cream-200 rounded-xl p-3 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Client Name"
+                        className={InputCls}
+                        value={rev.author || ''}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, author: e.target.value } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Role / Company"
+                        className={InputCls}
+                        value={rev.role || ''}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, role: e.target.value } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      />
+                      <select
+                        className={InputCls}
+                        value={rev.rating || 5}
+                        onChange={(e) => {
+                          const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, rating: Number(e.target.value) } : r));
+                          setCompany({ ...company, reviews: next });
+                        }}
+                      >
+                        {[5, 4, 3, 2, 1].map((n) => (
+                          <option key={n} value={n}>{n} Stars</option>
+                        ))}
+                      </select>
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Client review…"
+                      className={InputCls}
+                      value={rev.comment || ''}
+                      onChange={(e) => {
+                        const next = (company.reviews || []).map((r, i) => (i === idx ? { ...r, comment: e.target.value } : r));
+                        setCompany({ ...company, reviews: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCompany({ ...company, reviews: (company.reviews || []).filter((_, i) => i !== idx) })}
+                      className="text-xs font-semibold text-rose-700 hover:text-rose-800"
+                    >
+                      Remove Review
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCompany({ ...company, reviews: [...(company.reviews || []), { author: '', role: '', rating: 5, comment: '' }] })}
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800"
+                >
+                  + Add Review
+                </button>
+              </div>
+            </div>
+          </Card>
+
+          <Btn type="submit" variant="primary">Save Profile Changes</Btn>
+        </form>
+
+        {changePasswordCard}
+        </>
+      )}
+
+      {/* ── TAB: PRODUCTS ── */}
+      {tab === 'products' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <form noValidate onSubmit={addProduct} className="space-y-3">
+            <Card className="p-5">
+              <h2 className="font-semibold text-purple-950 mb-4 text-sm">Add Software Product</h2>
+              {[['name','Product Name *','text',true],['demoLink','Demo URL','text',false]].map(([key,ph,type,req]) => (
+                <div key={key} className="mb-3">
+                  <input type={type} required={req} placeholder={ph} className={InputCls} value={newProd[key]}
+                    onChange={e => setNewProd({...newProd,[key]:e.target.value})} />
+                </div>
+              ))}
+              <select className={`${InputCls} mb-3`} value={newProd.categoryName}
+                onChange={e => setNewProd({...newProd,categoryName:e.target.value})}>
+                <option value="">Select Category</option>
+                {taxonomy.productCategories.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+                <option value="__custom__">+ Add custom category…</option>
+              </select>
+              {newProd.categoryName === '__custom__' && (
+                <div className="flex gap-2 mb-3">
+                  <input
+                    type="text"
+                    placeholder="Enter new category name"
+                    value={customCategory}
+                    onChange={(e) => setCustomCategory(e.target.value)}
+                    className={InputCls}
+                  />
+                  <Btn
+                    variant="ghost"
+                    onClick={() => {
+                      const val = customCategory.trim();
+                      if (!val) return;
+                      setTaxonomy((prev) => ({
+                        ...prev,
+                        productCategories: [...prev.productCategories, { _id: `custom-${Date.now()}`, name: val }],
+                      }));
+                      setNewProd({ ...newProd, categoryName: val });
+                      setCustomCategory('');
+                    }}
+                  >
+                    Add
+                  </Btn>
+                </div>
+              )}
+              <select className={`${InputCls} mb-3`} value={newProd.pricingModel}
+                onChange={e => setNewProd({...newProd,pricingModel:e.target.value})}>
+                {['Free','Freemium','Subscription','One-time','Custom'].map(m => <option key={m}>{m}</option>)}
+              </select>
+              <textarea rows={3} required placeholder="Product description *" className={`${InputCls} mb-4`}
+                value={newProd.description} onChange={e => setNewProd({...newProd,description:e.target.value})} />
+              <Btn type="submit" variant="primary" className="w-full">Add Product</Btn>
+            </Card>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {products.length === 0 && (
+              <Card className="p-10 text-center">
+                <Package className="w-8 h-8 text-lavender-300 mx-auto mb-3" />
+                <p className="text-sm text-lavender-700">No products listed yet.</p>
+              </Card>
+            )}
+            {products.map(p => (
+              <Card key={p._id} className="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <div className="font-bold text-purple-950 flex items-center gap-2">
+                    {p.name}
+                    <span className="tag bg-cream-50 border border-cream-200 text-ink-900 text-[10px]">{p.pricingModel}</span>
+                  </div>
+                  {p.categoryName && <div className="text-xs text-purple-700 font-semibold mt-0.5 mb-1">{p.categoryName}</div>}
+                  <p className="text-sm text-lavender-700 leading-relaxed">{p.description}</p>
+                </div>
+                <button onClick={() => deleteProduct(p._id)} className="text-lavender-400 hover:text-rose-600 transition-colors p-1 shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB: INQUIRIES ── */}
+      {tab === 'inquiries' && (
+        <div className="space-y-4">
+          {inquiries.length === 0 && (
+            <Card className="p-12 text-center">
+              <Inbox className="w-8 h-8 text-lavender-300 mx-auto mb-3" />
+              <p className="text-sm text-lavender-700">No inquiries received yet.</p>
+            </Card>
+          )}
+          {inquiries.map(inq => (
+            <Card key={inq._id} className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                <div>
+                  <h3 className="font-bold text-purple-950">{inq.subject}</h3>
+                  <div className="text-xs text-lavender-700 mt-0.5">
+                    <strong>{inq.buyerName}</strong> ({inq.buyerCountry}) · {inq.buyerEmail} · {inq.buyerPhone} · Prefers: <span className="font-semibold uppercase">{inq.preferredContactMethod}</span>
+                  </div>
+                </div>
+                <select value={inq.status} onChange={e => updateInquiry(inq._id, e.target.value)}
+                  className="border border-cream-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500">
+                  {['new','contacted','won','lost'].map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
+                </select>
+              </div>
+              <p className="text-sm text-purple-900 bg-cream-50 border border-cream-100 rounded-xl p-3 mb-3 leading-relaxed">{inq.message}</p>
+              {inq.notes?.length > 0 && (
+                <div className="space-y-1.5 mb-3">
+                  {inq.notes.map((n, idx) => (
+                    <div key={idx} className="text-xs text-ink-900 pl-3 border-l-2 border-ink-300">
+                      <strong>{n.authorName || 'Team'}:</strong> {n.text}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <input type="text" placeholder="Add internal note…" value={noteInputs[inq._id] || ''}
+                  onChange={e => setNoteInputs({...noteInputs,[inq._id]:e.target.value})}
+                  className="flex-1 border border-cream-200 rounded-xl px-3 py-2 text-xs text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500" />
+                <Btn variant="ghost" onClick={() => updateInquiry(inq._id, inq.status, noteInputs[inq._id])} className="text-xs">Add Note</Btn>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* ── TAB: VERIFICATION ── */}
+      {tab === 'verification' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <form noValidate onSubmit={uploadVerification}>
+            <Card className="p-6 space-y-4 h-fit">
+              <h2 className="font-semibold text-purple-950 flex items-center gap-2 text-sm">
+                <Upload className="w-4 h-4 text-purple-700" /> Submit Business Document
+              </h2>
+              <p className="text-xs text-lavender-700 leading-relaxed">
+                Stored in restricted access storage only — never publicly visible. 2-year retention limit.
+              </p>
+              <select className={InputCls} value={docType} onChange={e => setDocType(e.target.value)}>
+                <option value="ntn">FBR NTN Certificate</option>
+                <option value="secp">SECP Incorporation Certificate</option>
+                <option value="pseb">PSEB Registration</option>
+                <option value="utility_bill">Gujranwala Office Utility Bill</option>
+              </select>
+              <input type="text" placeholder="Registration / NTN Number" className={InputCls} value={docNumber} onChange={e => setDocNumber(e.target.value)} />
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" required onChange={e => setDocFile(e.target.files?.[0]||null)} className="text-xs text-purple-900" />
+              <Btn type="submit" variant="primary">Upload for Moderator Review</Btn>
+
+              {verifications.length > 0 && (
+                <div className="pt-4 border-t border-cream-200 space-y-2">
+                  <div className="text-xs font-medium text-lavender-600">Submitted Records</div>
+                  {verifications.map(v => (
+                    <div key={v._id} className="flex justify-between items-center p-3 border border-cream-200 rounded-xl text-xs">
+                      <div>
+                        <div className="font-semibold uppercase text-purple-950">{v.documentType} — {v.originalName}</div>
+                        <div className="text-lavender-700">Status: <span className="font-semibold">{v.status}</span> {v.reason ? `· ${v.reason}` : ''}</div>
+                      </div>
+                      <div className="text-lavender-600 shrink-0">Retained until {new Date(v.retentionExpiresAt).toLocaleDateString()}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </form>
+
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Reports &amp; Takedown Appeals</h2>
+            {reports.length === 0 ? (
+              <p className="text-xs text-lavender-700">No reports or takedowns against your listing.</p>
+            ) : (
+              reports.map(r => (
+                <div key={r._id} className="border border-cream-200 rounded-xl p-4 space-y-2">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span className="uppercase text-rose-700">{r.reason}</span>
+                    <span className="text-lavender-700">Status: {r.status}</span>
+                  </div>
+                  <p className="text-xs text-purple-900">{r.details}</p>
+                  {r.status !== 'appealed' && r.status !== 'dismissed' && (
+                    <button onClick={() => { const t = window.prompt('Enter your appeal explanation:'); if(t) submitAppeal(r._id,t); }}
+                      className="text-xs font-semibold text-purple-700 underline underline-offset-2">
+                      Submit Governance Appeal
+                    </button>
+                  )}
+                </div>
+              )))
+            }
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: SETTINGS ── */}
+      {tab === 'settings' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Email Notifications</h2>
+            {[
+              ['emailOnInquiry', 'Email me immediately on new buyer inquiries'],
+              ['emailOnModeration', 'Email me on moderation and verification updates'],
+              ['weeklyDigest', 'Weekly sector digest email'],
+            ].map(([key, label]) => (
+              <label key={key} className="flex items-center gap-3 text-sm text-purple-900 cursor-pointer">
+                <input type="checkbox" checked={notifPrefs[key]}
+                  onChange={e => setNotifPrefs({...notifPrefs,[key]:e.target.checked})}
+                  className="w-4 h-4 accent-purple-700" />
+                {label}
+              </label>
+            ))}
+            <Btn onClick={saveNotifPrefs} variant="primary">Save Preferences</Btn>
+          </Card>
+
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950 text-sm">Privacy & Data Rights</h2>
+            <p className="text-xs text-lavender-700 leading-relaxed">
+              You can export your account and company data in full, or submit a data deletion request at any time per GSHA privacy rules.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Btn onClick={exportMyData} variant="ghost">
+                <Download className="w-4 h-4" /> Export Data (JSON)
+              </Btn>
+              <Btn onClick={() => setShowDeleteConfirm(true)} variant="danger" className="text-xs">
+                Request Account Deletion
+              </Btn>
+            </div>
+          </Card>
+
+          {changePasswordCard}
+        </div>
+      )}
+
+      {/* ── TAB: ANALYTICS ── */}
+      {tab === 'analytics' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Profile Completeness</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{profilePercent}%</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Total Inquiries</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{inquiries.length}</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Listed Products</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{products.length}</div>
+            </Card>
+            <Card className="p-5">
+              <div className="text-xs text-lavender-700 font-medium">Profile Views</div>
+              <div className="text-2xl font-semibold text-purple-950 mt-1 tabular-nums">{company.viewsCount ?? 0}</div>
+            </Card>
+          </div>
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-2">Visibility & Lead Summary</h2>
+            <p className="text-sm text-lavender-700 leading-relaxed">
+              Keep your services, portfolio case studies, and verification documents up to date to maximize buyer discovery in the Gujranwala Software Houses Directory.
+            </p>
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: PORTFOLIO ── */}
+      {tab === 'portfolio' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <form
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!newPortfolio.title.trim()) {
+                setMsg({ type: 'error', text: 'Project title is required.' });
+                return;
+              }
+              const nextPortfolio = [...(company.portfolio || []), { ...newPortfolio, id: Date.now() }];
+              const updated = { ...company, portfolio: nextPortfolio };
+              setCompany(updated);
+              setNewPortfolio({ title: '', client: '', summary: '', url: '' });
+              try {
+                await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(updated) });
+                setMsg({ type: 'success', text: 'Case study added to portfolio.' });
+              } catch (err) {
+                setMsg({ type: 'error', text: err.message });
+              }
+            }}
+            className="space-y-3"
+          >
+            <Card className="p-5 space-y-3">
+              <h2 className="font-semibold text-purple-950 text-sm">Add Case Study</h2>
+              <input
+                type="text"
+                placeholder="Project Title *"
+                className={InputCls}
+                value={newPortfolio.title}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, title: e.target.value })}
+              />
+              <input
+                type="text"
+                placeholder="Client Name (optional)"
+                className={InputCls}
+                value={newPortfolio.client}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, client: e.target.value })}
+              />
+              <input
+                type="url"
+                placeholder="Project / Live URL (optional)"
+                className={InputCls}
+                value={newPortfolio.url}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, url: e.target.value })}
+              />
+              <textarea
+                rows={3}
+                placeholder="Deliverables, tech stack, and outcome…"
+                className={InputCls}
+                value={newPortfolio.summary}
+                onChange={(e) => setNewPortfolio({ ...newPortfolio, summary: e.target.value })}
+              />
+              <Btn type="submit" variant="primary" className="w-full">Add Case Study</Btn>
+            </Card>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {(!company.portfolio || company.portfolio.length === 0) ? (
+              <Card className="p-8 text-center">
+                <Briefcase className="w-8 h-8 text-lavender-300 mx-auto mb-2" />
+                <p className="text-sm text-lavender-700">No portfolio case studies added yet.</p>
+              </Card>
+            ) : (
+              company.portfolio.map((item, idx) => (
+                <Card key={item.id || idx} className="p-5 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="font-semibold text-purple-950">{item.title}</div>
+                    {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
+                    {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-purple-700 underline mt-2">
+                        View Project →
+                      </a>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextPortfolio = company.portfolio.filter((_, i) => i !== idx);
+                      const updated = { ...company, portfolio: nextPortfolio };
+                      setCompany(updated);
+                      try {
+                        await apiFetch('/companies/me/profile', { method: 'PUT', body: JSON.stringify(updated) });
+                        toast('Case study removed.');
+                      } catch (err) {
+                        setMsg({ type: 'error', text: err.message });
+                      }
+                    }}
+                    className="p-2 text-lavender-500 hover:text-rose-600 rounded-lg"
+                    aria-label="Remove case study"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </Card>
+              )))
+            }
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB: BADGES & WIDGETS ── */}
+      {tab === 'badges' && (() => {
+        const profileUrl = `${window.location.origin}/companies/${company.slug}`;
+        const embedCode = `<a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#042436;color:#fdfaf5;font-family:Inter,sans-serif;font-size:13px;font-weight:600;text-decoration:none;">Verified on GSHA Directory →</a>`;
+        return (
+          <Card className="p-6 space-y-5">
+            <div>
+              <h2 className="font-semibold text-purple-950 mb-1">GSHA Profile Badge & Widget</h2>
+              <p className="text-sm text-lavender-700">
+                Embed this badge on your company website to showcase your verified GSHA Directory listing.
+              </p>
+            </div>
+            <div className="p-5 bg-cream-50 border border-cream-200 rounded-xl flex items-center justify-center">
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-sand-50 text-xs font-semibold"
+              >
+                <Award className="w-4 h-4 text-rust-400" />
+                <span>Verified on GSHA Directory →</span>
+              </a>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">HTML Embed Code</label>
+              <textarea readOnly rows={3} value={embedCode} className={`${InputCls} font-mono text-xs`} />
+              <Btn
+                variant="ghost"
+                className="mt-3 text-xs"
+                onClick={() => {
+                  navigator.clipboard.writeText(embedCode);
+                  toast.success('Embed code copied to clipboard.');
+                }}
+              >
+                <Copy className="w-3.5 h-3.5" /> Copy Embed Code
+              </Btn>
+            </div>
+          </Card>
+        );
+      })()}
+
+        </div>
+      </div>
+
+      {/* Account Deletion Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] animate-backdrop">
+          <div className="bg-white border border-cream-200 rounded-2xl max-w-md w-full p-6 shadow-xl animate-modal">
+            <div className="flex items-center gap-2.5 text-rose-700 mb-2">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h3 className="text-lg font-semibold text-purple-950">Request Account Deletion?</h3>
+            </div>
+            <p className="text-sm text-lavender-700 mb-6 leading-relaxed">
+              Are you sure you want to request account deletion? This will submit a deletion request to the GSHA administrators to permanently remove your account.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <Btn variant="ghost" onClick={() => setShowDeleteConfirm(false)}>
+                Cancel
+              </Btn>
+              <Btn
+                variant="danger"
+                onClick={async () => {
+                  setShowDeleteConfirm(false);
+                  await requestDeletion();
+                }}
+              >
+                Confirm Deletion
+              </Btn>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
