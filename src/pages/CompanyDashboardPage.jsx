@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil, ExternalLink
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
 import { PAGE_CONTAINER } from '../utils/layout';
 import { compressImage, isOversizedDataUrl } from '../utils/image';
+import PasswordSettings from '../components/PasswordSettings';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '', ...props }) => (
@@ -71,8 +73,6 @@ export default function CompanyDashboardPage() {
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
   const [logoBroken, setLogoBroken] = useState(false);
-  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [pwdBusy, setPwdBusy] = useState(false);
 
   async function loadAll() {
     try {
@@ -124,31 +124,6 @@ export default function CompanyDashboardPage() {
       setCompany(res.company);
       setMsg({ type: 'success', text: res.message });
     } catch (err) { setMsg({ type: 'error', text: err.message }); }
-  }
-
-  async function changePassword(e) {
-    e.preventDefault();
-    if (pwdForm.newPassword.length < 8) {
-      setMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
-      return;
-    }
-    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
-      return;
-    }
-    setPwdBusy(true);
-    try {
-      const res = await apiFetch('/auth/change-password', {
-        method: 'PUT',
-        body: JSON.stringify({ currentPassword: pwdForm.currentPassword, newPassword: pwdForm.newPassword })
-      });
-      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setMsg({ type: 'success', text: res.message });
-    } catch (err) {
-      setMsg({ type: 'error', text: err.message });
-    } finally {
-      setPwdBusy(false);
-    }
   }
 
   async function uploadLogoImage(e) {
@@ -322,39 +297,26 @@ export default function CompanyDashboardPage() {
     setTab('profile');
   }
 
-  const changePasswordCard = (
-    <Card className="p-6 mt-5 md:col-span-2">
-      <h2 className="font-semibold text-purple-950 mb-1">Change Password</h2>
-      <p className="text-xs text-lavender-700 mb-4">Update the password used to sign in to your GSHA account.</p>
-      <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current Password</label>
-          <input type="password" required autoComplete="current-password" className={InputCls}
-            value={pwdForm.currentPassword}
-            onChange={e => setPwdForm({ ...pwdForm, currentPassword: e.target.value })} />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">New Password</label>
-          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-            value={pwdForm.newPassword}
-            onChange={e => setPwdForm({ ...pwdForm, newPassword: e.target.value })} />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm New Password</label>
-          <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-            value={pwdForm.confirmPassword}
-            onChange={e => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })} />
-        </div>
-        <div className="sm:col-span-3">
-          <Btn type="submit" variant="primary" disabled={pwdBusy}>
-            {pwdBusy ? 'Updating…' : 'Update Password'}
-          </Btn>
-        </div>
-      </form>
-    </Card>
-  );
-
   return (
+    <div className="min-h-screen bg-cream-50">
+      {/* Standalone app bar (the public header/footer are hidden on this route) */}
+      <div className="bg-ink-900 text-sand-50">
+        <div className={`${PAGE_CONTAINER} flex flex-wrap items-center justify-between gap-3 py-3`}>
+          <Link to="/" className="flex items-center min-w-0" aria-label="Gujranwala Software House Association">
+            <img src="/gsha-logo-footer.png" alt="Gujranwala Software House Association" className="h-8 w-auto object-contain object-left" />
+          </Link>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="hidden sm:inline text-xs text-sand-200/70 truncate max-w-[16rem]">{company.name}</span>
+            <Link
+              to={`/companies/${company.slug}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-sand-100 hover:bg-white/5 whitespace-nowrap text-xs font-semibold"
+            >
+              View public site <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
     <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       {/* Page header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -479,7 +441,7 @@ export default function CompanyDashboardPage() {
       )}
 
       {/* Mobile tab navigation: the sidebar is desktop-only */}
-      <div className="lg:hidden sticky top-[4.5rem] z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 mb-4 bg-cream-50/95 backdrop-blur border-b border-cream-200">
+      <div className="lg:hidden sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 mb-4 bg-cream-50/95 backdrop-blur border-b border-cream-200">
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {tabs.map(({ id, label, Icon }) => {
             const active = tab === id;
@@ -585,7 +547,7 @@ export default function CompanyDashboardPage() {
           <Card className="p-6 max-w-2xl">
             <h2 className="font-semibold text-purple-950 mb-4">Company Logo</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-              <label className="relative w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
+              <label className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-purple-900 text-cream-50 font-semibold text-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-cream-200 cursor-pointer group">
                 {company.logoUrl && !logoBroken ? (
                   <img src={company.logoUrl} alt={company.name} onError={() => setLogoBroken(true)} className="w-full h-full object-cover" />
                 ) : (
@@ -830,26 +792,24 @@ export default function CompanyDashboardPage() {
                   onChange={(e) => setCompany({ ...company, hourlyRate: e.target.value })}
                 />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-lavender-700 mb-1.5">LinkedIn URL</label>
-                <input
-                  type="url"
-                  placeholder="https://linkedin.com/company/..."
-                  className={InputCls}
-                  value={company.socialLinks?.linkedin || ''}
-                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), linkedin: e.target.value } })}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Facebook / X URL</label>
-                <input
-                  type="url"
-                  placeholder="https://facebook.com/..."
-                  className={InputCls}
-                  value={company.socialLinks?.facebook || ''}
-                  onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), facebook: e.target.value } })}
-                />
-              </div>
+              {[
+                ['linkedin', 'LinkedIn URL', 'https://linkedin.com/company/...'],
+                ['facebook', 'Facebook URL', 'https://facebook.com/...'],
+                ['twitter', 'X / Twitter URL', 'https://x.com/...'],
+                ['github', 'GitHub URL', 'https://github.com/...'],
+                ['instagram', 'Instagram URL', 'https://instagram.com/...'],
+              ].map(([key, label, placeholder]) => (
+                <div key={key}>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
+                  <input
+                    type="url"
+                    placeholder={placeholder}
+                    className={InputCls}
+                    value={company.socialLinks?.[key] || ''}
+                    onChange={(e) => setCompany({ ...company, socialLinks: { ...(company.socialLinks || {}), [key]: e.target.value } })}
+                  />
+                </div>
+              ))}
               {/* <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Customized URL / UTM Tracking</label>
                 <input
@@ -1021,6 +981,31 @@ export default function CompanyDashboardPage() {
                             <option key={p._id} value={p.name}>{p.name}</option>
                           ))}
                         </select>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Social links</label>
+                          <span className="text-[11px] text-lavender-600">Optional</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {[
+                            ['linkedin', 'LinkedIn'],
+                            ['facebook', 'Facebook'],
+                            ['twitter', 'X / Twitter'],
+                            ['github', 'GitHub'],
+                            ['instagram', 'Instagram'],
+                            ['website', 'Website'],
+                          ].map(([key, label]) => (
+                            <input
+                              key={key}
+                              type="url"
+                              placeholder={`${label} URL`}
+                              className={InputCls}
+                              value={member.socialLinks?.[key] || ''}
+                              onChange={(e) => updateMember({ socialLinks: { ...(member.socialLinks || {}), [key]: e.target.value } })}
+                            />
+                          ))}
+                        </div>
                       </div>
                     </div>
 
@@ -1238,7 +1223,7 @@ export default function CompanyDashboardPage() {
           <Btn type="submit" variant="primary">Save Profile Changes</Btn>
         </form>
 
-        {changePasswordCard}
+        <PasswordSettings className="mt-5" />
         </>
       )}
 
@@ -1464,7 +1449,7 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          {changePasswordCard}
+          <PasswordSettings className="md:col-span-2" />
         </div>
       )}
 
@@ -1672,6 +1657,7 @@ export default function CompanyDashboardPage() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

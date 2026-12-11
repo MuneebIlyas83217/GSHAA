@@ -18,6 +18,7 @@ import ContactPage from './pages/ContactPage';
 import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
+import TeamMemberPage from './pages/TeamMemberPage';
 
 const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
@@ -46,12 +47,12 @@ function ScrollToTop() {
 
 function AppLayout() {
   const { pathname } = useLocation();
-  // The admin console is a standalone full-screen app: no public header/footer.
-  const isAdminConsole = pathname.startsWith('/admin');
+  // Admin console and company dashboard are standalone app surfaces: no public header/footer.
+  const isBareLayout = pathname.startsWith('/admin') || pathname.startsWith('/dashboard');
 
   return (
     <div className="min-h-screen flex flex-col">
-      {!isAdminConsole && <Navbar />}
+      {!isBareLayout && <Navbar />}
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -60,6 +61,8 @@ function AppLayout() {
           <Route path="/products/:productSlug" element={<DirectoryPage />} />
           <Route path="/city/:citySlug" element={<DirectoryPage />} />
           <Route path="/companies/:slug" element={<CompanyProfilePage />} />
+          <Route path="/companies/:slug/team/:memberSlug" element={<TeamMemberPage />} />
+          <Route path="/company/:slug/:memberSlug" element={<TeamMemberPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register-company" element={<RegisterCompanyPage />} />
           <Route path="/register-buyer" element={<RegisterBuyerPage />} />
@@ -95,8 +98,8 @@ function AppLayout() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      {!isAdminConsole && <Footer />}
-      {!isAdminConsole && <CookieConsentBanner />}
+      {!isBareLayout && <Footer />}
+      {!isBareLayout && <CookieConsentBanner />}
       <Toaster
         position="bottom-right"
         closeButton

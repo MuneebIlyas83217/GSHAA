@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import {
   Globe, Phone, Mail, Calendar, Users, MapPin,
-  Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft, ArrowRight
+  Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft, ArrowRight,
+  Linkedin, Facebook, Twitter, Github, Instagram
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
@@ -12,6 +13,23 @@ import CompanyCard from '../components/CompanyCard';
 import { useAuth } from '../context/useAuth';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { PAGE_CONTAINER } from '../utils/layout';
+import { fullName as teamFullName, memberSlug } from '../utils/team';
+
+const TEAM_SOCIALS = [
+  ['linkedin', 'LinkedIn', Linkedin],
+  ['facebook', 'Facebook', Facebook],
+  ['twitter', 'X / Twitter', Twitter],
+  ['github', 'GitHub', Github],
+  ['instagram', 'Instagram', Instagram]
+];
+
+const COMPANY_SOCIALS = [
+  ['linkedin', 'LinkedIn', Linkedin],
+  ['facebook', 'Facebook', Facebook],
+  ['twitter', 'X / Twitter', Twitter],
+  ['github', 'GitHub', Github],
+  ['instagram', 'Instagram', Instagram]
+];
 
 export default function CompanyProfilePage() {
   const { slug } = useParams();
@@ -61,16 +79,11 @@ export default function CompanyProfilePage() {
       .then(d => {
         setData(d);
         document.title = `${d.company.name} — GSHA Gujranwala Directory`;
-        // Team photos are large inline images; load them after the page is usable.
-        apiFetch(`/companies/${slug}/team-photos`)
-          .then(photos => {
-            setData(prev => {
-              if (!prev) return prev;
-              const teamMembers = (prev.company.teamMembers || []).map((m, i) => (
-                photos.photos?.[i] ? { ...m, photoUrl: photos.photos[i] } : m
-              ));
-              return { ...prev, company: { ...prev.company, teamMembers } };
-            });
+        // Team members (photos + socials) are large/optional; load them after the page renders.
+        apiFetch(`/companies/${slug}/team`)
+          .then(team => {
+            const members = team.members || [];
+            setData(prev => (prev ? { ...prev, company: { ...prev.company, teamMembers: members } } : prev));
           })
           .catch(() => {});
         apiFetch('/companies?limit=6')
@@ -171,7 +184,7 @@ export default function CompanyProfilePage() {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-6">
           <div className="flex items-start gap-4 sm:gap-5 min-w-0">
             {/* Logo */}
-            <div className={`w-12 h-12 sm:w-16 sm:h-16 ${company.logoUrl ? 'rounded-full' : 'rounded-2xl'} bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden`}>
+            <div className={`w-16 h-16 sm:w-20 sm:h-20 ${company.logoUrl ? 'rounded-full' : 'rounded-2xl'} bg-purple-900 text-cream-50 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl ? (
                 <img src={company.logoUrl} alt={company.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'inline'; }} className="w-full h-full object-cover rounded-full" />
               ) : null}
@@ -255,10 +268,52 @@ export default function CompanyProfilePage() {
             </div>
           </section>
 
+          {/* Project details (only when provided) */}
+          {(company.minProjectSize || company.hourlyRate) && (
+            <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-base font-semibold text-purple-950 mb-4">Project Details</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                {company.minProjectSize && (
+                  <div>
+                    <div className="text-xs font-medium text-lavender-600 mb-1">Min. Project Size</div>
+                    <div className="text-purple-900">{company.minProjectSize}</div>
+                  </div>
+                )}
+                {company.hourlyRate && (
+                  <div>
+                    <div className="text-xs font-medium text-lavender-600 mb-1">Avg. Hourly Rate</div>
+                    <div className="text-purple-900">{company.hourlyRate}</div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Social media (only when provided) */}
+          {COMPANY_SOCIALS.some(([key]) => company.socialLinks?.[key]) && (
+            <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <h2 className="text-base font-semibold text-purple-950 mb-4">Social Media</h2>
+              <div className="flex flex-wrap gap-2">
+                {COMPANY_SOCIALS.filter(([key]) => company.socialLinks?.[key]).map(([key, label, Icon]) => (
+                  <a
+                    key={key}
+                    href={company.socialLinks[key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${company.name} on ${label}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cream-200 bg-cream-50 text-xs font-semibold text-purple-900 hover:border-lavender-400 hover:text-purple-700 transition-colors"
+                  >
+                    <Icon className="w-3.5 h-3.5" /> {label}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Services */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-4">Services</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {(company.services||[]).map((srv, idx) => (
                 <div key={idx} className="p-4 border border-cream-200 rounded-xl bg-cream-50/70">
                   <div className="font-semibold text-purple-950 text-sm mb-1">{srv.name}</div>
@@ -323,29 +378,44 @@ export default function CompanyProfilePage() {
               <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {company.teamMembers.map((member, idx) => {
-                  const fullName = `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Team Member';
+                  const name = teamFullName(member);
+                  const memberSocials = TEAM_SOCIALS.filter(([key]) => member.socialLinks?.[key]);
                   return (
-                    <div key={idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3">
+                    <Link
+                      key={idx}
+                      to={`/companies/${company.slug}/team/${memberSlug(member)}`}
+                      className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3 hover:border-lavender-400 hover:shadow-card transition-all"
+                    >
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
                           {member.photoUrl ? (
-                            <img src={member.photoUrl} alt={fullName} className="w-full h-full object-cover" />
+                            <img src={member.photoUrl} alt={name} className="w-full h-full object-cover" />
                           ) : (
-                            fullName.slice(0, 2).toUpperCase()
+                            name.slice(0, 2).toUpperCase()
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-purple-950 text-sm truncate">{fullName}</div>
+                          <div className="font-semibold text-purple-950 text-sm truncate">{name}</div>
                           {member.role && <div className="text-xs text-lavender-700 truncate">{member.role}</div>}
                         </div>
                       </div>
-                      {member.bio && <p className="text-xs text-purple-900 leading-relaxed">{member.bio}</p>}
+                      {member.bio && <p className="text-xs text-purple-900 leading-relaxed line-clamp-3">{member.bio}</p>}
+                      {memberSocials.length > 0 && (
+                        <div className="flex items-center gap-2 pt-2 border-t border-cream-200">
+                          {memberSocials.map(([key, _label, Icon]) => (
+                            <span key={key} title={key} className="w-6 h-6 rounded-full bg-white border border-cream-200 text-purple-800 flex items-center justify-center">
+                              <Icon className="w-3 h-3" />
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       {member.favoriteProject && (
-                        <div className="text-[11px] text-rust-700 font-medium pt-2 border-t border-cream-200">
+                        <div className="text-[11px] text-rust-700 font-medium">
                           Favorite project: {member.favoriteProject}
                         </div>
                       )}
-                    </div>
+                      <div className="text-[11px] font-semibold text-rust-700 mt-auto">View full profile →</div>
+                    </Link>
                   );
                 })}
               </div>

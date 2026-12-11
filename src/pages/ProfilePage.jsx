@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Plus, X, KeyRound, Mail, ArrowRight } from 'lucide-react';
+import { Pencil, Plus, X, Mail, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import { apiFetch } from '../utils/api';
 import { PAGE_CONTAINER } from '../utils/layout';
+import PasswordSettings from '../components/PasswordSettings';
 
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
@@ -19,8 +20,6 @@ export default function ProfilePage() {
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState('');
   const [saving, setSaving] = useState(false);
-  const [pwd, setPwd] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [pwdBusy, setPwdBusy] = useState(false);
   const [savedCompanies, setSavedCompanies] = useState([]);
 
   useEffect(() => {
@@ -52,31 +51,6 @@ export default function ProfilePage() {
       toast.error(err.message);
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function changePassword(e) {
-    e.preventDefault();
-    if (pwd.newPassword.length < 8) {
-      toast.error('New password must be at least 8 characters.');
-      return;
-    }
-    if (pwd.newPassword !== pwd.confirmPassword) {
-      toast.error('New password and confirmation do not match.');
-      return;
-    }
-    setPwdBusy(true);
-    try {
-      const res = await apiFetch('/auth/change-password', {
-        method: 'PUT',
-        body: JSON.stringify({ currentPassword: pwd.currentPassword, newPassword: pwd.newPassword })
-      });
-      setPwd({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      toast.success(res.message);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setPwdBusy(false);
     }
   }
 
@@ -228,34 +202,8 @@ export default function ProfilePage() {
             </form>
           </div>
 
-          {/* Change password */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="font-semibold text-purple-950 mb-1 flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-lavender-600" /> Change password
-            </h2>
-            <p className="text-xs text-lavender-700 mb-4">Use at least 8 characters for your new password.</p>
-            <form onSubmit={changePassword} className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Current password</label>
-                <input type="password" required autoComplete="current-password" className={InputCls}
-                  value={pwd.currentPassword} onChange={e => setPwd({ ...pwd, currentPassword: e.target.value })} />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-lavender-700 mb-1.5">New password</label>
-                <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-                  value={pwd.newPassword} onChange={e => setPwd({ ...pwd, newPassword: e.target.value })} />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-lavender-700 mb-1.5">Confirm new password</label>
-                <input type="password" required minLength={8} autoComplete="new-password" className={InputCls}
-                  value={pwd.confirmPassword} onChange={e => setPwd({ ...pwd, confirmPassword: e.target.value })} />
-              </div>
-              <button type="submit" disabled={pwdBusy}
-                className="btn-press inline-flex items-center justify-center gap-1.5 font-semibold text-sm px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-40">
-                {pwdBusy ? 'Updating…' : 'Update password'}
-              </button>
-            </form>
-          </div>
+          {/* Password: enable on first use, then change */}
+          <PasswordSettings />
         </div>
       </div>
     </div>
