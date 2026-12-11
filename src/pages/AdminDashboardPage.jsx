@@ -118,6 +118,18 @@ export default function AdminDashboardPage() {
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamForm, setTeamForm] = useState({ name: '', role: '', description: '', photoUrl: '' });
   const [teamBusy, setTeamBusy] = useState(false);
+  const [companyDetail, setCompanyDetail] = useState(null);
+
+  async function openCompanyDetail(id) {
+    setCompanyDetail({ loading: true });
+    try {
+      const d = await apiFetch(`/admin/companies/${id}`);
+      setCompanyDetail(d);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+      setCompanyDetail(null);
+    }
+  }
   const [adminTheme, setAdminTheme] = useState(() => (localStorage.getItem('gsha_admin_theme') === 'light' ? 'light' : 'dark'));
   const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwdBusy, setPwdBusy] = useState(false);
@@ -570,7 +582,7 @@ export default function AdminDashboardPage() {
                         <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-rust-400' : 'text-ink-200/60'}`} />
                         <span className="flex-1 min-w-0 truncate">{item.label}</span>
                         {count > 0 && (
-                          <span className="shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rust-700 text-sand-50 text-[11px] font-bold flex items-center justify-center tabular-nums">{count}</span>
+                          <span className="admin-count-badge shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rust-700 text-sand-50 text-[11px] font-bold flex items-center justify-center tabular-nums">{count}</span>
                         )}
                       </button>
                     );
@@ -915,7 +927,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* MEMBERSHIPS */}
-      {tab === 'memberships' && (
+      {tab === 'memberships' && !companyDetail && (
         <Card className="p-4 sm:p-6 min-w-0">
           <h2 className="font-semibold text-purple-950 mb-4">Association Membership & Fee Sync</h2>
           <div className="overflow-x-auto">
@@ -937,6 +949,7 @@ export default function AdminDashboardPage() {
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipStatus)}</td>
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipFeeStatus)}</td>
                   <td className="py-3 flex flex-wrap gap-2">
+                    <button onClick={() => openCompanyDetail(c._id)} className="px-2.5 py-1 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">View</button>
                     <button onClick={() => updateMembership(c._id, 'member', 'paid')} className="px-2.5 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
                     <button onClick={() => updateMembership(c._id, 'lapsed', 'overdue')} className="px-2.5 py-1 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
                     <button onClick={() => updateMembership(c._id, 'non_member', 'na')} className="px-2.5 py-1 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg transition-colors">Non-Member</button>
@@ -962,6 +975,114 @@ export default function AdminDashboardPage() {
           </table>
           </div>
         </Card>
+      )}
+
+      {/* MEMBERSHIP COMPANY DETAIL */}
+      {tab === 'memberships' && companyDetail && (
+        <div className="space-y-5">
+          <button type="button" onClick={() => setCompanyDetail(null)} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-200 hover:text-sand-50">
+            ← Back to companies
+          </button>
+
+          {companyDetail.loading ? (
+            <div className="space-y-3"><div className="skeleton h-24 rounded-2xl" /><div className="skeleton h-48 rounded-2xl" /></div>
+          ) : (() => {
+            const c = companyDetail.company || {};
+            const Stat = ({ label, value }) => (
+              <div className="bg-ink-900 border border-white/10 rounded-2xl p-4">
+                <div className="text-xs text-ink-200">{label}</div>
+                <div className="text-xl font-bold text-sand-50 mt-1 break-words">{value}</div>
+              </div>
+            );
+            const Row = ({ label, value }) => (
+              <div className="grid grid-cols-[7.5rem_1fr] gap-2 text-sm">
+                <span className="text-ink-200 text-xs">{label}</span>
+                <span className="text-sand-50 break-words">{value || '—'}</span>
+              </div>
+            );
+            return (
+              <>
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5">
+                    <div className="w-16 h-16 rounded-full bg-rust-700 text-sand-50 font-bold text-xl flex items-center justify-center overflow-hidden mb-3">
+                      {c.logoUrl ? <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" /> : (c.name || 'C').slice(0, 2).toUpperCase()}
+                    </div>
+                    <h2 className="text-xl font-bold text-sand-50 break-words">{c.name}</h2>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {[formatEnum(c.listingStatus), formatEnum(c.verificationLevel), formatEnum(c.membershipStatus)].map((v) => (
+                        <span key={v} className="px-2 py-0.5 rounded-full border border-white/15 text-[11px] font-semibold text-ink-200">{v}</span>
+                      ))}
+                    </div>
+                    <div className="mt-4 space-y-1.5 text-xs text-ink-200 break-words">
+                      <div>Email: {c.email || '—'}</div>
+                      <div>Phone: {c.phone || '—'}</div>
+                      <div>Location: {[c.locations?.[0]?.address, c.locations?.[0]?.area, c.city].filter(Boolean).join(', ') || '—'}</div>
+                      <div>Website: {c.website || '—'}</div>
+                      <div>Joined: {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</div>
+                      <div>Owner: {companyDetail.owner ? `${companyDetail.owner.name} (${companyDetail.owner.email})` : '—'}</div>
+                    </div>
+                  </div>
+
+                  <div className="xl:col-span-2 grid grid-cols-2 lg:grid-cols-3 gap-3">
+                    <Stat label="Listing status" value={formatEnum(c.listingStatus)} />
+                    <Stat label="Membership" value={formatEnum(c.membershipStatus)} />
+                    <Stat label="Fee status" value={formatEnum(c.membershipFeeStatus)} />
+                    <Stat label="Verification" value={formatEnum(c.verificationLevel)} />
+                    <Stat label="Products" value={companyDetail.products?.length ?? 0} />
+                    <Stat label="Inquiries" value={companyDetail.inquiriesCount ?? 0} />
+                    <Stat label="Reports" value={companyDetail.reports?.length ?? 0} />
+                    <Stat label="Team members" value={c.teamMembers?.length ?? 0} />
+                    <Stat label="Profile views" value={c.viewsCount ?? 0} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
+                    <h3 className="font-semibold text-sand-50 mb-3">Identity &amp; Contact</h3>
+                    <Row label="Tagline" value={c.tagline} />
+                    <Row label="Description" value={c.description} />
+                    <Row label="Team size" value={c.teamSizeBand} />
+                    <Row label="Business since" value={c.foundingYear} />
+                    <Row label="Languages" value={c.languages?.join(', ')} />
+                    <Row label="Min. project" value={c.minProjectSize} />
+                    <Row label="Hourly rate" value={c.hourlyRate} />
+                  </div>
+
+                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
+                    <h3 className="font-semibold text-sand-50 mb-3">Services, Products &amp; Socials</h3>
+                    <Row label="Services" value={(c.services || []).map((s) => s.name).join(', ')} />
+                    <Row label="Industries" value={(c.industries || []).join(', ')} />
+                    <Row label="Technologies" value={(c.technologies || []).join(', ')} />
+                    <Row label="Products" value={(companyDetail.products || []).map((p) => p.name).join(', ')} />
+                    <Row label="Social links" value={Object.entries(c.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')} />
+                    <Row label="Documents" value={(companyDetail.verifications || []).map((v) => `${v.documentType} (${v.status})`).join(', ')} />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={async () => { await updateMembership(c._id, 'member', 'paid'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
+                  <button onClick={async () => { await updateMembership(c._id, 'lapsed', 'overdue'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
+                  <button onClick={async () => { await updateMembership(c._id, 'non_member', 'na'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg transition-colors">Non-Member</button>
+                  <button
+                    onClick={async () => {
+                      if (!window.confirm(`Remove ${c.name} and its linked login accounts? This cannot be undone.`)) return;
+                      try {
+                        const result = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
+                        setMsg({ type: 'success', text: result.message });
+                        setCompanyDetail(null);
+                        loadTab('memberships');
+                      } catch (err) { setMsg({ type: 'error', text: err.message }); }
+                    }}
+                    className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                  >
+                    Remove Company
+                  </button>
+                  <a href={`/company/${c.slug}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 border border-white/20 text-sand-100 hover:bg-white/5 text-xs font-semibold rounded-lg transition-colors">View public profile ↗</a>
+                </div>
+              </>
+            );
+          })()}
+        </div>
       )}
 
       {/* TAXONOMY */}

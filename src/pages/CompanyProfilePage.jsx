@@ -31,6 +31,13 @@ const COMPANY_SOCIALS = [
   ['instagram', 'Instagram', Instagram]
 ];
 
+/** Prefix a bare amount with a dollar sign (leave already-formatted values alone). */
+function moneyLabel(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  return /[$€£]|pkr|rs\.?|usd|eur|gbp/i.test(text) ? text : `$${text}`;
+}
+
 export default function CompanyProfilePage() {
   const { slug } = useParams();
   const { user } = useAuth();
@@ -245,9 +252,9 @@ export default function CompanyProfilePage() {
                 <span>WhatsApp</span>
               </a>
             )}
-            <button onClick={() => setShowReport(true)} aria-label="Report listing"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 border border-cream-200 rounded-xl text-xs font-medium text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors whitespace-nowrap">
-              <Flag className="w-3.5 h-3.5 shrink-0" /> <span className="hidden sm:inline">Report</span>
+            <button onClick={() => setShowReport(true)} aria-label="Report listing" title="Report"
+              className="inline-flex items-center justify-center w-9 h-9 border border-cream-200 rounded-xl text-lavender-600 hover:text-rose-600 hover:border-rose-200 transition-colors">
+              <Flag className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -276,13 +283,13 @@ export default function CompanyProfilePage() {
                 {company.minProjectSize && (
                   <div>
                     <div className="text-xs font-medium text-lavender-600 mb-1">Min. Project Size</div>
-                    <div className="text-purple-900">{company.minProjectSize}</div>
+                    <div className="text-purple-900">{moneyLabel(company.minProjectSize)}</div>
                   </div>
                 )}
                 {company.hourlyRate && (
                   <div>
                     <div className="text-xs font-medium text-lavender-600 mb-1">Avg. Hourly Rate</div>
-                    <div className="text-purple-900">{company.hourlyRate}</div>
+                    <div className="text-purple-900">{moneyLabel(company.hourlyRate)}</div>
                   </div>
                 )}
               </div>
@@ -383,7 +390,7 @@ export default function CompanyProfilePage() {
                   return (
                     <Link
                       key={idx}
-                      to={`/companies/${company.slug}/team/${memberSlug(member)}`}
+                      to={`/company/${company.slug}/team/${memberSlug(member)}`}
                       className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3 hover:border-lavender-400 hover:shadow-card transition-all"
                     >
                       <div className="flex items-center gap-3">

@@ -259,7 +259,7 @@ export default function HomePage() {
                     <div className="pt-2.5 border-t border-cream-200 flex items-center justify-between text-xs">
                       <span className="text-lavender-700 font-medium">Direct inquiry enabled</span>
                       <Link
-                        to={`/companies/${featuredSample.slug}`}
+                        to={`/company/${featuredSample.slug}`}
                         className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:text-purple-900 transition-colors duration-150"
                       >
                         Inspect profile <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />

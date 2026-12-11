@@ -308,7 +308,7 @@ export default function CompanyDashboardPage() {
           <div className="flex items-center gap-3 min-w-0">
             <span className="hidden sm:inline text-xs text-sand-200/70 truncate max-w-[16rem]">{company.name}</span>
             <Link
-              to={`/companies/${company.slug}`}
+              to={`/company/${company.slug}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-sand-100 hover:bg-white/5 whitespace-nowrap text-xs font-semibold"
             >
               View public site <ExternalLink className="w-3.5 h-3.5" />
@@ -1587,7 +1587,7 @@ export default function CompanyDashboardPage() {
 
       {/* ── TAB: BADGES & WIDGETS ── */}
       {tab === 'badges' && (() => {
-        const profileUrl = `${window.location.origin}/companies/${company.slug}`;
+        const profileUrl = `${window.location.origin}/company/${company.slug}`;
         const embedCode = `<a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#042436;color:#fdfaf5;font-family:Inter,sans-serif;font-size:13px;font-weight:600;text-decoration:none;">Verified on GSHA Directory →</a>`;
         return (
           <Card className="p-6 space-y-5">

@@ -17,7 +17,7 @@ export default function CompanyCard({ company }) {
 
   return (
     <div
-      onClick={() => navigate(`/companies/${company.slug}`)}
+      onClick={() => navigate(`/company/${company.slug}`)}
       className="h-full group bg-white border border-cream-200 rounded-2xl p-3.5 sm:p-5 hover:border-lavender-400 hover:shadow-card transition-colors duration-150 flex flex-col justify-between cursor-pointer"
     >
       {/* Header row */}
@@ -25,7 +25,7 @@ export default function CompanyCard({ company }) {
         <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Avatar */}
-            <div className={`w-11 h-11 sm:w-12 sm:h-12 ${company.logoUrl && !imgErr ? 'rounded-full' : 'rounded-xl'} bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden`}>
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 ${company.logoUrl && !imgErr ? 'rounded-full' : 'rounded-xl'} bg-purple-900 text-cream-50 font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden`}>
               {company.logoUrl && !imgErr ? (
                 <img src={company.logoUrl} alt={company.name} onError={() => setImgErr(true)} className="w-full h-full object-cover rounded-full" />
               ) : (
@@ -34,7 +34,7 @@ export default function CompanyCard({ company }) {
             </div>
             <div className="min-w-0">
               <Link
-                to={`/companies/${company.slug}`}
+                to={`/company/${company.slug}`}
                 className="font-semibold text-purple-950 text-sm sm:text-base leading-snug hover:text-purple-700 transition-colors duration-150 line-clamp-1 block"
               >
                 {company.name}
@@ -151,7 +151,7 @@ export default function CompanyCard({ company }) {
         )}
 
         <Link
-          to={`/companies/${company.slug}`}
+          to={`/company/${company.slug}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-800 group-hover:text-purple-700 transition-colors duration-150"
         >
           View Profile

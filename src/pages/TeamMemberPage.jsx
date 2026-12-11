@@ -55,7 +55,7 @@ export default function TeamMemberPage() {
         <div className="flex flex-wrap items-center gap-2 text-xs text-lavender-700 mb-5">
           <Link to="/directory" className="hover:text-purple-700 transition-colors">Directory</Link>
           <span>/</span>
-          <Link to={`/companies/${company.slug}`} className="hover:text-purple-700 transition-colors">{company.name}</Link>
+          <Link to={`/company/${company.slug}`} className="hover:text-purple-700 transition-colors">{company.name}</Link>
           <span>/</span>
           <span className="text-purple-950 font-medium">{name}</span>
         </div>
@@ -115,7 +115,7 @@ export default function TeamMemberPage() {
 
             <div className="mt-8 pt-5 border-t border-cream-100 flex flex-wrap items-center gap-3">
               <Link
-                to={`/companies/${company.slug}`}
+                to={`/company/${company.slug}`}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 text-sand-50 text-sm font-semibold transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" /> Back to {company.name}

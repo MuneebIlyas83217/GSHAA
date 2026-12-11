@@ -124,7 +124,7 @@ export default function ProfilePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {savedCompanies.slice(0, 2).map(c => (
-                <Link key={c._id} to={`/companies/${c.slug}`} className="bg-white border border-cream-200 rounded-2xl p-5 hover:border-lavender-400 hover:shadow-card transition-all flex flex-col gap-2">
+                <Link key={c._id} to={`/company/${c.slug}`} className="bg-white border border-cream-200 rounded-2xl p-5 hover:border-lavender-400 hover:shadow-card transition-all flex flex-col gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
                       {c.logoUrl ? <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" /> : c.name.slice(0, 2).toUpperCase()}

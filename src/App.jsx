@@ -60,9 +60,12 @@ function AppLayout() {
           <Route path="/services/:serviceSlug" element={<DirectoryPage />} />
           <Route path="/products/:productSlug" element={<DirectoryPage />} />
           <Route path="/city/:citySlug" element={<DirectoryPage />} />
+          <Route path="/company/:slug" element={<CompanyProfilePage />} />
+          <Route path="/company/:slug/team/:memberSlug" element={<TeamMemberPage />} />
+          <Route path="/company/:slug/:memberSlug" element={<TeamMemberPage />} />
+          {/* Legacy plural URLs kept working */}
           <Route path="/companies/:slug" element={<CompanyProfilePage />} />
           <Route path="/companies/:slug/team/:memberSlug" element={<TeamMemberPage />} />
-          <Route path="/company/:slug/:memberSlug" element={<TeamMemberPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register-company" element={<RegisterCompanyPage />} />
           <Route path="/register-buyer" element={<RegisterBuyerPage />} />

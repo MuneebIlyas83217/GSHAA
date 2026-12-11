@@ -288,7 +288,7 @@ export default function Navbar() {
             <Link
               to="/directory"
               className={`text-sm font-medium transition-colors duration-150 ${
-                location.pathname === '/directory' || location.pathname.startsWith('/companies/') || location.pathname.startsWith('/city/')
+                location.pathname === '/directory' || location.pathname.startsWith('/company') || location.pathname.startsWith('/city/')
                   ? 'text-purple-700 font-semibold'
                   : 'text-lavender-700 hover:text-purple-950'
               }`}

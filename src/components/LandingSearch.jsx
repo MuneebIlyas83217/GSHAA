@@ -188,7 +188,7 @@ export default function LandingSearch() {
     closePanel();
     inputRef.current?.blur();
     if (item.type === 'company') {
-      navigate(`/companies/${item.slug}`);
+      navigate(`/company/${item.slug}`);
     } else {
       navigate(`/services/${item.slug}`);
     }
