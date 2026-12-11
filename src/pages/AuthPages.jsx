@@ -691,7 +691,7 @@ export function LoginPage() {
           {authMethod === 'password' && (
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-[11px] text-lavender-800">
               <Info className="w-3.5 h-3.5 text-rust-700 shrink-0 mt-0.5" />
-              <span>Sign in with the password you chose when creating your account, or switch to a one-time code sent to your email.</span>
+             <span>Sign in using the password enabled in your profile settings. Haven't set one up yet? Use the one-time email code (OTP) instead.</span>
             </div>
           )}
         </div>
