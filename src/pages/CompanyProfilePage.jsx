@@ -241,9 +241,9 @@ export default function CompanyProfilePage() {
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
-            <button onClick={() => { setContactStep(1); setShowContact(true); }}
-              className="btn-press inline-flex items-center gap-1.5 px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
-              <Mail className="w-4 h-4 shrink-0" /> Contact
+            <button onClick={() => { setContactStep(1); setShowContact(true); }} aria-label="Contact" title="Contact"
+              className="btn-press inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
+              <Mail className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Contact</span>
             </button>
             {company.website && (
               <a href={company.website.startsWith('http')?company.website:`https://${company.website}`} target="_blank" rel="noreferrer"
