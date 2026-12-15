@@ -62,6 +62,7 @@ export default function CompanyProfilePage() {
   const [submittingInquiry, setSubmittingInquiry] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [showContact, setShowContact] = useState(false);
+  const [contactStep, setContactStep] = useState(1);
   const [closingReport, setClosingReport] = useState(false);
   const [reportForm, setReportForm] = useState({ reporterName: '', reporterEmail: '', reason: 'false_claims', details: '' });
   const [reportErrors, setReportErrors] = useState({});
@@ -240,6 +241,10 @@ export default function CompanyProfilePage() {
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
+            <button onClick={() => { setContactStep(1); setShowContact(true); }}
+              className="btn-press inline-flex items-center gap-1.5 px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap">
+              <Mail className="w-4 h-4 shrink-0" /> Contact
+            </button>
             {company.website && (
               <a href={company.website.startsWith('http')?company.website:`https://${company.website}`} target="_blank" rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 border border-cream-200 rounded-xl text-sm font-semibold text-purple-900 hover:bg-cream-50 transition-colors whitespace-nowrap">
@@ -261,9 +266,9 @@ export default function CompanyProfilePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Main column */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="space-y-5">
           {/* About */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
             <h2 className="text-base font-semibold text-purple-950 mb-3">About {company.name}</h2>
@@ -487,9 +492,7 @@ export default function CompanyProfilePage() {
           )}
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-5">
-          {/* Inquiry form (modal) */}
+        {/* Inquiry form (modal) */}
           {showContact && createPortal(
             <div className="fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" onClick={(e) => { if (e.target === e.currentTarget) setShowContact(false); }}>
             <div className="bg-white border border-cream-200 rounded-2xl max-w-lg w-full p-5 sm:p-7 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -512,7 +515,7 @@ export default function CompanyProfilePage() {
               </div>
             )}
 
-            <form onSubmit={handleInquirySubmit} className="space-y-3 text-sm">
+            <form onSubmit={handleInquirySubmit} noValidate={contactStep === 1} className={`space-y-3 text-sm ${contactStep === 1 ? '[&>*:nth-child(3)]:hidden [&>*:nth-child(4)]:hidden [&>*:nth-child(5)]:hidden [&>*:nth-child(6)]:hidden [&>*:nth-child(7)]:hidden' : ''}`}>
               {[
                 ['buyerName',  'Full Name',         'Your full name',       'text'],
                 ['buyerEmail', 'Work Email',         'you@company.com',     'email'],
@@ -554,30 +557,32 @@ export default function CompanyProfilePage() {
                 <span>I consent to sharing my details with {company.name} per GSHA's <Link to="/page/privacy" className="text-purple-700 underline">Privacy Policy</Link>.</span>
               </label>
 
-              <button type="submit" disabled={submittingInquiry}
+              <button type="submit" formNoValidate={contactStep === 1}
+                onClick={(e) => {
+                  if (contactStep !== 1) return;
+                  e.preventDefault();
+                  if (!inquiryForm.buyerName.trim() || !inquiryForm.buyerEmail.trim()) {
+                    setInquiryStatus({ type: 'error', text: 'Please enter your name and email.' });
+                    return;
+                  }
+                  setInquiryStatus({ type: '', text: '' });
+                  setContactStep(2);
+                }}
+                disabled={submittingInquiry}
                 className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60 text-sm">
-                <Send className="w-4 h-4" /> {submittingInquiry ? 'Sending…' : 'Send Inquiry'}
+                {contactStep === 1 ? 'Next' : <><Send className="w-4 h-4" /> {submittingInquiry ? 'Sending…' : 'Send Inquiry'}</>}
               </button>
+              {contactStep === 2 && (
+                <button type="button" onClick={() => setContactStep(1)} className="w-full text-xs font-semibold text-lavender-700 hover:text-purple-900">
+                  ← Back to your details
+                </button>
+              )}
             </form>
             </div>
             </div>,
             document.body
           )}
 
-          {/* Contact */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card text-sm space-y-3">
-            <div className="text-xs font-medium text-lavender-600">Contact {company.name}</div>
-            <p className="text-xs text-lavender-700 leading-relaxed">
-              Send a message through GSHA. Company contact details stay private.
-            </p>
-            <button
-              onClick={() => setShowContact(true)}
-              className="btn-press w-full inline-flex items-center justify-center gap-1.5 bg-rust-700 hover:bg-rust-600 text-sand-50 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
-            >
-              <Mail className="w-4 h-4" /> Contact
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Similar Businesses */}
