@@ -769,12 +769,27 @@ export default function AdminDashboardPage() {
                   return (
                     <div key={c._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                          <div className="font-bold text-purple-950">{c.name} <span className="text-xs font-normal text-lavender-700">({c.city})</span></div>
-                          <div className="text-xs text-lavender-700">{c.email} {c.website ? `· ${c.website}` : ''}</div>
-                          {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-11 h-11 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                            {c.logoUrl ? (
+                              <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" />
+                            ) : (
+                              (c.name || 'C').slice(0, 2).toUpperCase()
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-purple-950 break-words">{c.name} <span className="text-xs font-normal text-lavender-700">({c.city})</span></div>
+                            <div className="text-xs text-lavender-700 break-words">{c.email} {c.website ? `· ${c.website}` : ''}</div>
+                            <div className="text-xs text-lavender-700">
+                              Owner: {c.ownerUserId?.name ? `${c.ownerUserId.name} (${c.ownerUserId.email})` : '—'}
+                            </div>
+                            {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
+                          </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => openCompanyDetail(c._id)} className="px-3 py-1.5 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">
+                            View Company Page
+                          </button>
                           <button type="button" onClick={() => setExpandedModId(isOpen ? null : `listing-${c._id}`)} className="px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-purple-950 text-xs font-semibold rounded-lg transition-colors">
                             {isOpen ? 'Hide Details' : 'View Details'}
                           </button>
@@ -944,30 +959,60 @@ export default function AdminDashboardPage() {
             <tbody className="divide-y divide-cream-100">
               {filteredMemberships.map((c) => (
                 <tr key={c._id}>
-                  <td className="py-3 pr-4 font-semibold text-purple-950">{c.name}</td>
+                  <td className="py-3 pr-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-purple-900 text-cream-50 text-[10px] font-bold flex items-center justify-center shrink-0 overflow-hidden">
+                        {c.logoUrl ? <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" /> : (c.name || 'C').slice(0, 2).toUpperCase()}
+                      </div>
+                      <span className="font-semibold text-purple-950 truncate">{c.name}</span>
+                    </div>
+                  </td>
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.verificationLevel)}</td>
-                  <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipStatus)}</td>
+                  <td className="py-3 pr-4">
+                    <span className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
+                      c.membershipStatus === 'member'
+                        ? 'bg-sage-50 text-sage-800 border-sage-200'
+                        : c.membershipStatus === 'lapsed'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-cream-50 text-lavender-700 border-cream-200'
+                    }`}>
+                      {formatEnum(c.membershipStatus)}
+                    </span>
+                  </td>
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipFeeStatus)}</td>
-                  <td className="py-3 flex flex-wrap gap-2">
-                    <button onClick={() => openCompanyDetail(c._id)} className="px-2.5 py-1 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">View</button>
-                    <button onClick={() => updateMembership(c._id, 'member', 'paid')} className="px-2.5 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
-                    <button onClick={() => updateMembership(c._id, 'lapsed', 'overdue')} className="px-2.5 py-1 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
-                    <button onClick={() => updateMembership(c._id, 'non_member', 'na')} className="px-2.5 py-1 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg transition-colors">Non-Member</button>
-                    <button
-                      onClick={async () => {
-                        if (!window.confirm(`Remove ${c.name}? This cannot be undone.`)) return;
-                        try {
-                          const res = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
-                          setMemberships((prev) => prev.filter((item) => item._id !== c._id));
-                          setMsg({ type: 'success', text: res.message });
-                        } catch (err) {
-                          setMsg({ type: 'error', text: err.message });
-                        }
-                      }}
-                      className="px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
-                    >
-                      Remove
-                    </button>
+                  <td className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button onClick={() => openCompanyDetail(c._id)} className="px-2.5 py-1 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">View</button>
+                      <select
+                        value=""
+                        aria-label={`Actions for ${c.name}`}
+                        onChange={async (e) => {
+                          const action = e.target.value;
+                          e.target.value = '';
+                          if (!action) return;
+                          if (action === 'member') updateMembership(c._id, 'member', 'paid');
+                          else if (action === 'lapsed') updateMembership(c._id, 'lapsed', 'overdue');
+                          else if (action === 'non_member') updateMembership(c._id, 'non_member', 'na');
+                          else if (action === 'remove') {
+                            if (!window.confirm(`Remove ${c.name} and its linked login accounts? This cannot be undone.`)) return;
+                            try {
+                              const res = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
+                              setMemberships((prev) => prev.filter((item) => item._id !== c._id));
+                              setMsg({ type: 'success', text: res.message });
+                            } catch (err) {
+                              setMsg({ type: 'error', text: err.message });
+                            }
+                          }
+                        }}
+                        className="border border-cream-200 rounded-lg px-2 py-1 bg-white text-purple-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                      >
+                        <option value="">Actions</option>
+                        <option value="member">Member</option>
+                        <option value="lapsed">Mark Lapsed</option>
+                        <option value="non_member">Non-Member</option>
+                        <option value="remove">Remove</option>
+                      </select>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -977,11 +1022,11 @@ export default function AdminDashboardPage() {
         </Card>
       )}
 
-      {/* MEMBERSHIP COMPANY DETAIL */}
-      {tab === 'memberships' && companyDetail && (
+      {/* COMPANY DETAIL (opened from any queue) */}
+      {companyDetail && (
         <div className="space-y-5">
           <button type="button" onClick={() => setCompanyDetail(null)} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-200 hover:text-sand-50">
-            ← Back to companies
+            ← Back
           </button>
 
           {companyDetail.loading ? (

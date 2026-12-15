@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 const CONFIG = {
   association_member: {
     label: 'Business Verified',
-    classes: 'text-purple-800 bg-purple-50 border-purple-200',
-    dot: 'bg-purple-700',
+    classes: 'text-sage-800 bg-sage-50 border-sage-200',
+    dot: 'bg-sage-600',
   },
   business_verified: {
     label: 'Business Verified',
-    classes: 'text-purple-800 bg-purple-50 border-purple-200',
-    dot: 'bg-purple-700',
+    classes: 'text-sage-800 bg-sage-50 border-sage-200',
+    dot: 'bg-sage-600',
   },
   email_verified: {
     label: 'Email Verified',

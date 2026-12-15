@@ -87,6 +87,26 @@ export default function TeamMemberPage() {
               </div>
             )}
 
+            {member.longBio && (
+              <div className="mt-5">
+                <h2 className="text-xs font-medium text-lavender-600 uppercase tracking-wide mb-1.5">Full Bio</h2>
+                <p className="text-sm text-purple-900/85 leading-relaxed whitespace-pre-line">{member.longBio}</p>
+              </div>
+            )}
+
+            {member.tags?.length > 0 && (
+              <div className="mt-5">
+                <h2 className="text-xs font-medium text-lavender-600 uppercase tracking-wide mb-2">Expertise</h2>
+                <div className="flex flex-wrap gap-1.5">
+                  {member.tags.map((tagText) => (
+                    <span key={tagText} className="px-3 py-1 rounded-full bg-cream-50 border border-cream-200 text-xs font-medium text-purple-900">
+                      {tagText}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {member.favoriteProject && (
               <div className="mt-4 text-sm text-purple-900">
                 <span className="text-xs font-medium text-lavender-600 uppercase tracking-wide">Favorite project: </span>

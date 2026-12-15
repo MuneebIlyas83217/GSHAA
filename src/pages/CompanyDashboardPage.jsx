@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil, ExternalLink
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil, ExternalLink, Plus
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -72,6 +72,7 @@ export default function CompanyDashboardPage() {
   const [customCategory, setCustomCategory] = useState('');
   const [newPortfolio, setNewPortfolio] = useState({ title: '', client: '', summary: '', url: '' });
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
+  const [memberTagInput, setMemberTagInput] = useState('');
   const [logoBroken, setLogoBroken] = useState(false);
 
   async function loadAll() {
@@ -650,6 +651,16 @@ export default function CompanyDashboardPage() {
               </div>
             </div>
             <div className="mt-4">
+              <label className="block text-xs font-medium text-lavender-700 mb-1.5">Languages</label>
+              <input
+                type="text"
+                className={InputCls}
+                placeholder="e.g. English, Urdu (comma separated)"
+                value={(company.languages || []).join(', ')}
+                onChange={(e) => setCompany({ ...company, languages: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })}
+              />
+            </div>
+            <div className="mt-4">
               <label className="block text-xs font-medium text-lavender-700 mb-1.5">Description</label>
               <textarea rows={4} className={InputCls} value={company.description || ''}
                 onChange={e => setCompany({ ...company, description: e.target.value })} />
@@ -890,6 +901,14 @@ export default function CompanyDashboardPage() {
                   const next = (company.teamMembers || []).map((m, i) => (i === idx ? { ...m, ...patch } : m));
                   setCompany({ ...company, teamMembers: next });
                 };
+                const addMemberTag = () => {
+                  const value = memberTagInput.trim();
+                  if (!value) return;
+                  const current = member.tags || [];
+                  if (current.length >= 10) { toast.error('Up to 10 tags are allowed.'); return; }
+                  if (!current.includes(value)) updateMember({ tags: [...current, value] });
+                  setMemberTagInput('');
+                };
                 const removeMember = () => {
                   const next = (company.teamMembers || []).filter((_, i) => i !== idx);
                   setCompany({ ...company, teamMembers: next });
@@ -1049,6 +1068,59 @@ export default function CompanyDashboardPage() {
                           value={bioText}
                           onChange={(e) => updateMember({ bio: e.target.value.slice(0, 250) })}
                         />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Long Bio (shown on the full profile page)</label>
+                          <span className="text-[11px] text-lavender-600 tabular-nums">{(member.longBio || '').length}/2000</span>
+                        </div>
+                        <textarea
+                          rows={6}
+                          maxLength={2000}
+                          placeholder="Full biography, experience, certifications…"
+                          className={InputCls}
+                          value={member.longBio || ''}
+                          onChange={(e) => updateMember({ longBio: e.target.value.slice(0, 2000) })}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-medium text-lavender-700">Expertise Tags</label>
+                          <span className="text-[11px] text-lavender-600 tabular-nums">{(member.tags || []).length}/10</span>
+                        </div>
+                        {(member.tags || []).length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {(member.tags || []).map((tagText) => (
+                              <span key={tagText} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cream-50 border border-cream-200 text-xs font-medium text-purple-900">
+                                {tagText}
+                                <button
+                                  type="button"
+                                  aria-label={`Remove ${tagText}`}
+                                  onClick={() => updateMember({ tags: member.tags.filter((t) => t !== tagText) })}
+                                  className="text-lavender-600 hover:text-rose-600"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            maxLength={40}
+                            className={InputCls}
+                            placeholder="e.g. Manual testing"
+                            value={memberTagInput}
+                            onChange={(e) => setMemberTagInput(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addMemberTag(); } }}
+                          />
+                          <button type="button" onClick={addMemberTag} className="btn-press shrink-0 inline-flex items-center gap-1 px-3.5 rounded-xl border border-cream-200 bg-cream-50 text-sm font-semibold text-purple-900 hover:bg-cream-100">
+                            <Plus className="w-3.5 h-3.5" /> Add
+                          </button>
+                        </div>
                       </div>
                     </div>
 

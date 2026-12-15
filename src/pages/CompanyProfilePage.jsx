@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Globe, Phone, Mail, Calendar, Users, MapPin,
   Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft, ArrowRight,
-  Linkedin, Facebook, Twitter, Github, Instagram
+  Linkedin, Facebook, Twitter, Github, Instagram, X
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
@@ -61,6 +61,7 @@ export default function CompanyProfilePage() {
   const [inquiryStatus, setInquiryStatus] = useState({ type: '', text: '' });
   const [submittingInquiry, setSubmittingInquiry] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [showContact, setShowContact] = useState(false);
   const [closingReport, setClosingReport] = useState(false);
   const [reportForm, setReportForm] = useState({ reporterName: '', reporterEmail: '', reason: 'false_claims', details: '' });
   const [reportErrors, setReportErrors] = useState({});
@@ -488,10 +489,19 @@ export default function CompanyProfilePage() {
 
         {/* Sidebar */}
         <div className="space-y-5">
-          {/* Inquiry form */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
-            <h2 className="text-base font-semibold text-purple-950 mb-1">Send a Direct Inquiry</h2>
-            <p className="text-xs text-lavender-700 mb-5">Delivered to {company.name}'s dashboard and business email — free for buyers.</p>
+          {/* Inquiry form (modal) */}
+          {showContact && createPortal(
+            <div className="fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" onClick={(e) => { if (e.target === e.currentTarget) setShowContact(false); }}>
+            <div className="bg-white border border-cream-200 rounded-2xl max-w-lg w-full p-5 sm:p-7 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-lg font-semibold text-purple-950">Contact {company.name}</h2>
+                <p className="text-xs text-lavender-700 mt-0.5">Delivered to the company dashboard and business email.</p>
+              </div>
+              <button type="button" onClick={() => setShowContact(false)} aria-label="Close contact form" className="p-1.5 rounded-lg text-lavender-600 hover:bg-cream-100">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             {inquiryStatus.text && (
               <div className={`p-3 rounded-xl text-xs mb-4 flex items-start gap-2 ${
@@ -506,7 +516,7 @@ export default function CompanyProfilePage() {
               {[
                 ['buyerName',  'Full Name',         'Your full name',       'text'],
                 ['buyerEmail', 'Work Email',         'you@company.com',     'email'],
-                ['buyerPhone', 'Phone / WhatsApp',  '+44-...',             'text'],
+                ['buyerPhone', 'WhatsApp',           '+92 300 1234567',     'text'],
               ].map(([key, label, ph, type]) => (
                 <div key={key}>
                   <label className="block text-xs font-medium text-lavender-700 mb-1">{label}</label>
@@ -515,24 +525,6 @@ export default function CompanyProfilePage() {
                     className={InputCls} />
                 </div>
               ))}
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-medium text-lavender-700 mb-1">Country</label>
-                  <input type="text" required placeholder="Country" value={inquiryForm.buyerCountry}
-                    onChange={e => setInquiryForm({...inquiryForm, buyerCountry: e.target.value})} className={InputCls} />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-lavender-700 mb-1">Contact Via</label>
-                  <select value={inquiryForm.preferredContactMethod}
-                    onChange={e => setInquiryForm({...inquiryForm, preferredContactMethod: e.target.value})}
-                    className={InputCls}>
-                    <option value="email">Email</option>
-                    <option value="whatsapp">WhatsApp</option>
-                    <option value="phone">Phone</option>
-                  </select>
-                </div>
-              </div>
 
               <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1">Subject</label>
@@ -567,13 +559,23 @@ export default function CompanyProfilePage() {
                 <Send className="w-4 h-4" /> {submittingInquiry ? 'Sending…' : 'Send Inquiry'}
               </button>
             </form>
-          </div>
+            </div>
+            </div>,
+            document.body
+          )}
 
           {/* Contact */}
-          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card text-sm space-y-2.5">
-            <div className="text-xs font-medium text-lavender-600 mb-2">Contact Details</div>
-            {company.email && <div className="flex items-center gap-2 text-purple-900 min-w-0"><Mail className="w-4 h-4 text-lavender-600 shrink-0" /><span className="break-all">{company.email}</span></div>}
-            {company.phone && <div className="flex items-center gap-2 text-purple-900 min-w-0"><Phone className="w-4 h-4 text-lavender-600 shrink-0" /><span className="break-all">{company.phone}</span></div>}
+          <div className="bg-white border border-cream-200 rounded-2xl p-5 shadow-card text-sm space-y-3">
+            <div className="text-xs font-medium text-lavender-600">Contact {company.name}</div>
+            <p className="text-xs text-lavender-700 leading-relaxed">
+              Send a message through GSHA. Company contact details stay private.
+            </p>
+            <button
+              onClick={() => setShowContact(true)}
+              className="btn-press w-full inline-flex items-center justify-center gap-1.5 bg-rust-700 hover:bg-rust-600 text-sand-50 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            >
+              <Mail className="w-4 h-4" /> Contact
+            </button>
           </div>
         </div>
       </div>
@@ -587,9 +589,11 @@ export default function CompanyProfilePage() {
               View all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar">
             {similarCompanies.map((sc) => (
-              <CompanyCard key={sc._id} company={sc} />
+              <div key={sc._id} className="snap-start shrink-0 w-[85%] sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]">
+                <CompanyCard company={sc} />
+              </div>
             ))}
           </div>
         </div>

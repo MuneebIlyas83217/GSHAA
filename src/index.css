@@ -496,7 +496,8 @@ html.dark .text-amber-700 {
 }
 
 /* Count badges keep white text on the rust pill in both themes. */
-.admin-console .admin-count-badge {
+.admin-console.admin-dark .admin-count-badge,
+.admin-console.admin-light .admin-count-badge {
   color: #ffffff !important;
 }
 
