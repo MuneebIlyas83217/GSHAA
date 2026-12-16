@@ -551,3 +551,9 @@ html.dark .text-amber-700 {
 .admin-light input[type="search"]::placeholder {
   color: rgba(90, 96, 101, 0.55) !important;
 }
+
+/* Admin console: a company detail view replaces the rest of the page content. */
+.admin-tab-content[data-detail="true"] > *:not(.company-detail) {
+  display: none;
+}
+

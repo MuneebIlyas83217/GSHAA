@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
-  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -119,6 +119,7 @@ export default function AdminDashboardPage() {
   const [teamForm, setTeamForm] = useState({ name: '', role: '', description: '', photoUrl: '' });
   const [teamBusy, setTeamBusy] = useState(false);
   const [companyDetail, setCompanyDetail] = useState(null);
+  const [modMenuId, setModMenuId] = useState(null);
 
   async function openCompanyDetail(id) {
     setCompanyDetail({ loading: true });
@@ -667,7 +668,7 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            <div className="pb-10">
+            <div className="admin-tab-content pb-10" data-detail={companyDetail ? 'true' : 'false'}>
 
       {/* OVERVIEW */}
       {tab === 'overview' && (
@@ -766,6 +767,8 @@ export default function AdminDashboardPage() {
                 {queue.pendingListings.map((c) => {
                   const conflict = isConflict(c._id);
                   const isOpen = expandedModId === `listing-${c._id}`;
+                  const ceo = (c.teamMembers || []).find((m) => /ceo|chief executive|founder|owner|chair/i.test(m.role || '')) || c.teamMembers?.[0];
+                  const ceoName = ceo ? `${ceo.firstName || ''} ${ceo.lastName || ''}`.trim() : '';
                   return (
                     <div key={c._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -778,24 +781,36 @@ export default function AdminDashboardPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-purple-950 break-words">{c.name} <span className="text-xs font-normal text-lavender-700">({c.city})</span></div>
+                            <div className="font-bold text-purple-950 break-words">{c.name} {c.city && <span className="text-xs font-normal text-lavender-700">({c.city})</span>}</div>
                             <div className="text-xs text-lavender-700 break-words">{c.email} {c.website ? `· ${c.website}` : ''}</div>
-                            <div className="text-xs text-lavender-700">
-                              Owner: {c.ownerUserId?.name ? `${c.ownerUserId.name} (${c.ownerUserId.email})` : '—'}
-                            </div>
+                            {ceoName && (
+                              <div className="text-xs text-lavender-700">
+                                CEO: {ceoName}
+                              </div>
+                            )}
                             {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
                           </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => openCompanyDetail(c._id)} className="px-3 py-1.5 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">
-                            View Company Page
+                        <div className="relative shrink-0">
+                          <button
+                            type="button"
+                            aria-label={`Actions for ${c.name}`}
+                            aria-expanded={modMenuId === c._id}
+                            onClick={() => setModMenuId(modMenuId === c._id ? null : c._id)}
+                            className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                          >
+                            <MoreVertical className="w-4 h-4" />
                           </button>
-                          <button type="button" onClick={() => setExpandedModId(isOpen ? null : `listing-${c._id}`)} className="px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-purple-950 text-xs font-semibold rounded-lg transition-colors">
-                            {isOpen ? 'Hide Details' : 'View Details'}
-                          </button>
-                          <button disabled={conflict} onClick={() => decideListing(c._id, 'approve')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve</button>
-                          <button disabled={conflict} onClick={() => decideListing(c._id, 'more_info')} className="px-3 py-1.5 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Request Info</button>
-                          <button disabled={conflict} onClick={() => decideListing(c._id, 'reject')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Reject</button>
+                          {modMenuId === c._id && (
+                            <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
+                              <button type="button" onClick={() => { setModMenuId(null); window.open(`/company/${c.slug}`, '_blank'); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View company page ↗</button>
+                              <button type="button" onClick={() => { setModMenuId(null); openCompanyDetail(c._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View details</button>
+                              <div className="my-1 border-t border-cream-100" />
+                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'approve'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Approve</button>
+                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'more_info'); }} className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50 disabled:opacity-40">Request info</button>
+                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'reject'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Reject</button>
+                            </div>
+                          )}
                         </div>
                       </div>
                       {isOpen && (
@@ -879,7 +894,13 @@ export default function AdminDashboardPage() {
                   const conflict = isConflict(v.companyId?._id);
                   return (
                     <div key={v._id} className="border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-                      <div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-full bg-purple-900 text-cream-50 text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden">
+                          {v.companyId?.logoUrl
+                            ? <img src={v.companyId.logoUrl} alt={v.companyId.name} className="w-full h-full object-cover" />
+                            : (v.companyId?.name || 'C').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
                         <div className="font-bold text-purple-950">{v.companyId?.name} — <span className="uppercase">{v.documentType}</span></div>
                         <div className="text-xs text-lavender-700">
                           Doc #: {v.documentNumber || 'N/A'} · Domain match: {v.domainMatchChecked ? 'Yes' : 'No'} ·{' '}
@@ -895,6 +916,7 @@ export default function AdminDashboardPage() {
                           >
                             View Restricted Document
                           </a>
+                        </div>
                         </div>
                       </div>
                       <div className="flex gap-2">
@@ -1024,7 +1046,7 @@ export default function AdminDashboardPage() {
 
       {/* COMPANY DETAIL (opened from any queue) */}
       {companyDetail && (
-        <div className="space-y-5">
+        <div className="company-detail space-y-5">
           <button type="button" onClick={() => setCompanyDetail(null)} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-200 hover:text-sand-50">
             ← Back
           </button>
