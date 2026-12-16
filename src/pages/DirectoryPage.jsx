@@ -78,6 +78,9 @@ export default function DirectoryPage() {
     if (verificationLevel) params.set('verificationLevel', verificationLevel);
     if (sort)              params.set('sort', sort);
     if (sort === 'random') params.set('seed', String(rotSeed));
+    // The directory paginates client-side, so fetch the full approved list
+    // (the API caps a page at 50) instead of the API's default page of 12.
+    params.set('limit', '50');
 
     setLoading(true);
     setPage(1);
