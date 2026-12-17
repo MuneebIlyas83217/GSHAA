@@ -99,11 +99,11 @@ export default function DirectoryPage() {
 
   const SelectField = ({ label, value, onChange, options, placeholder }) => (
     <div>
-      <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-label={label}
           className="w-full appearance-none border border-cream-200 rounded-lg px-3 py-2 text-sm bg-white text-purple-900 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent pr-8"
         >
           <option value="">{placeholder}</option>
@@ -140,115 +140,9 @@ export default function DirectoryPage() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Sidebar filters (collapsible on mobile) */}
-        <aside className="bg-white border border-cream-200 rounded-2xl p-4 lg:p-5 h-fit shadow-card">
-          {/* Mobile toggle header */}
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(!filtersOpen)}
-            aria-expanded={filtersOpen}
-            className="w-full flex lg:hidden items-center justify-between text-left"
-          >
-            <span className="font-semibold text-purple-950 text-sm flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="bg-ink-900 text-sand-50 text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums">
-                  {activeFilterCount}
-                </span>
-              )}
-            </span>
-            <span className="flex items-center gap-3">
-              {activeFilterCount > 0 && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => { e.stopPropagation(); clearFilters(); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); clearFilters(); } }}
-                  className="text-xs text-purple-700 hover:text-purple-600 font-semibold"
-                >
-                  Reset
-                </span>
-              )}
-              <ChevronDown
-                className={`w-4 h-4 text-lavender-700 transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`}
-                strokeWidth={1.5}
-              />
-            </span>
-          </button>
-
-          {/* Desktop header */}
-          <div className="hidden lg:flex items-center justify-between">
-            <h2 className="font-semibold text-purple-950 text-sm flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} /> Filters
-            </h2>
-            <button onClick={clearFilters} className="text-xs text-purple-700 hover:text-purple-600 font-semibold">Reset</button>
-          </div>
-
-          <div className={`${filtersOpen ? 'block mt-4 pt-4 border-t border-cream-200' : 'hidden'} lg:block lg:mt-5 space-y-4`}>
-
-          <SelectField
-            label="Service Line"
-            value={service}
-            onChange={setService}
-            options={(() => {
-              const list = taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }));
-              const qaIdx = list.findIndex(o => o.value === 'qa-software-testing' || /\bqa\b/i.test(o.label));
-              if (qaIdx > -1 && list.length >= 3) {
-                const [qa] = list.splice(qaIdx, 1);
-                list.splice(2, 0, qa);
-              }
-              return list;
-            })()}
-            placeholder="All Services"
-          />
-          <SelectField
-            label="Product Category"
-            value={productCategory}
-            onChange={setProductCategory}
-            options={taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }))}
-            placeholder="All Product Categories"
-          />
-        
-          <SelectField
-            label="Industry"
-            value={industry}
-            onChange={setIndustry}
-            options={taxonomy.industries}
-            placeholder="All Industries"
-          />
-          <SelectField
-            label="Technology"
-            value={technology}
-            onChange={setTechnology}
-            options={taxonomy.technologies}
-            placeholder="All Technologies"
-          />
-          <SelectField
-            label="Team Size"
-            value={teamSize}
-            onChange={setTeamSize}
-            options={['1-10', '11-50', '51-200', '201-500', '500+'].map(b => ({ value: b, label: `${b} employees` }))}
-            placeholder="Any Size"
-          />
-          <SelectField
-            label="Verification Level"
-            value={verificationLevel}
-            onChange={setVerificationLevel}
-            options={[
-              { value: 'association_member', label: 'Association Member' },
-              { value: 'business_verified',  label: 'Business Verified' },
-              { value: 'email_verified',     label: 'Email Verified' },
-              { value: 'unverified',         label: 'Unverified' },
-            ]}
-            placeholder="Any Level"
-          />
-          </div>
-        </aside>
-
-        {/* Results column */}
-        <div className="lg:col-span-3 space-y-5">
+      <div className="space-y-5">
+        {/* Results */}
+        <div className="space-y-5">
           {/* Search + sort bar */}
           <div className="bg-white border border-cream-200 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center shadow-card">
             <div className="relative flex-1 w-full">
@@ -260,6 +154,92 @@ export default function DirectoryPage() {
                 placeholder="Filter by keyword, company, or product…"
                 className="w-full pl-9 pr-3 py-2 border border-cream-200 rounded-lg text-sm text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
               />
+            </div>
+
+            {/* Filters dropdown */}
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(!filtersOpen)}
+                aria-expanded={filtersOpen}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-cream-200 rounded-lg px-3 py-2 text-sm font-semibold text-purple-900 bg-white hover:bg-cream-50 transition-colors"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="bg-ink-900 text-sand-50 text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums">{activeFilterCount}</span>
+                )}
+                <ChevronDown className={`w-4 h-4 text-lavender-600 transition-transform duration-150 ${filtersOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} />
+              </button>
+
+              {filtersOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setFiltersOpen(false)} />
+                  <div className="absolute right-0 top-full mt-2 z-40 w-[calc(100vw-2rem)] sm:w-[42rem] max-w-[42rem] bg-white border border-cream-200 rounded-2xl shadow-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-lavender-700">Filters</span>
+                      <button onClick={clearFilters} className="text-xs text-purple-700 hover:text-purple-600 font-semibold">Reset</button>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      <SelectField
+                        label="Service Line"
+                        value={service}
+                        onChange={setService}
+                        options={(() => {
+                          const list = taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }));
+                          const qaIdx = list.findIndex(o => o.value === 'qa-software-testing' || /\bqa\b/i.test(o.label));
+                          if (qaIdx > -1 && list.length >= 3) {
+                            const [qa] = list.splice(qaIdx, 1);
+                            list.splice(2, 0, qa);
+                          }
+                          return list;
+                        })()}
+                        placeholder="All Services"
+                      />
+                      <SelectField
+                        label="Product Category"
+                        value={productCategory}
+                        onChange={setProductCategory}
+                        options={taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }))}
+                        placeholder="All Product Categories"
+                      />
+                      <SelectField
+                        label="Industry"
+                        value={industry}
+                        onChange={setIndustry}
+                        options={taxonomy.industries}
+                        placeholder="All Industries"
+                      />
+                      <SelectField
+                        label="Technology"
+                        value={technology}
+                        onChange={setTechnology}
+                        options={taxonomy.technologies}
+                        placeholder="All Technologies"
+                      />
+                      <SelectField
+                        label="Team Size"
+                        value={teamSize}
+                        onChange={setTeamSize}
+                        options={['1-10', '11-50', '51-200', '201-500', '500+'].map(b => ({ value: b, label: `${b} employees` }))}
+                        placeholder="Any Size"
+                      />
+                      <SelectField
+                        label="Verification Level"
+                        value={verificationLevel}
+                        onChange={setVerificationLevel}
+                        options={[
+                          { value: 'association_member', label: 'Association Member' },
+                          { value: 'business_verified', label: 'Business Verified' },
+                          { value: 'email_verified', label: 'Email Verified' },
+                          { value: 'unverified', label: 'Unverified' },
+                        ]}
+                        placeholder="Any Level"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">

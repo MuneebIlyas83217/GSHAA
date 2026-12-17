@@ -19,10 +19,14 @@ import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import TeamMemberPage from './pages/TeamMemberPage';
+import JobsPage from './pages/JobsPage';
+import JobDetailPage from './pages/JobDetailPage';
+import JobSeekerPage from './pages/JobSeekerPage';
+import RegisterJobSeekerPage from './pages/RegisterJobSeekerPage';
 
 const STAFF_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
 
-function ProtectedRoute({ children, allowedRoles, requireCompany = false }) {
+function ProtectedRoute({ children, allowedRoles, requireCompany = false, loginPath = '/login?type=company' }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
@@ -31,7 +35,7 @@ function ProtectedRoute({ children, allowedRoles, requireCompany = false }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login?type=company" replace />;
+  if (!user) return <Navigate to={loginPath} replace />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
   if (requireCompany && !user.companyId) return <Navigate to="/" replace />;
   return children;
@@ -63,6 +67,17 @@ function AppLayout() {
           <Route path="/company/:slug" element={<CompanyProfilePage />} />
           <Route path="/company/:slug/team/:memberSlug" element={<TeamMemberPage />} />
           <Route path="/company/:slug/:memberSlug" element={<TeamMemberPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/:id" element={<JobDetailPage />} />
+          <Route path="/register-job-seeker" element={<RegisterJobSeekerPage />} />
+          <Route
+            path="/job-seeker"
+            element={
+              <ProtectedRoute allowedRoles={['job_seeker']} loginPath="/login?type=buyer">
+                <JobSeekerPage />
+              </ProtectedRoute>
+            }
+          />
           {/* Legacy plural URLs kept working */}
           <Route path="/companies/:slug" element={<CompanyProfilePage />} />
           <Route path="/companies/:slug/team/:memberSlug" element={<TeamMemberPage />} />

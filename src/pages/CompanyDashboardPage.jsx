@@ -10,6 +10,12 @@ import VerificationBadge from '../components/VerificationBadge';
 import { PAGE_CONTAINER } from '../utils/layout';
 import { compressImage, isOversizedDataUrl } from '../utils/image';
 import PasswordSettings from '../components/PasswordSettings';
+import LanguageMultiSelect from '../components/LanguageMultiSelect';
+import {
+  JOB_CATEGORIES, JOB_TYPE_OPTIONS, WORK_MODE_OPTIONS, EXPERIENCE_OPTIONS,
+  JOB_STATUS_LABELS, JOB_STATUS_CLS, APPLICATION_STATUS_OPTIONS, APPLICATION_STATUS_CLS,
+  applicationStatusLabel, jobTypeLabel
+} from '../utils/jobs';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '', ...props }) => (
@@ -74,15 +80,21 @@ export default function CompanyDashboardPage() {
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
   const [memberTagInput, setMemberTagInput] = useState('');
   const [logoBroken, setLogoBroken] = useState(false);
+  const [jobs, setJobs] = useState([]);
+  const [jobForm, setJobForm] = useState(null);
+  const [jobApplicants, setJobApplicants] = useState(null);
+  const [jobBusy, setJobBusy] = useState(false);
+  const [applicantNote, setApplicantNote] = useState({});
 
   async function loadAll() {
     try {
-      const [prof, inq, ver, rep, tax] = await Promise.all([
+      const [prof, inq, ver, rep, tax, myJobs] = await Promise.all([
         apiFetch('/companies/me/profile'),
         apiFetch('/inquiries/me'),
         apiFetch('/verification/me'),
         apiFetch('/reports/my-company'),
-        apiFetch('/taxonomy')
+        apiFetch('/taxonomy'),
+        apiFetch('/jobs/me')
       ]);
       setCompany(prof.company);
       setProducts(prof.products || []);
@@ -90,6 +102,7 @@ export default function CompanyDashboardPage() {
       setVerifications(ver.records || []);
       setReports(rep.reports || []);
       setTaxonomy(tax);
+      setJobs(myJobs.jobs || []);
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     }
@@ -127,8 +140,106 @@ export default function CompanyDashboardPage() {
     } catch (err) { setMsg({ type: 'error', text: err.message }); }
   }
 
-  async function uploadLogoImage(e) {
-    const file = e.target.files?.[0];
+  async function reloadJobs() {
+    try {
+      const d = await apiFetch('/jobs/me');
+      setJobs(d.jobs || []);
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  function openJobForm(job = null) {
+    setJobApplicants(null);
+    setJobForm(job ? {
+      _id: job._id,
+      title: job.title || '',
+      category: job.category || 'Software Development',
+      jobType: job.jobType || 'full_time',
+      workMode: job.workMode || 'on_site',
+      experienceLevel: job.experienceLevel || 'mid',
+      location: job.location || 'Gujranwala',
+      salaryMin: job.salaryMin ?? '',
+      salaryMax: job.salaryMax ?? '',
+      description: job.description || '',
+      skills: (job.skills || []).join(', '),
+      deadline: job.deadline ? new Date(job.deadline).toISOString().slice(0, 10) : ''
+    } : {
+      title: '', category: 'Software Development', jobType: 'full_time', workMode: 'on_site',
+      experienceLevel: 'mid', location: 'Gujranwala', salaryMin: '', salaryMax: '',
+      description: '', skills: '', deadline: ''
+    });
+  }
+
+  async function submitJob(e) {
+    e.preventDefault();
+    setJobBusy(true);
+    try {
+      const payload = {
+        ...jobForm,
+        salaryMin: jobForm.salaryMin === '' ? null : Number(jobForm.salaryMin),
+        salaryMax: jobForm.salaryMax === '' ? null : Number(jobForm.salaryMax),
+        skills: jobForm.skills.split(',').map((s) => s.trim()).filter(Boolean),
+        deadline: jobForm.deadline
+      };
+      const isEdit = Boolean(jobForm._id);
+      const res = isEdit
+        ? await apiFetch(`/jobs/${jobForm._id}`, { method: 'PUT', body: JSON.stringify(payload) })
+        : await apiFetch('/jobs', { method: 'POST', body: JSON.stringify(payload) });
+      setMsg({ type: 'success', text: res.message });
+      setJobForm(null);
+      reloadJobs();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setJobBusy(false);
+    }
+  }
+
+  async function closeJob(job) {
+    if (!window.confirm(`Close "${job.title}"? It stops accepting applications immediately.`)) return;
+    try {
+      const res = await apiFetch(`/jobs/${job._id}/close`, { method: 'POST' });
+      setMsg({ type: 'success', text: res.message });
+      reloadJobs();
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function renewJob(job) {
+    try {
+      const res = await apiFetch(`/jobs/${job._id}/renew`, { method: 'POST' });
+      setMsg({ type: 'success', text: res.message });
+      reloadJobs();
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function viewApplicants(job) {
+    try {
+      const d = await apiFetch(`/jobs/${job._id}/applicants`);
+      setJobApplicants(d);
+      setApplicantNote({});
+      setJobForm(null);
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function updateApplicant(applicationId, updates) {
+    try {
+      const res = await apiFetch(`/jobs/applications/${applicationId}`, { method: 'PATCH', body: JSON.stringify(updates) });
+      setJobApplicants((prev) => prev
+        ? { ...prev, applications: prev.applications.map((a) => (a._id === applicationId ? { ...a, ...res.application } : a)) }
+        : prev);
+      setMsg({ type: 'success', text: 'Applicant updated.' });
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function downloadCv(application) {
+    try {
+      const res = await fetch(apiUrl(`/jobs/applications/${application._id}/cv`), { headers: { Authorization: `Bearer ${getToken()}` } });
+      if (!res.ok) throw new Error('CV could not be downloaded.');
+      const blob = await res.blob();
+      window.open(URL.createObjectURL(blob), '_blank');
+    } catch (err) { setMsg({ type: 'error', text: err.message }); }
+  }
+
+  async function uploadLogoImage(e) {    const file = e.target.files?.[0];
     if (!file) return;
     const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
@@ -267,6 +378,7 @@ export default function CompanyDashboardPage() {
     { id: 'profile',      label: 'Profile Editor',       Icon: Building2 },
     { id: 'products',     label: `Products (${products.length})`, Icon: Package },
     { id: 'inquiries',    label: `Inquiries (${inquiries.length})`, Icon: Inbox },
+    { id: 'jobs',         label: `Jobs (${jobs.length})`, Icon: Briefcase },
     { id: 'verification', label: 'Verification',          Icon: ShieldCheck },
     { id: 'analytics',    label: 'Analytics',             Icon: BarChart3 },
     { id: 'portfolio',    label: 'Portfolio',             Icon: Briefcase },
@@ -599,6 +711,18 @@ export default function CompanyDashboardPage() {
                 </div>
               ))}
               <div>
+                <label className="block text-xs font-medium text-lavender-700 mb-1.5">CEO Name *</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  placeholder="e.g. Muhammad Ali"
+                  className={InputCls}
+                  value={company.ceoName || ''}
+                  onChange={e => setCompany({ ...company, ceoName: e.target.value })}
+                />
+              </div>
+              <div>
                 <label className="block text-xs font-medium text-lavender-700 mb-1.5">Team Size Band</label>
                 <select className={InputCls} value={company.teamSizeBand}
                   onChange={e => setCompany({ ...company, teamSizeBand: e.target.value })}>
@@ -652,12 +776,9 @@ export default function CompanyDashboardPage() {
             </div>
             <div className="mt-4">
               <label className="block text-xs font-medium text-lavender-700 mb-1.5">Languages</label>
-              <input
-                type="text"
-                className={InputCls}
-                placeholder="e.g. English, Urdu (comma separated)"
-                value={(company.languages || []).join(', ')}
-                onChange={(e) => setCompany({ ...company, languages: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })}
+              <LanguageMultiSelect
+                value={company.languages || []}
+                onChange={(languages) => setCompany({ ...company, languages })}
               />
             </div>
             <div className="mt-4">
@@ -806,7 +927,7 @@ export default function CompanyDashboardPage() {
               {[
                 ['linkedin', 'LinkedIn URL', 'https://linkedin.com/company/...'],
                 ['facebook', 'Facebook URL', 'https://facebook.com/...'],
-                ['twitter', 'X / Twitter URL', 'https://x.com/...'],
+                ['twitter', 'X URL', 'https://x.com/...'],
                 ['github', 'GitHub URL', 'https://github.com/...'],
                 ['instagram', 'Instagram URL', 'https://instagram.com/...'],
               ].map(([key, label, placeholder]) => (
@@ -1010,7 +1131,7 @@ export default function CompanyDashboardPage() {
                           {[
                             ['linkedin', 'LinkedIn'],
                             ['facebook', 'Facebook'],
-                            ['twitter', 'X / Twitter'],
+                            ['twitter', 'X'],
                             ['github', 'GitHub'],
                             ['instagram', 'Instagram'],
                             ['website', 'Website'],
@@ -1420,6 +1541,231 @@ export default function CompanyDashboardPage() {
               </div>
             </Card>
           ))}
+        </div>
+      )}
+
+      {/* ── TAB: JOBS ── */}
+      {tab === 'jobs' && (
+        <div className="space-y-5">
+          {jobApplicants ? (
+            <Card className="p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 className="font-semibold text-purple-950">Applicants for {jobApplicants.job.title}</h2>
+                  <p className="text-xs text-lavender-700">{jobApplicants.applications.length} application(s) · one per candidate</p>
+                </div>
+                <button type="button" onClick={() => setJobApplicants(null)} className="text-xs font-semibold text-purple-700 hover:text-purple-600">← Back to jobs</button>
+              </div>
+
+              {jobApplicants.applications.length === 0 ? (
+                <p className="text-sm text-lavender-700 py-6 text-center">No applications yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {jobApplicants.applications.map((application) => {
+                    const seeker = application.seeker || {};
+                    return (
+                      <div key={application._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="font-bold text-purple-950">{seeker.name || application.applicantName}</div>
+                            <div className="text-xs text-lavender-700">
+                              {seeker.currentRole || 'Candidate'}{seeker.yearsExperience != null ? ` · ${seeker.yearsExperience} yr(s) experience` : ''} · {application.applicantEmail}
+                            </div>
+                            <div className="text-xs text-lavender-700">
+                              {[seeker.phone || application.applicantPhone, seeker.city].filter(Boolean).join(' · ') || 'Contact details not provided'}
+                            </div>
+                            {seeker.skills?.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-1.5">
+                                {seeker.skills.map((s) => <span key={s} className="px-2 py-0.5 rounded-full bg-cream-50 border border-cream-200 text-[10px] font-semibold text-purple-900">{s}</span>)}
+                              </div>
+                            )}
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold ${APPLICATION_STATUS_CLS[application.status] || APPLICATION_STATUS_CLS.applied}`}>
+                            {applicationStatusLabel(application.status)}
+                          </span>
+                        </div>
+
+                        {application.note && <p className="text-xs text-purple-900 bg-cream-50 border border-cream-100 rounded-lg p-2.5">Candidate note: {application.note}</p>}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" onClick={() => downloadCv(application)} className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-cream-200 rounded-lg text-xs font-semibold text-purple-900 hover:bg-cream-50 transition-colors">
+                            <Download className="w-3.5 h-3.5" /> CV
+                          </button>
+                          {seeker.linkedinUrl && (
+                            <a href={seeker.linkedinUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1 border border-cream-200 rounded-lg text-xs font-semibold text-purple-900 hover:bg-cream-50 transition-colors">LinkedIn ↗</a>
+                          )}
+                          {APPLICATION_STATUS_OPTIONS.filter(([value]) => value !== 'applied').map(([value, label]) => (
+                            <button
+                              key={value}
+                              type="button"
+                              disabled={application.status === value}
+                              onClick={() => updateApplicant(application._id, { status: value })}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40 ${
+                                value === 'shortlisted' ? 'bg-sage-600 hover:bg-sage-700 text-white'
+                                  : value === 'not_selected' ? 'bg-rose-700 hover:bg-rose-800 text-white'
+                                    : value === 'hired' ? 'bg-ink-900 hover:bg-ink-800 text-sand-50'
+                                      : 'border border-cream-200 text-purple-900 hover:bg-cream-50'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="Private note (only your company sees this)…"
+                            value={applicantNote[application._id] ?? application.privateNote ?? ''}
+                            onChange={(e) => setApplicantNote({ ...applicantNote, [application._id]: e.target.value })}
+                            className="flex-1 border border-cream-200 rounded-xl px-3 py-2 text-xs text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => updateApplicant(application._id, { privateNote: applicantNote[application._id] ?? application.privateNote ?? '' })}
+                            className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-semibold transition-colors"
+                          >
+                            Save note
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+          ) : jobForm ? (
+            <Card className="p-6">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <h2 className="font-semibold text-purple-950">{jobForm._id ? 'Edit job' : 'Post a job'}</h2>
+                <button type="button" onClick={() => setJobForm(null)} className="text-xs font-semibold text-purple-700 hover:text-purple-600">Cancel</button>
+              </div>
+              <form onSubmit={submitJob} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Job title *</label>
+                  <input required maxLength={140} className={InputCls} value={jobForm.title} onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Category</label>
+                  <select className={InputCls} value={jobForm.category} onChange={(e) => setJobForm({ ...jobForm, category: e.target.value })}>
+                    {JOB_CATEGORIES.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Job type</label>
+                  <select className={InputCls} value={jobForm.jobType} onChange={(e) => setJobForm({ ...jobForm, jobType: e.target.value })}>
+                    {JOB_TYPE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Work mode</label>
+                  <select className={InputCls} value={jobForm.workMode} onChange={(e) => setJobForm({ ...jobForm, workMode: e.target.value })}>
+                    {WORK_MODE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Experience level</label>
+                  <select className={InputCls} value={jobForm.experienceLevel} onChange={(e) => setJobForm({ ...jobForm, experienceLevel: e.target.value })}>
+                    {EXPERIENCE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Location</label>
+                  <input className={InputCls} value={jobForm.location} onChange={(e) => setJobForm({ ...jobForm, location: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Application deadline *</label>
+                  <input type="date" required className={InputCls} value={jobForm.deadline} onChange={(e) => setJobForm({ ...jobForm, deadline: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Salary min (PKR, optional)</label>
+                  <input type="number" min={0} className={InputCls} value={jobForm.salaryMin} onChange={(e) => setJobForm({ ...jobForm, salaryMin: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Salary max (PKR, optional)</label>
+                  <input type="number" min={0} className={InputCls} value={jobForm.salaryMax} onChange={(e) => setJobForm({ ...jobForm, salaryMax: e.target.value })} />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Skills (comma separated)</label>
+                  <input className={InputCls} placeholder="React, Node.js, MongoDB" value={jobForm.skills} onChange={(e) => setJobForm({ ...jobForm, skills: e.target.value })} />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">Description *</label>
+                  <textarea required rows={7} className={InputCls} value={jobForm.description} onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })} />
+                  <p className="text-[11px] text-lavender-600 mt-1">Do not include contact details, and never ask candidates for any fee - such jobs are rejected in review.</p>
+                </div>
+                <div className="md:col-span-2 flex flex-wrap gap-2">
+                  <button type="submit" disabled={jobBusy} className="px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 text-sm font-semibold rounded-xl transition-colors disabled:opacity-40">
+                    {jobBusy ? 'Saving…' : jobForm._id ? 'Save job' : 'Submit for review'}
+                  </button>
+                </div>
+              </form>
+            </Card>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold text-purple-950">My jobs</h2>
+                  <p className="text-xs text-lavender-700">Only active GSHA members can post jobs. Live jobs expire after 30 days.</p>
+                </div>
+                <Btn onClick={() => openJobForm()}>
+                  <Plus className="w-4 h-4" /> Post a job
+                </Btn>
+              </div>
+
+              <Card className="overflow-hidden">
+                {jobs.length === 0 ? (
+                  <div className="p-10 text-center text-sm text-lavender-700">No jobs yet. Post your first job to reach candidates.</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] text-sm text-left">
+                      <thead className="text-xs uppercase text-lavender-700 border-b border-cream-200">
+                        <tr>
+                          <th className="py-2.5 px-4">Title</th>
+                          <th className="py-2.5 pr-4">Status</th>
+                          <th className="py-2.5 pr-4">Applicants</th>
+                          <th className="py-2.5 pr-4">Deadline</th>
+                          <th className="py-2.5 pr-4 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-cream-100">
+                        {jobs.map((job) => (
+                          <tr key={job._id} className="hover:bg-cream-50/60 transition-colors">
+                            <td className="py-3 px-4">
+                              <div className="font-semibold text-purple-950">{job.title}</div>
+                              <div className="text-xs text-lavender-700">{job.location} · {jobTypeLabel(job.jobType)}</div>
+                              {job.status === 'changes_requested' && job.reviewReason && (
+                                <div className="text-[11px] text-rust-700 mt-1">Reviewer: {job.reviewReason}</div>
+                              )}
+                            </td>
+                            <td className="py-3 pr-4">
+                              <span className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold ${JOB_STATUS_CLS[job.status] || ''}`}>
+                                {JOB_STATUS_LABELS[job.status] || job.status}
+                              </span>
+                            </td>
+                            <td className="py-3 pr-4 tabular-nums">{job.applicantsCount || 0}</td>
+                            <td className="py-3 pr-4 text-xs text-lavender-700">{job.deadline ? new Date(job.deadline).toLocaleDateString() : '—'}</td>
+                            <td className="py-3 pr-4">
+                              <div className="flex flex-wrap justify-end gap-1.5">
+                                <button type="button" onClick={() => viewApplicants(job)} className="px-2.5 py-1 border border-cream-200 rounded-lg text-xs font-semibold text-purple-900 hover:bg-cream-50 transition-colors">Applicants</button>
+                                <button type="button" onClick={() => openJobForm(job)} className="px-2.5 py-1 border border-cream-200 rounded-lg text-xs font-semibold text-purple-900 hover:bg-cream-50 transition-colors">Edit</button>
+                                {['live', 'paused'].includes(job.status) && (
+                                  <button type="button" onClick={() => closeJob(job)} className="px-2.5 py-1 border border-rose-200 rounded-lg text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors">Close</button>
+                                )}
+                                {['expired', 'closed', 'paused'].includes(job.status) && (
+                                  <button type="button" onClick={() => renewJob(job)} className="px-2.5 py-1 bg-rust-700 hover:bg-rust-600 rounded-lg text-xs font-semibold text-sand-50 transition-colors">Renew</button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+            </>
+          )}
         </div>
       )}
 

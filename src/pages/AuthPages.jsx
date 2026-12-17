@@ -314,7 +314,9 @@ function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLa
 function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
   const [step, setStep] = useState('email');
   const [email, setEmail] = useState(initialEmail);
-  const [otp, setOtp] = useState('');
+  const [digits, setDigits] = useState(['', '', '', '', '', '']);
+  const otpRefs = useRef([]);
+  const otp = digits.join('');
   const [devOtp, setDevOtp] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
@@ -337,7 +339,7 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
       });
       setDevOtp(res.devOtp || '');
       setExpiresAt(res.otpExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString());
-      setOtp('');
+      setDigits(['', '', '', '', '', '']);
       setStep('otp');
       toast.success('6-digit password reset code sent to your email');
     } catch (err) {
@@ -348,8 +350,8 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
     }
   }
 
-  async function verifyOtp(e) {
-    e.preventDefault();
+  async function verifyCode(code) {
+    if (loading || code.length !== 6) return;
     if (expired) {
       setError('This code has expired. Please request a new one.');
       return;
@@ -361,7 +363,7 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
       try {
         const res = await apiFetch('/auth/forgot-password/verify-otp', {
           method: 'POST',
-          body: JSON.stringify({ email, otp })
+          body: JSON.stringify({ email, otp: code })
         });
         setResetToken(res.resetToken);
         toast.success('Email confirmed. Choose a new password.');
@@ -369,7 +371,7 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
         // Older backend deployments only send a reset code directly. If the
         // confirmation endpoint is unavailable, use the code as the reset token.
         if (!/404|not found/i.test(err.message)) throw err;
-        setResetToken(otp.trim());
+        setResetToken(code.trim());
         toast.success('Reset code accepted. Choose a new password.');
       }
       setStep('password');
@@ -378,6 +380,43 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
       toast.error(err.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  function handleVerify(e) {
+    e.preventDefault();
+    verifyCode(otp);
+  }
+
+  function handleDigitChange(idx, value) {
+    const clean = value.replace(/\D/g, '');
+    if (!clean) {
+      const next = [...digits];
+      next[idx] = '';
+      setDigits(next);
+      return;
+    }
+    if (clean.length > 1) {
+      const pasted = clean.slice(0, 6).split('');
+      const next = ['', '', '', '', '', ''];
+      pasted.forEach((d, i) => { next[i] = d; });
+      setDigits(next);
+      const joined = next.join('');
+      if (joined.length === 6) verifyCode(joined);
+      else otpRefs.current[Math.min(pasted.length, 5)]?.focus();
+      return;
+    }
+    const next = [...digits];
+    next[idx] = clean;
+    setDigits(next);
+    if (idx < 5) otpRefs.current[idx + 1]?.focus();
+    const joined = next.join('');
+    if (joined.length === 6) verifyCode(joined);
+  }
+
+  function handleKeyDown(idx, e) {
+    if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
+      otpRefs.current[idx - 1]?.focus();
     }
   }
 
@@ -448,25 +487,31 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
               SMTP not configured in dev — use OTP: <code className="font-mono font-bold bg-white px-1.5 py-0.5 rounded">{devOtp}</code>
             </div>
           )}
-          <form onSubmit={verifyOtp} className="space-y-4">
+          <form onSubmit={handleVerify} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">Password Reset Code</label>
-              <input
-                type="text"
-                autoComplete="one-time-code"
-                maxLength={128}
-                required
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.trim())}
-                placeholder="Enter the code from your email"
-                className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-base font-bold tracking-wider bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
-              />
-              <p className="text-[11px] text-lavender-600 mt-1.5">Paste the code exactly as it appears in the email.</p>
+              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-2">Password Reset Code</label>
+              <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+                {digits.map((d, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => { otpRefs.current[idx] = el; }}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                    maxLength={6}
+                    value={d}
+                    onChange={(e) => handleDigitChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(idx, e)}
+                    aria-label={`Reset code digit ${idx + 1}`}
+                    className="w-full h-12 sm:h-14 border border-cream-200 rounded-xl text-center font-mono text-xl font-bold bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                  />
+                ))}
+              </div>
               <OtpTimer expiresAt={expiresAt} />
             </div>
             <button
               type="submit"
-              disabled={loading || expired || otp.length < 4}
+              disabled={loading || expired || otp.length !== 6}
               className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
             >
               {loading ? 'Confirming…' : expired ? 'Code Expired' : 'Confirm Email & Continue'}
@@ -762,6 +807,7 @@ export function LoginPage() {
 
 export function RegisterPage({ defaultType = 'buyer' }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const initialType = searchParams.get('type') === 'company' ? 'company' : searchParams.get('type') === 'buyer' ? 'buyer' : defaultType;
   const [accountType, setAccountType] = useState(initialType);
   const [buyerForm, setBuyerForm] = useState({ name: '', email: '', consentGiven: false });
@@ -826,7 +872,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
       }
     >
       {/* Account Type Toggle */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-cream-100 border border-cream-200 rounded-xl mb-6">
+      <div className="grid grid-cols-3 gap-1.5 p-1 bg-cream-100 border border-cream-200 rounded-xl mb-6">
         <button
           type="button"
           onClick={() => switchAccountType('buyer')}
@@ -842,6 +888,13 @@ export function RegisterPage({ defaultType = 'buyer' }) {
             }`}
         >
           I'm a software house
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/register-job-seeker')}
+          className="py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 text-ink-900 hover:bg-cream-50"
+        >
+          I'm looking for a job
         </button>
       </div>
 

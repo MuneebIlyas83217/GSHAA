@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Globe, Phone, Mail, Calendar, Users, MapPin,
   Package, ExternalLink, Flag, Send, CheckCircle2, AlertTriangle, ArrowLeft, ArrowRight,
-  Linkedin, Facebook, Twitter, Github, Instagram, X
+  Linkedin, Facebook, Github, Instagram, X
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { toast } from 'sonner';
@@ -12,13 +12,15 @@ import VerificationBadge from '../components/VerificationBadge';
 import CompanyCard from '../components/CompanyCard';
 import { useAuth } from '../context/useAuth';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import XIcon from '../components/XIcon';
 import { PAGE_CONTAINER } from '../utils/layout';
+import { jobTypeLabel, workModeLabel } from '../utils/jobs';
 import { fullName as teamFullName, memberSlug } from '../utils/team';
 
 const TEAM_SOCIALS = [
   ['linkedin', 'LinkedIn', Linkedin],
   ['facebook', 'Facebook', Facebook],
-  ['twitter', 'X / Twitter', Twitter],
+  ['twitter', 'X', XIcon],
   ['github', 'GitHub', Github],
   ['instagram', 'Instagram', Instagram]
 ];
@@ -26,7 +28,7 @@ const TEAM_SOCIALS = [
 const COMPANY_SOCIALS = [
   ['linkedin', 'LinkedIn', Linkedin],
   ['facebook', 'Facebook', Facebook],
-  ['twitter', 'X / Twitter', Twitter],
+  ['twitter', 'X', XIcon],
   ['github', 'GitHub', Github],
   ['instagram', 'Instagram', Instagram]
 ];
@@ -43,6 +45,7 @@ export default function CompanyProfilePage() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [similarCompanies, setSimilarCompanies] = useState([]);
+  const [openJobs, setOpenJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -97,6 +100,9 @@ export default function CompanyProfilePage() {
           .catch(() => {});
         apiFetch('/companies?limit=6')
           .then(res => setSimilarCompanies((res.companies || []).filter(c => c._id !== d.company._id).slice(0, 4)))
+          .catch(() => {});
+        apiFetch(`/jobs?company=${encodeURIComponent(slug)}&limit=6`)
+          .then(res => setOpenJobs(res.jobs || []))
           .catch(() => {});
       })
       .catch(err => setError(err.message))
@@ -281,7 +287,29 @@ export default function CompanyProfilePage() {
             </div>
           </section>
 
-          {/* Project details (only when provided) */}
+          {/* Open jobs */}
+          {openJobs.length > 0 && (
+            <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 className="text-base font-semibold text-purple-950">Open jobs ({openJobs.length})</h2>
+                <Link to="/jobs" className="text-xs font-semibold text-purple-700 hover:text-purple-600">All jobs →</Link>
+              </div>
+              <div className="divide-y divide-cream-100">
+                {openJobs.map((job) => (
+                  <Link key={job._id} to={`/jobs/${job._id}`} className="group flex items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-purple-950 group-hover:text-purple-700 transition-colors truncate">{job.title}</span>
+                      <span className="block text-xs text-lavender-700">{jobTypeLabel(job.jobType)} · {workModeLabel(job.workMode)} · {job.location}</span>
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-lavender-500 group-hover:text-purple-700 shrink-0 transition-colors" strokeWidth={1.5} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Project details + social media (single row on desktop) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {(company.minProjectSize || company.hourlyRate) && (
             <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-base font-semibold text-purple-950 mb-4">Project Details</h2>
@@ -322,6 +350,7 @@ export default function CompanyProfilePage() {
               </div>
             </section>
           )}
+          </div>
 
           {/* Services */}
           <section className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
@@ -416,7 +445,15 @@ export default function CompanyProfilePage() {
                       {memberSocials.length > 0 && (
                         <div className="flex items-center gap-2 pt-2 border-t border-cream-200">
                           {memberSocials.map(([key, _label, Icon]) => (
-                            <span key={key} title={key} className="w-6 h-6 rounded-full bg-white border border-cream-200 text-purple-800 flex items-center justify-center">
+                            <span
+                              key={key}
+                              title={key}
+                              role="link"
+                              tabIndex={0}
+                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.open(member.socialLinks[key], '_blank', 'noopener'); }}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); window.open(member.socialLinks[key], '_blank', 'noopener'); } }}
+                              className="w-6 h-6 rounded-full bg-white border border-cream-200 text-purple-800 flex items-center justify-center cursor-pointer hover:bg-purple-50 hover:border-lavender-400 transition-colors"
+                            >
                               <Icon className="w-3 h-3" />
                             </span>
                           ))}

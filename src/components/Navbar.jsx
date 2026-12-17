@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Shield, Building2, LogOut, LayoutDashboard, Bookmark, ChevronDown, Bell, Sun, Moon, UserCheck, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
+import { apiFetch } from '../utils/api';
 import WhatsAppIcon from './WhatsAppIcon';
 
 const ADMIN_ROLES = ['super_admin', 'moderator', 'governance_committee', 'membership_officer', 'content_editor', 'auditor'];
@@ -68,6 +69,78 @@ export default function Navbar() {
   const location = useLocation();
 
   const isAdmin = user && ADMIN_ROLES.includes(user.role);
+  const [adminNotifications, setAdminNotifications] = useState(null);
+  const [companyNotifications, setCompanyNotifications] = useState(null);
+
+  // Notifications the user has already opened are kept in localStorage so the
+  // bell count goes down as items are read.
+  const notificationReadKey = user ? `gsha_notifications_read_${user.id || user.email}` : '';
+  const [readNotificationIds, setReadNotificationIds] = useState([]);
+
+  useEffect(() => {
+    if (!notificationReadKey) {
+      setReadNotificationIds([]);
+      return;
+    }
+    try {
+      setReadNotificationIds(JSON.parse(localStorage.getItem(notificationReadKey) || '[]'));
+    } catch {
+      setReadNotificationIds([]);
+    }
+  }, [notificationReadKey]);
+
+  function markNotificationRead(id) {
+    if (!notificationReadKey) return;
+    if (readNotificationIds.includes(id)) return;
+    const next = [...readNotificationIds, id];
+    // Persist immediately: clicking a notification usually navigates away and
+    // unmounts the navbar before React would process a queued state update.
+    localStorage.setItem(notificationReadKey, JSON.stringify(next));
+    setReadNotificationIds(next);
+  }
+
+  const readNotificationSet = new Set(readNotificationIds);
+  const adminUnreadCount = Math.max(
+    0,
+    (adminNotifications?.total || 0) - (adminNotifications?.notifications || []).filter((n) => readNotificationSet.has(n.id)).length
+  );
+  const companyUnreadCount = (companyNotifications || []).filter((n) => !readNotificationSet.has(n.id)).length;
+  const bellBadgeCount = isAdmin ? adminUnreadCount : companyUnreadCount;
+
+  // Keep the notification bell in sync for staff accounts (new listings,
+  // edits, verifications, reports and deletion requests waiting for action).
+  useEffect(() => {
+    if (!isAdmin) {
+      setAdminNotifications(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const load = () => {
+      apiFetch('/admin/notifications')
+        .then((data) => { if (!cancelled) setAdminNotifications(data); })
+        .catch(() => {});
+    };
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [isAdmin]);
+
+  // Company accounts see the welcome / verification / moderation mails in the bell too.
+  useEffect(() => {
+    if (!user?.companyId) {
+      setCompanyNotifications(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const load = () => {
+      apiFetch('/companies/me/notifications')
+        .then((data) => { if (!cancelled) setCompanyNotifications(data.notifications || []); })
+        .catch(() => {});
+    };
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [user?.companyId]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -180,19 +253,83 @@ export default function Navbar() {
   const closeDropdown = () => setOpenDropdown(null);
 
   const notificationsPanel = (
-    <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white border border-cream-200 rounded-2xl shadow-lg p-3 z-50">
-      <div className="text-xs font-semibold text-purple-950 px-2 py-1.5 border-b border-cream-100">
-        Notifications
-      </div>
-      <div className="py-4 px-2 text-center text-xs text-lavender-700">
-        {user?.companyId ? (
-          <Link to="/dashboard" onClick={closeDropdown} className="text-purple-700 hover:underline font-medium">
-            View incoming inquiries in your dashboard →
-          </Link>
-        ) : (
-          'No new notifications'
+    <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-cream-200 rounded-2xl shadow-lg z-50 overflow-hidden">
+      <div className="flex items-center justify-between text-xs font-semibold text-purple-950 px-4 py-2.5 border-b border-cream-100">
+        <span>Notifications</span>
+        {bellBadgeCount > 0 && (
+          <span className="px-1.5 py-0.5 rounded-full bg-rust-700 text-white text-[10px] font-bold tabular-nums">{bellBadgeCount}</span>
         )}
       </div>
+
+      {isAdmin ? (
+        adminNotifications?.notifications?.length ? (
+          <div className="max-h-80 overflow-y-auto">
+            {adminNotifications.notifications.map((n) => {
+              const isRead = readNotificationSet.has(n.id);
+              return (
+                <Link
+                  key={n.id}
+                  to="/admin"
+                  onClick={() => { markNotificationRead(n.id); closeDropdown(); }}
+                  className={`flex items-start gap-2.5 px-4 py-2.5 hover:bg-cream-50 transition-colors border-b border-cream-100 last:border-0 ${isRead ? 'opacity-60' : ''}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isRead ? 'bg-lavender-300' : 'bg-rust-500'}`} />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-purple-950 truncate">{n.title}</span>
+                    <span className="block text-[11px] text-lavender-700 capitalize">{n.subtitle}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-4 px-4 text-center text-xs text-lavender-700">No new notifications</div>
+        )
+      ) : user?.companyId ? (
+        companyNotifications?.length ? (
+          <div className="max-h-80 overflow-y-auto">
+            {companyNotifications.map((n) => {
+              const isRead = readNotificationSet.has(n.id);
+              return (
+                <Link
+                  key={n.id}
+                  to="/dashboard"
+                  onClick={() => { markNotificationRead(n.id); closeDropdown(); }}
+                  className={`flex items-start gap-2.5 px-4 py-2.5 hover:bg-cream-50 transition-colors border-b border-cream-100 last:border-0 ${isRead ? 'opacity-60' : ''}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isRead ? 'bg-lavender-300' : 'bg-rust-500'}`} />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-purple-950 truncate">{n.title}</span>
+                    <span className="block text-[11px] text-lavender-700 truncate">{n.subtitle}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-4 px-2 text-center text-xs text-lavender-700">
+            <Link to="/dashboard" onClick={closeDropdown} className="text-purple-700 hover:underline font-medium">
+              View incoming inquiries in your dashboard →
+            </Link>
+          </div>
+        )
+      ) : (
+        <div className="py-4 px-2 text-center text-xs text-lavender-700">No new notifications</div>
+      )}
+
+      {isAdmin ? (
+        <div className="border-t border-cream-100 px-4 py-2">
+          <Link to="/admin" onClick={closeDropdown} className="text-xs font-semibold text-purple-700 hover:text-purple-600 transition-colors">
+            Open admin console →
+          </Link>
+        </div>
+      ) : user?.companyId ? (
+        <div className="border-t border-cream-100 px-4 py-2">
+          <Link to="/dashboard" onClick={closeDropdown} className="text-xs font-semibold text-purple-700 hover:text-purple-600 transition-colors">
+            Go to company dashboard →
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 
@@ -295,6 +432,16 @@ export default function Navbar() {
             >
               Companies
             </Link>
+            <Link
+              to="/jobs"
+              className={`text-sm font-medium transition-colors duration-150 ${
+                location.pathname.startsWith('/jobs')
+                  ? 'text-purple-700 font-semibold'
+                  : 'text-lavender-700 hover:text-purple-950'
+              }`}
+            >
+              Jobs
+            </Link>
             <NavDropdown
               id="about"
               label="About Us"
@@ -354,6 +501,11 @@ export default function Navbar() {
                     className="p-2 text-lavender-700 hover:text-ink-900 transition-colors duration-150 rounded-full hover:bg-cream-100 relative"
                   >
                     <Bell className="w-4 h-4" strokeWidth={1.5} />
+                    {bellBadgeCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 rounded-full bg-rust-700 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                        {bellBadgeCount > 99 ? '99+' : bellBadgeCount}
+                      </span>
+                    )}
                   </button>
                   {openDropdown === 'notifications' && notificationsPanel}
                 </div>
@@ -388,9 +540,14 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setOpenDropdown(openDropdown === 'notifications' ? null : 'notifications')}
                     aria-label="Notifications"
-                    className="p-2 text-lavender-700 hover:text-ink-900 rounded-full hover:bg-cream-100"
+                    className="p-2 text-lavender-700 hover:text-ink-900 rounded-full hover:bg-cream-100 relative"
                   >
                     <Bell className="w-4 h-4" strokeWidth={1.5} />
+                    {bellBadgeCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[1rem] h-4 px-1 rounded-full bg-rust-700 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                        {bellBadgeCount > 99 ? '99+' : bellBadgeCount}
+                      </span>
+                    )}
                   </button>
                   {openDropdown === 'notifications' && notificationsPanel}
                 </div>
@@ -465,6 +622,13 @@ export default function Navbar() {
               className="block px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
             >
               Companies
+            </Link>
+
+            <Link
+              to="/jobs"
+              className="block px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
+            >
+              Jobs
             </Link>
 
             <Link

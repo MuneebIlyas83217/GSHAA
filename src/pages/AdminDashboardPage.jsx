@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
-  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical, Inbox, Briefcase
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -22,13 +22,32 @@ const formatEnum = (val) => {
 
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
 
+const TEAM_SIZE_OPTIONS = ['1-10', '11-50', '51-200', '201-500', '500+'];
+const LISTING_STATUS_OPTIONS = ['draft', 'pending_review', 'approved', 'rejected', 'more_info_requested', 'suspended'];
+const VERIFICATION_OPTIONS = ['unverified', 'email_verified', 'business_verified', 'association_member'];
+const INQUIRY_STATUS_CLS = {
+  new: 'bg-rust-500/15 text-rust-300 border-rust-500/30',
+  contacted: 'bg-lavender-500/15 text-lavender-300 border-lavender-500/30',
+  won: 'bg-sage-500/15 text-sage-200 border-sage-500/30',
+  lost: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+};
+
+// Stable field wrapper for the admin company edit form (defined at module level
+// so inputs keep focus while typing).
+const DetailField = ({ label, full = false, children }) => (
+  <label className={`block ${full ? 'md:col-span-2' : ''}`}>
+    <span className="block text-ink-200 mb-1.5">{label}</span>
+    {children}
+  </label>
+);
+
 const ROLE_TABS = {
-  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'audit', 'content', 'team', 'users', 'deletions'],
-  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'audit', 'deletions'],
-  governance_committee: ['overview', 'moderation', 'analytics', 'audit', 'deletions'],
+  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'users', 'deletions'],
+  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions'],
+  governance_committee: ['overview', 'moderation', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions'],
   membership_officer: ['overview', 'memberships', 'import', 'analytics'],
   content_editor: ['overview', 'content', 'team', 'taxonomy'],
-  auditor: ['overview', 'audit', 'analytics'],
+  auditor: ['overview', 'audit', 'analytics', 'inquiries', 'jobs'],
 };
 
 const ALL_TABS = [
@@ -38,6 +57,8 @@ const ALL_TABS = [
   { id: 'taxonomy', label: 'Taxonomy', Icon: Layers },
   { id: 'import', label: 'Bulk CSV Import', Icon: FileUp },
   { id: 'analytics', label: 'Sector Analytics', Icon: BarChart3 },
+  { id: 'inquiries', label: 'Company Inquiries', Icon: Inbox },
+  { id: 'jobs', label: 'Jobs & Job Seekers', Icon: Briefcase },
   { id: 'audit', label: 'Audit Log', Icon: History },
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
   { id: 'team', label: 'Team Members', Icon: UserPlus },
@@ -55,6 +76,7 @@ const NAV_GROUPS = [
       { id: 'moderation', filter: 'edits', label: 'Profile edits', Icon: PenLine, badge: 'pendingEdits' },
       { id: 'moderation', filter: 'verification', label: 'Verification', Icon: ShieldCheck, badge: 'pendingVerifications' },
       { id: 'moderation', filter: 'reports', label: 'Reports', Icon: Flag, badge: 'reports' },
+      { id: 'jobs', label: 'Jobs', Icon: Briefcase, badge: 'pendingJobs' },
     ],
   },
   { label: 'Members', items: [{ id: 'memberships', label: 'Companies and fees', Icon: Users }] },
@@ -71,6 +93,7 @@ const NAV_GROUPS = [
     label: 'Insights and security',
     items: [
       { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+      { id: 'inquiries', label: 'Company inquiries', Icon: Inbox },
       { id: 'audit', label: 'Audit log', Icon: History },
       { id: 'users', label: 'Roles and MFA', Icon: KeyRound },
       { id: 'deletions', label: 'Deletion requests', Icon: UserMinus },
@@ -120,8 +143,20 @@ export default function AdminDashboardPage() {
   const [teamBusy, setTeamBusy] = useState(false);
   const [companyDetail, setCompanyDetail] = useState(null);
   const [modMenuId, setModMenuId] = useState(null);
+  const [memberMenu, setMemberMenu] = useState(null);
+  const [taxMenu, setTaxMenu] = useState(null);
+  const [taxonomyEdit, setTaxonomyEdit] = useState(null);
+  const [companyEdit, setCompanyEdit] = useState(null);
+  const [companySaving, setCompanySaving] = useState(false);
+  const [inquiriesData, setInquiriesData] = useState(null);
+  const [openInquiryId, setOpenInquiryId] = useState(null);
+  const [jobsQueue, setJobsQueue] = useState({ pending: [], changesRequested: [], stats: null });
+  const [jobSeekers, setJobSeekers] = useState([]);
+  const [jobSeekerSearch, setJobSeekerSearch] = useState('');
 
   async function openCompanyDetail(id) {
+    setMemberMenu(null);
+    setCompanyEdit(null);
     setCompanyDetail({ loading: true });
     try {
       const d = await apiFetch(`/admin/companies/${id}`);
@@ -129,6 +164,97 @@ export default function AdminDashboardPage() {
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
       setCompanyDetail(null);
+    }
+  }
+
+  async function removeCompany(company) {
+    if (!window.confirm(`Remove ${company.name} and its linked login accounts? This cannot be undone.`)) return;
+    try {
+      const res = await apiFetch(`/admin/companies/${company._id}`, { method: 'DELETE' });
+      setMemberships((prev) => prev.filter((item) => item._id !== company._id));
+      setCompanyDetail(null);
+      setMsg({ type: 'success', text: res.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  function startCompanyEdit(c) {
+    setCompanyEdit({
+      name: c.name || '',
+      ceoName: c.ceoName || '',
+      tagline: c.tagline || '',
+      description: c.description || '',
+      email: c.email || '',
+      phone: c.phone || '',
+      whatsapp: c.whatsapp || '',
+      website: c.website || '',
+      city: c.locations?.[0]?.city || '',
+      area: c.locations?.[0]?.area || '',
+      address: c.locations?.[0]?.address || '',
+      foundingYear: c.foundingYear ?? '',
+      teamSizeBand: c.teamSizeBand || '1-10',
+      languages: (c.languages || []).join(', '),
+      industries: (c.industries || []).join(', '),
+      technologies: (c.technologies || []).join(', '),
+      minProjectSize: c.minProjectSize || '',
+      hourlyRate: c.hourlyRate || '',
+      listingStatus: c.listingStatus || 'pending_review',
+      verificationLevel: c.verificationLevel || 'unverified',
+      linkedin: c.socialLinks?.linkedin || '',
+      github: c.socialLinks?.github || '',
+      twitter: c.socialLinks?.twitter || '',
+      facebook: c.socialLinks?.facebook || '',
+      instagram: c.socialLinks?.instagram || ''
+    });
+  }
+
+  function setEditField(field, value) {
+    setCompanyEdit((prev) => (prev ? { ...prev, [field]: value } : prev));
+  }
+
+  async function saveCompanyEdit(e) {
+    e.preventDefault();
+    if (!companyDetail?.company?._id || !companyEdit) return;
+    setCompanySaving(true);
+    try {
+      const toList = (value) => String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
+      await apiFetch(`/admin/companies/${companyDetail.company._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: companyEdit.name,
+          ceoName: companyEdit.ceoName,
+          tagline: companyEdit.tagline,
+          description: companyEdit.description,
+          email: companyEdit.email,
+          phone: companyEdit.phone,
+          whatsapp: companyEdit.whatsapp,
+          website: companyEdit.website,
+          foundingYear: companyEdit.foundingYear === '' ? null : Number(companyEdit.foundingYear),
+          teamSizeBand: companyEdit.teamSizeBand,
+          languages: toList(companyEdit.languages),
+          industries: toList(companyEdit.industries),
+          technologies: toList(companyEdit.technologies),
+          minProjectSize: companyEdit.minProjectSize,
+          hourlyRate: companyEdit.hourlyRate,
+          listingStatus: companyEdit.listingStatus,
+          verificationLevel: companyEdit.verificationLevel,
+          primaryLocation: { city: companyEdit.city, area: companyEdit.area, address: companyEdit.address },
+          socialLinks: {
+            linkedin: companyEdit.linkedin,
+            github: companyEdit.github,
+            twitter: companyEdit.twitter,
+            facebook: companyEdit.facebook,
+            instagram: companyEdit.instagram
+          }
+        })
+      });
+      setMsg({ type: 'success', text: 'Company details updated.' });
+      await openCompanyDetail(companyDetail.company._id);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setCompanySaving(false);
     }
   }
   const [adminTheme, setAdminTheme] = useState(() => (localStorage.getItem('gsha_admin_theme') === 'light' ? 'light' : 'dark'));
@@ -199,11 +325,24 @@ export default function AdminDashboardPage() {
         const d = await apiFetch('/admin/memberships');
         setMemberships(d.companies || []);
       } else if (activeTab === 'taxonomy') {
-        const d = await apiFetch('/taxonomy');
-        setTaxonomy(d);
+        const [d, adminCats] = await Promise.all([
+          apiFetch('/taxonomy'),
+          apiFetch('/taxonomy/categories')
+        ]);
+        setTaxonomy({ ...d, categories: adminCats.categories || [] });
       } else if (activeTab === 'analytics') {
         const d = await apiFetch('/admin/analytics');
         setAnalytics(d);
+      } else if (activeTab === 'inquiries') {
+        const d = await apiFetch('/admin/inquiries');
+        setInquiriesData(d);
+      } else if (activeTab === 'jobs') {
+        const [jobsData, seekersData] = await Promise.all([
+          apiFetch('/admin/jobs'),
+          apiFetch(`/admin/job-seekers${jobSeekerSearch ? `?q=${encodeURIComponent(jobSeekerSearch)}` : ''}`)
+        ]);
+        setJobsQueue(jobsData);
+        setJobSeekers(seekersData.seekers || []);
       } else if (activeTab === 'deletions') {
         const d = await apiFetch('/admin/deletion-requests');
         setDeletionRequests(d.requests || []);
@@ -284,6 +423,44 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function decideJob(id, decision) {
+    let reason = '';
+    if (decision !== 'approve') {
+      reason = window.prompt('Enter reason (required for audit trail):') || '';
+      if (!reason.trim()) return;
+    }
+    try {
+      await apiFetch(`/admin/jobs/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason }) });
+      setMsg({ type: 'success', text: `Job ${decision === 'approve' ? 'approved and now live' : decision === 'reject' ? 'rejected' : 'returned for changes'}.` });
+      loadTab('jobs');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function toggleSeekerSuspend(seeker) {
+    try {
+      const res = await apiFetch(`/admin/job-seekers/${seeker._id}/suspend`, {
+        method: 'PATCH',
+        body: JSON.stringify({ suspended: !seeker.jobSeekerSuspended })
+      });
+      setJobSeekers((prev) => prev.map((s) => (s._id === seeker._id ? { ...s, jobSeekerSuspended: res.user.jobSeekerSuspended } : s)));
+      setMsg({ type: 'success', text: `${seeker.name || seeker.email} ${res.user.jobSeekerSuspended ? 'suspended' : 'reinstated'}.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function searchJobSeekers(e) {
+    e.preventDefault();
+    try {
+      const d = await apiFetch(`/admin/job-seekers?q=${encodeURIComponent(jobSeekerSearch)}`);
+      setJobSeekers(d.seekers || []);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
   async function updateMembership(companyId, membershipStatus, membershipFeeStatus) {
     try {
       await apiFetch(`/admin/memberships/${companyId}`, {
@@ -331,6 +508,40 @@ export default function AdminDashboardPage() {
     try {
       const res = await apiFetch(`/taxonomy/categories/${category._id}/retire`, { method: 'POST' });
       setMsg({ type: 'success', text: res.message || 'Category removed.' });
+      loadTab('taxonomy');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function freezeCategory(category) {
+    try {
+      const res = await apiFetch(`/taxonomy/categories/${category._id}/freeze`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isFrozen: !category.isFrozen })
+      });
+      setMsg({
+        type: 'success',
+        text: res.category.isFrozen
+          ? `"${res.category.name}" is frozen and hidden from public lists.`
+          : `"${res.category.name}" is active again.`
+      });
+      loadTab('taxonomy');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function saveCategoryEdit(e) {
+    e.preventDefault();
+    if (!taxonomyEdit) return;
+    try {
+      const res = await apiFetch(`/taxonomy/categories/${taxonomyEdit._id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ name: taxonomyEdit.name, description: taxonomyEdit.description })
+      });
+      setMsg({ type: 'success', text: `Category "${res.category.name}" updated.` });
+      setTaxonomyEdit(null);
       loadTab('taxonomy');
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
@@ -499,7 +710,8 @@ export default function AdminDashboardPage() {
     pendingListings: queue.pendingListings.length,
     pendingEdits: queue.pendingEdits.length,
     pendingVerifications: queue.pendingVerifications.length,
-    reports: queue.reports.length
+    reports: queue.reports.length,
+    pendingJobs: queue.jobStats?.pendingJobs ?? 0
   };
 
   const navGroups = NAV_GROUPS
@@ -516,6 +728,10 @@ export default function AdminDashboardPage() {
   const filteredMemberships = memberships.filter((c) => {
     const q = companySearch.trim().toLowerCase();
     return !q || `${c.name || ''} ${c.email || ''}`.toLowerCase().includes(q);
+  });
+  const filteredInquiryCompanies = (inquiriesData?.byCompany || []).filter((row) => {
+    const q = companySearch.trim().toLowerCase();
+    return !q || `${row.name || ''} ${row.email || ''}`.toLowerCase().includes(q);
   });
   const paidMembers = memberships.filter((c) => c.membershipFeeStatus === 'paid').length;
   const emailVerifiedCompanies = memberships.filter((c) => c.verificationLevel && c.verificationLevel !== 'unverified').length;
@@ -680,7 +896,11 @@ export default function AdminDashboardPage() {
               { label: 'Verification queue', value: queueCounts.pendingVerifications, note: queueCounts.pendingVerifications ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingVerifications > 0, onClick: () => selectTab('moderation', 'verification') },
               { label: 'Open reports', value: queueCounts.reports, note: queueCounts.reports ? 'Needs a decision' : 'All clear', dot: queueCounts.reports > 0, onClick: () => selectTab('moderation', 'reports') },
               { label: 'Paid members', value: paidMembers, note: `of ${memberships.length} companies`, onClick: () => selectTab('memberships') },
-              { label: 'Companies', value: memberships.length, note: `${emailVerifiedCompanies} email verified`, onClick: () => selectTab('memberships') }
+              { label: 'Companies', value: memberships.length, note: `${emailVerifiedCompanies} email verified`, onClick: () => selectTab('memberships') },
+              { label: 'Pending jobs', value: queue.jobStats?.pendingJobs ?? 0, note: (queue.jobStats?.pendingJobs ?? 0) ? 'Waiting for review' : 'All clear', dot: (queue.jobStats?.pendingJobs ?? 0) > 0, onClick: () => selectTab('jobs') },
+              { label: 'Live jobs', value: queue.jobStats?.liveJobs ?? 0, note: 'Accepting applications', onClick: () => selectTab('jobs') },
+              { label: 'Applications this week', value: queue.jobStats?.applicationsThisWeek ?? 0, note: 'Last 7 days', onClick: () => selectTab('jobs') },
+              { label: 'Job seekers', value: queue.jobStats?.jobSeekers ?? 0, note: 'Registered candidates', onClick: () => selectTab('jobs') }
             ].map((stat) => (
               <button
                 key={stat.label}
@@ -770,7 +990,11 @@ export default function AdminDashboardPage() {
                   const ceo = (c.teamMembers || []).find((m) => /ceo|chief executive|founder|owner|chair/i.test(m.role || '')) || c.teamMembers?.[0];
                   const ceoName = ceo ? `${ceo.firstName || ''} ${ceo.lastName || ''}`.trim() : '';
                   return (
-                    <div key={c._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
+                    <div
+                      key={c._id}
+                      onClick={() => openCompanyDetail(c._id)}
+                      className="border border-cream-200 rounded-xl p-4 space-y-3 cursor-pointer transition-colors hover:border-rust-500/50 hover:bg-cream-50/40"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-11 h-11 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
@@ -791,17 +1015,17 @@ export default function AdminDashboardPage() {
                             {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
                           </div>
                         </div>
-                        <div className="relative shrink-0">
+                        <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             aria-label={`Actions for ${c.name}`}
-                            aria-expanded={modMenuId === c._id}
-                            onClick={() => setModMenuId(modMenuId === c._id ? null : c._id)}
+                            aria-expanded={modMenuId === `listing-${c._id}`}
+                            onClick={() => setModMenuId(modMenuId === `listing-${c._id}` ? null : `listing-${c._id}`)}
                             className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
-                          {modMenuId === c._id && (
+                          {modMenuId === `listing-${c._id}` && (
                             <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
                               <button type="button" onClick={() => { setModMenuId(null); window.open(`/company/${c.slug}`, '_blank'); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View company page ↗</button>
                               <button type="button" onClick={() => { setModMenuId(null); openCompanyDetail(c._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View details</button>
@@ -843,7 +1067,7 @@ export default function AdminDashboardPage() {
                           {c.socialLinks && Object.values(c.socialLinks).some(Boolean) && (
                             <div>
                               <strong>Social:</strong>{' '}
-                              {Object.entries(c.socialLinks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')}
+                              {Object.entries(c.socialLinks).filter(([, v]) => v).map(([k, v]) => `${k === 'twitter' ? 'X' : k}: ${v}`).join(' · ')}
                             </div>
                           )}
                           {c.portfolio?.length > 0 && <div><strong>Portfolio:</strong> {c.portfolio.length} item(s)</div>}
@@ -867,15 +1091,34 @@ export default function AdminDashboardPage() {
                 {queue.pendingEdits.map((c) => {
                   const conflict = isConflict(c._id);
                   return (
-                    <div key={c._id} className="border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-                      <div>
+                    <div
+                      key={c._id}
+                      onClick={() => openCompanyDetail(c._id)}
+                      className="border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer transition-colors hover:border-rust-500/50 hover:bg-cream-50/40"
+                    >
+                      <div className="min-w-0">
                         <div className="font-bold text-purple-950">{c.name}</div>
                         <div className="text-xs text-lavender-700">Changed fields: {Object.keys(c.pendingEdits || {}).join(', ')}</div>
                         {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Another moderator must review.</div>}
                       </div>
-                      <div className="flex gap-2">
-                        <button disabled={conflict} onClick={() => decideListing(c._id, 'approve_edits')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve Edits</button>
-                        <button disabled={conflict} onClick={() => decideListing(c._id, 'reject_edits')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Reject Edits</button>
+                      <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${c.name}`}
+                          aria-expanded={modMenuId === `edit-${c._id}`}
+                          onClick={() => setModMenuId(modMenuId === `edit-${c._id}` ? null : `edit-${c._id}`)}
+                          className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                        {modMenuId === `edit-${c._id}` && (
+                          <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
+                            <button type="button" onClick={() => { setModMenuId(null); openCompanyDetail(c._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View details</button>
+                            <div className="my-1 border-t border-cream-100" />
+                            <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'approve_edits'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Approve edits</button>
+                            <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'reject_edits'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Reject edits</button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -893,7 +1136,11 @@ export default function AdminDashboardPage() {
                 {queue.pendingVerifications.map((v) => {
                   const conflict = isConflict(v.companyId?._id);
                   return (
-                    <div key={v._id} className="border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div
+                      key={v._id}
+                      onClick={() => v.companyId?._id && openCompanyDetail(v.companyId._id)}
+                      className={`border border-cream-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 transition-colors ${v.companyId?._id ? 'cursor-pointer hover:border-rust-500/50 hover:bg-cream-50/40' : ''}`}
+                    >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-full bg-purple-900 text-cream-50 text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden">
                           {v.companyId?.logoUrl
@@ -908,6 +1155,7 @@ export default function AdminDashboardPage() {
                             href={apiUrl(`/verification/document/${v._id}`)}
                             onClick={async (e) => {
                               e.preventDefault();
+                              e.stopPropagation();
                               const res = await fetch(apiUrl(`/verification/document/${v._id}`), { headers: { Authorization: `Bearer ${getToken()}` } });
                               const blob = await res.blob();
                               window.open(URL.createObjectURL(blob), '_blank');
@@ -919,9 +1167,24 @@ export default function AdminDashboardPage() {
                         </div>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button disabled={conflict} onClick={() => decideVerification(v._id, 'approved')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Approve</button>
-                        <button disabled={conflict} onClick={() => decideVerification(v._id, 'rejected')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Reject</button>
+                      <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${v.companyId?.name || 'verification'}`}
+                          aria-expanded={modMenuId === `ver-${v._id}`}
+                          onClick={() => setModMenuId(modMenuId === `ver-${v._id}` ? null : `ver-${v._id}`)}
+                          className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                        {modMenuId === `ver-${v._id}` && (
+                          <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
+                            <button type="button" disabled={!v.companyId?._id} onClick={() => { setModMenuId(null); openCompanyDetail(v.companyId._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50 disabled:opacity-40">View details</button>
+                            <div className="my-1 border-t border-cream-100" />
+                            <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideVerification(v._id, 'approved'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Approve</button>
+                            <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideVerification(v._id, 'rejected'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Reject</button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -939,16 +1202,35 @@ export default function AdminDashboardPage() {
                 {queue.reports.map((r) => {
                   const conflict = isConflict(r.companyId?._id);
                   return (
-                    <div key={r._id} className="border border-cream-200 rounded-xl p-4 space-y-2">
+                    <div
+                      key={r._id}
+                      onClick={() => r.companyId?._id && openCompanyDetail(r.companyId._id)}
+                      className={`border border-cream-200 rounded-xl p-4 space-y-2 transition-colors ${r.companyId?._id ? 'cursor-pointer hover:border-rust-500/50 hover:bg-cream-50/40' : ''}`}
+                    >
                       <div className="flex flex-wrap justify-between gap-2 text-sm">
-                        <div>
+                        <div className="min-w-0">
                           <strong className="text-purple-950">{r.companyId?.name}</strong> — <span className="uppercase text-rose-700 text-xs font-bold">{r.reason}</span> <span className="text-lavender-700 text-xs">({r.status})</span>
                         </div>
-                        <div className="flex gap-2">
-                          <button disabled={conflict} onClick={() => decideReport(r._id, 'dismiss')} className="px-3 py-1 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Dismiss</button>
-                          <button disabled={conflict} onClick={() => decideReport(r._id, 'takedown')} className="px-3 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Enforce Takedown</button>
-                          {r.status === 'appealed' && (
-                            <button disabled={conflict} onClick={() => decideReport(r._id, 'restore_appeal')} className="px-3 py-1 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 transition-colors">Uphold Appeal & Restore</button>
+                        <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            aria-label={`Actions for report on ${r.companyId?.name || 'company'}`}
+                            aria-expanded={modMenuId === `report-${r._id}`}
+                            onClick={() => setModMenuId(modMenuId === `report-${r._id}` ? null : `report-${r._id}`)}
+                            className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+                          {modMenuId === `report-${r._id}` && (
+                            <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
+                              <button type="button" disabled={!r.companyId?._id} onClick={() => { setModMenuId(null); openCompanyDetail(r.companyId._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50 disabled:opacity-40">View details</button>
+                              <div className="my-1 border-t border-cream-100" />
+                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideReport(r._id, 'dismiss'); }} className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50 disabled:opacity-40">Dismiss</button>
+                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideReport(r._id, 'takedown'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Enforce takedown</button>
+                              {r.status === 'appealed' && (
+                                <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideReport(r._id, 'restore_appeal'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Uphold appeal &amp; restore</button>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -957,6 +1239,135 @@ export default function AdminDashboardPage() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* JOBS & JOB SEEKERS */}
+      {tab === 'jobs' && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="font-semibold text-purple-950 mb-1">Pending job reviews ({jobsQueue.pending.length})</h2>
+            <p className="text-xs text-lavender-700 mb-4">A reason is required when requesting changes or rejecting.</p>
+            {jobsQueue.pending.length === 0 ? (
+              <p className="text-xs text-lavender-700">No jobs waiting for review.</p>
+            ) : (
+              <div className="space-y-3">
+                {jobsQueue.pending.map((job) => (
+                  <div key={job._id} className="border border-cream-200 rounded-xl p-4 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-bold text-purple-950 break-words">{job.title}</div>
+                        <div className="text-xs text-lavender-700 break-words">
+                          {job.companyId?.name || 'Company'} · {job.companyId?.email || ''} · {job.category} · {job.location}
+                        </div>
+                        <div className="text-xs text-lavender-700 mt-0.5">
+                          Posted {new Date(job.createdAt).toLocaleDateString()} · Deadline {job.deadline ? new Date(job.deadline).toLocaleDateString() : '—'}
+                          {(job.salaryMin != null || job.salaryMax != null) ? ` · Rs ${job.salaryMin ?? 0} - ${job.salaryMax ?? '…'}` : ''}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 shrink-0">
+                        <button onClick={() => decideJob(job._id, 'approve')} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Approve</button>
+                        <button onClick={() => decideJob(job._id, 'request_changes')} className="px-3 py-1.5 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">Request changes</button>
+                        <button onClick={() => decideJob(job._id, 'reject')} className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors">Reject</button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs bg-cream-50/60 border border-cream-200 rounded-lg p-3">
+                      {[
+                        ['Company is an active member', job.checklist?.companyActiveMember],
+                        ['No fees charged to candidates', job.checklist?.noCandidateFees],
+                        ['No contact details in the description', job.checklist?.noContactDetails],
+                        ['No discriminatory wording', job.checklist?.noDiscriminatoryWording]
+                      ].map(([label, ok]) => (
+                        <div key={label} className={`flex items-center gap-1.5 ${ok ? 'text-sage-800' : 'text-rose-700 font-semibold'}`}>
+                          {ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+                          {label}
+                        </div>
+                      ))}
+                    </div>
+                    <details className="text-xs text-purple-900">
+                      <summary className="cursor-pointer font-semibold text-purple-700">View description</summary>
+                      <p className="mt-2 whitespace-pre-line bg-cream-50 border border-cream-100 rounded-lg p-3">{job.description}</p>
+                    </details>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+
+          {jobsQueue.changesRequested.length > 0 && (
+            <Card className="p-6">
+              <h2 className="font-semibold text-purple-950 mb-3">Awaiting company changes ({jobsQueue.changesRequested.length})</h2>
+              <div className="space-y-2 text-sm">
+                {jobsQueue.changesRequested.map((job) => (
+                  <div key={job._id} className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-2 last:border-0">
+                    <span className="text-purple-900 min-w-0 truncate">{job.title} <span className="text-xs text-lavender-700">· {job.companyId?.name}</span></span>
+                    <span className="text-xs text-rust-700">{job.reviewReason}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          <Card className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="font-semibold text-purple-950">Job seekers ({jobSeekers.length})</h2>
+                <p className="text-xs text-lavender-700">Search candidates and suspend abusive accounts.</p>
+              </div>
+              <form onSubmit={searchJobSeekers} className="flex gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-lavender-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input type="search" value={jobSeekerSearch} onChange={(e) => setJobSeekerSearch(e.target.value)} placeholder="Name, email, city or skill" className="border border-cream-200 rounded-xl pl-9 pr-3 py-2 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500" />
+                </div>
+                <button type="submit" className="px-3.5 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 text-xs font-semibold rounded-xl transition-colors">Search</button>
+              </form>
+            </div>
+            {jobSeekers.length === 0 ? (
+              <p className="text-xs text-lavender-700">No job seekers found.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-sm text-left">
+                  <thead className="text-xs uppercase text-lavender-700 border-b border-cream-200">
+                    <tr>
+                      <th className="py-2.5 pr-4">Candidate</th>
+                      <th className="py-2.5 pr-4">Location</th>
+                      <th className="py-2.5 pr-4">Current role</th>
+                      <th className="py-2.5 pr-4">Applications</th>
+                      <th className="py-2.5 pr-4">Status</th>
+                      <th className="py-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-cream-100">
+                    {jobSeekers.map((seeker) => (
+                      <tr key={seeker._id}>
+                        <td className="py-3 pr-4">
+                          <div className="font-semibold text-purple-950">{seeker.name}</div>
+                          <div className="text-xs text-lavender-700">{seeker.email}</div>
+                        </td>
+                        <td className="py-3 pr-4 text-xs">{seeker.city || '—'}</td>
+                        <td className="py-3 pr-4 text-xs">{seeker.currentRole || '—'}{seeker.yearsExperience != null ? ` (${seeker.yearsExperience} yrs)` : ''}</td>
+                        <td className="py-3 pr-4 text-xs tabular-nums">{seeker.applicationsCount || 0}</td>
+                        <td className="py-3 pr-4">
+                          <span className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold ${seeker.jobSeekerSuspended ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-sage-50 text-sage-800 border-sage-200'}`}>
+                            {seeker.jobSeekerSuspended ? 'Suspended' : 'Active'}
+                          </span>
+                        </td>
+                        <td className="py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => toggleSeekerSuspend(seeker)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${seeker.jobSeekerSuspended ? 'bg-sage-600 hover:bg-sage-700 text-white' : 'border border-rose-200 text-rose-700 hover:bg-rose-50'}`}
+                          >
+                            {seeker.jobSeekerSuspended ? 'Reinstate' : 'Suspend'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </Card>
@@ -980,7 +1391,11 @@ export default function AdminDashboardPage() {
             </thead>
             <tbody className="divide-y divide-cream-100">
               {filteredMemberships.map((c) => (
-                <tr key={c._id}>
+                <tr
+                  key={c._id}
+                  onClick={() => openCompanyDetail(c._id)}
+                  className="cursor-pointer transition-colors hover:bg-cream-50"
+                >
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-full bg-purple-900 text-cream-50 text-[10px] font-bold flex items-center justify-center shrink-0 overflow-hidden">
@@ -1002,45 +1417,75 @@ export default function AdminDashboardPage() {
                     </span>
                   </td>
                   <td className="py-3 pr-4 text-xs text-ink-900">{formatEnum(c.membershipFeeStatus)}</td>
-                  <td className="py-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button onClick={() => openCompanyDetail(c._id)} className="px-2.5 py-1 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-lg transition-colors">View</button>
-                      <select
-                        value=""
-                        aria-label={`Actions for ${c.name}`}
-                        onChange={async (e) => {
-                          const action = e.target.value;
-                          e.target.value = '';
-                          if (!action) return;
-                          if (action === 'member') updateMembership(c._id, 'member', 'paid');
-                          else if (action === 'lapsed') updateMembership(c._id, 'lapsed', 'overdue');
-                          else if (action === 'non_member') updateMembership(c._id, 'non_member', 'na');
-                          else if (action === 'remove') {
-                            if (!window.confirm(`Remove ${c.name} and its linked login accounts? This cannot be undone.`)) return;
-                            try {
-                              const res = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
-                              setMemberships((prev) => prev.filter((item) => item._id !== c._id));
-                              setMsg({ type: 'success', text: res.message });
-                            } catch (err) {
-                              setMsg({ type: 'error', text: err.message });
-                            }
-                          }
-                        }}
-                        className="border border-cream-200 rounded-lg px-2 py-1 bg-white text-purple-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-lavender-500"
-                      >
-                        <option value="">Actions</option>
-                        <option value="member">Member</option>
-                        <option value="lapsed">Mark Lapsed</option>
-                        <option value="non_member">Non-Member</option>
-                        <option value="remove">Remove</option>
-                      </select>
-                    </div>
+                  <td className="py-3" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      aria-label={`Actions for ${c.name}`}
+                      aria-expanded={memberMenu?.company?._id === c._id}
+                      onClick={(e) => {
+                        if (memberMenu?.company?._id === c._id) {
+                          setMemberMenu(null);
+                          return;
+                        }
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const width = 192;
+                        setMemberMenu({
+                          company: c,
+                          top: Math.min(rect.bottom + 6, window.innerHeight - 220),
+                          left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
+                        });
+                      }}
+                      className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
           </div>
+
+          {memberMenu && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setMemberMenu(null)} />
+              <div
+                className="fixed z-50 w-48 bg-white border border-cream-200 rounded-xl shadow-lg py-1 text-sm"
+                style={{ top: memberMenu.top, left: memberMenu.left }}
+              >
+                <button
+                  type="button"
+                  onClick={() => { const company = memberMenu.company; setMemberMenu(null); openCompanyDetail(company._id); }}
+                  className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50"
+                >
+                  View details
+                </button>
+                <div className="my-1 border-t border-cream-100" />
+                <button
+                  type="button"
+                  onClick={() => { const company = memberMenu.company; setMemberMenu(null); updateMembership(company._id, 'member', 'paid'); }}
+                  className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50"
+                >
+                  Set as Member (Paid)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { const company = memberMenu.company; setMemberMenu(null); updateMembership(company._id, 'non_member', 'na'); }}
+                  className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50"
+                >
+                  Set as Non-Member
+                </button>
+                <div className="my-1 border-t border-cream-100" />
+                <button
+                  type="button"
+                  onClick={() => { const company = memberMenu.company; setMemberMenu(null); removeCompany(company); }}
+                  className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50"
+                >
+                  Remove company
+                </button>
+              </div>
+            </>
+          )}
         </Card>
       )}
 
@@ -1055,6 +1500,9 @@ export default function AdminDashboardPage() {
             <div className="space-y-3"><div className="skeleton h-24 rounded-2xl" /><div className="skeleton h-48 rounded-2xl" /></div>
           ) : (() => {
             const c = companyDetail.company || {};
+            const ceoMember = (c.teamMembers || []).find((m) => /ceo|chief executive|founder|owner|chair/i.test(m.role || '')) || (c.teamMembers || [])[0];
+            const ceoFromTeam = ceoMember ? `${ceoMember.firstName || ''} ${ceoMember.lastName || ''}`.trim() : '';
+            const ceoDisplay = (c.ceoName || '').trim() || ceoFromTeam;
             const Stat = ({ label, value }) => (
               <div className="bg-ink-900 border border-white/10 rounded-2xl p-4">
                 <div className="text-xs text-ink-200">{label}</div>
@@ -1086,7 +1534,7 @@ export default function AdminDashboardPage() {
                       <div>Location: {[c.locations?.[0]?.address, c.locations?.[0]?.area, c.city].filter(Boolean).join(', ') || '—'}</div>
                       <div>Website: {c.website || '—'}</div>
                       <div>Joined: {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</div>
-                      <div>Owner: {companyDetail.owner ? `${companyDetail.owner.name} (${companyDetail.owner.email})` : '—'}</div>
+                      <div>Owner: {ceoDisplay || '---'}</div>
                     </div>
                   </div>
 
@@ -1103,9 +1551,115 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
+                {companyEdit ? (
+                  <form onSubmit={saveCompanyEdit} className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-semibold text-sand-50">Edit company details</h3>
+                      <p className="text-xs text-ink-200/70">Saved changes are recorded in the audit log.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <DetailField label="Company name" full>
+                        <input value={companyEdit.name} onChange={(e) => setEditField('name', e.target.value)} required maxLength={120} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="CEO name">
+                        <input value={companyEdit.ceoName} onChange={(e) => setEditField('ceoName', e.target.value)} maxLength={120} placeholder="e.g. Muhammad Ali" className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Tagline" full>
+                        <input value={companyEdit.tagline} onChange={(e) => setEditField('tagline', e.target.value)} maxLength={120} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Description" full>
+                        <textarea rows={4} value={companyEdit.description} onChange={(e) => setEditField('description', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Email">
+                        <input type="email" value={companyEdit.email} onChange={(e) => setEditField('email', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Phone">
+                        <input value={companyEdit.phone} onChange={(e) => setEditField('phone', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="WhatsApp">
+                        <input value={companyEdit.whatsapp} onChange={(e) => setEditField('whatsapp', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Website">
+                        <input value={companyEdit.website} onChange={(e) => setEditField('website', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="City">
+                        <input value={companyEdit.city} onChange={(e) => setEditField('city', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Area">
+                        <input value={companyEdit.area} onChange={(e) => setEditField('area', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Address" full>
+                        <input value={companyEdit.address} onChange={(e) => setEditField('address', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Team size">
+                        <select value={companyEdit.teamSizeBand} onChange={(e) => setEditField('teamSizeBand', e.target.value)} className={InputCls}>
+                          {TEAM_SIZE_OPTIONS.map((option) => <option key={option} value={option}>{option} employees</option>)}
+                        </select>
+                      </DetailField>
+                      <DetailField label="Business since">
+                        <input type="number" min={1980} max={2030} value={companyEdit.foundingYear} onChange={(e) => setEditField('foundingYear', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Listing status">
+                        <select value={companyEdit.listingStatus} onChange={(e) => setEditField('listingStatus', e.target.value)} className={InputCls}>
+                          {LISTING_STATUS_OPTIONS.map((option) => <option key={option} value={option}>{formatEnum(option)}</option>)}
+                        </select>
+                      </DetailField>
+                      <DetailField label="Verification">
+                        <select value={companyEdit.verificationLevel} onChange={(e) => setEditField('verificationLevel', e.target.value)} className={InputCls}>
+                          {VERIFICATION_OPTIONS.map((option) => <option key={option} value={option}>{formatEnum(option)}</option>)}
+                        </select>
+                      </DetailField>
+                      <DetailField label="Languages (comma separated)" full>
+                        <input value={companyEdit.languages} onChange={(e) => setEditField('languages', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Industries (comma separated)" full>
+                        <input value={companyEdit.industries} onChange={(e) => setEditField('industries', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Technologies (comma separated)" full>
+                        <input value={companyEdit.technologies} onChange={(e) => setEditField('technologies', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Min. project size">
+                        <input value={companyEdit.minProjectSize} onChange={(e) => setEditField('minProjectSize', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Hourly rate">
+                        <input value={companyEdit.hourlyRate} onChange={(e) => setEditField('hourlyRate', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="LinkedIn">
+                        <input value={companyEdit.linkedin} onChange={(e) => setEditField('linkedin', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="GitHub">
+                        <input value={companyEdit.github} onChange={(e) => setEditField('github', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="X">
+                        <input value={companyEdit.twitter} onChange={(e) => setEditField('twitter', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Facebook">
+                        <input value={companyEdit.facebook} onChange={(e) => setEditField('facebook', e.target.value)} className={InputCls} />
+                      </DetailField>
+                      <DetailField label="Instagram">
+                        <input value={companyEdit.instagram} onChange={(e) => setEditField('instagram', e.target.value)} className={InputCls} />
+                      </DetailField>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button type="submit" disabled={companySaving} className="px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40">
+                        {companySaving ? 'Saving…' : 'Save changes'}
+                      </button>
+                      <button type="button" onClick={() => setCompanyEdit(null)} className="px-4 py-2 border border-white/20 text-sand-100 hover:bg-white/5 text-xs font-semibold rounded-lg transition-colors">
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                   <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
-                    <h3 className="font-semibold text-sand-50 mb-3">Identity &amp; Contact</h3>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <h3 className="font-semibold text-sand-50">Identity &amp; Contact</h3>
+                      <button type="button" onClick={() => startCompanyEdit(c)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-rust-400 hover:text-rust-300">
+                        <PenLine className="w-3.5 h-3.5" /> Edit
+                      </button>
+                    </div>
                     <Row label="Tagline" value={c.tagline} />
                     <Row label="Description" value={c.description} />
                     <Row label="Team size" value={c.teamSizeBand} />
@@ -1121,31 +1675,12 @@ export default function AdminDashboardPage() {
                     <Row label="Industries" value={(c.industries || []).join(', ')} />
                     <Row label="Technologies" value={(c.technologies || []).join(', ')} />
                     <Row label="Products" value={(companyDetail.products || []).map((p) => p.name).join(', ')} />
-                    <Row label="Social links" value={Object.entries(c.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')} />
+                    <Row label="Social links" value={Object.entries(c.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => `${k === 'twitter' ? 'X' : k}: ${v}`).join(' · ')} />
                     <Row label="Documents" value={(companyDetail.verifications || []).map((v) => `${v.documentType} (${v.status})`).join(', ')} />
                   </div>
                 </div>
+                )}
 
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={async () => { await updateMembership(c._id, 'member', 'paid'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold rounded-lg transition-colors">Set Member (Paid)</button>
-                  <button onClick={async () => { await updateMembership(c._id, 'lapsed', 'overdue'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">Mark Lapsed</button>
-                  <button onClick={async () => { await updateMembership(c._id, 'non_member', 'na'); openCompanyDetail(c._id); }} className="px-3 py-1.5 bg-cream-100 hover:bg-cream-200 text-purple-900 text-xs font-semibold rounded-lg transition-colors">Non-Member</button>
-                  <button
-                    onClick={async () => {
-                      if (!window.confirm(`Remove ${c.name} and its linked login accounts? This cannot be undone.`)) return;
-                      try {
-                        const result = await apiFetch(`/admin/companies/${c._id}`, { method: 'DELETE' });
-                        setMsg({ type: 'success', text: result.message });
-                        setCompanyDetail(null);
-                        loadTab('memberships');
-                      } catch (err) { setMsg({ type: 'error', text: err.message }); }
-                    }}
-                    className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
-                  >
-                    Remove Company
-                  </button>
-                  <a href={`/company/${c.slug}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 border border-white/20 text-sand-100 hover:bg-white/5 text-xs font-semibold rounded-lg transition-colors">View public profile ↗</a>
-                </div>
               </>
             );
           })()}
@@ -1154,8 +1689,8 @@ export default function AdminDashboardPage() {
 
       {/* TAXONOMY */}
       {tab === 'taxonomy' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-6">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="p-5">
               <form onSubmit={createCategory} className="space-y-3 text-sm">
                 <h2 className="font-semibold text-purple-950">Add Category</h2>
@@ -1184,30 +1719,134 @@ export default function AdminDashboardPage() {
             </Card>
           </div>
 
-          <Card className="p-5">
+          <Card className="p-5 min-w-0">
             <h2 className="font-semibold text-purple-950 mb-3">Active Categories ({taxonomy.categories.length})</h2>
-            <div className="space-y-2 max-h-96 overflow-y-auto text-sm">
-              {taxonomy.categories.map((c) => (
-                <div key={c._id} className="flex justify-between items-center gap-2 border-b border-cream-100 pb-2">
-                  <span className="text-purple-900 min-w-0 truncate">
-                    {c.name} <span className="text-xs text-lavender-600">({c.type})</span>
-                    {c.isRetired && <span className="ml-1.5 text-[10px] font-semibold uppercase text-rose-700">retired</span>}
-                  </span>
-                  <span className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-lavender-600 font-mono hidden sm:inline">/{c.slug}</span>
-                    {!c.isRetired && (
-                      <button
-                        type="button"
-                        onClick={() => retireCategory(c)}
-                        className="px-2 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </span>
+
+            {taxonomyEdit && (
+              <form onSubmit={saveCategoryEdit} className="mb-4 p-3 border border-cream-200 rounded-xl bg-cream-50/60 space-y-2 text-sm">
+                <input
+                  type="text"
+                  required
+                  value={taxonomyEdit.name}
+                  onChange={(e) => setTaxonomyEdit({ ...taxonomyEdit, name: e.target.value })}
+                  placeholder="Category name"
+                  className={InputCls}
+                />
+                <input
+                  type="text"
+                  value={taxonomyEdit.description}
+                  onChange={(e) => setTaxonomyEdit({ ...taxonomyEdit, description: e.target.value })}
+                  placeholder="Description (optional)"
+                  className={InputCls}
+                />
+                <div className="flex gap-2">
+                  <button type="submit" className="bg-purple-700 hover:bg-purple-600 text-white font-semibold px-3.5 py-2 rounded-xl transition-colors">Save changes</button>
+                  <button type="button" onClick={() => setTaxonomyEdit(null)} className="border border-cream-200 text-purple-900 font-semibold px-3.5 py-2 rounded-xl hover:bg-cream-50 transition-colors">Cancel</button>
                 </div>
-              ))}
+              </form>
+            )}
+
+            <div className="overflow-auto max-h-[28rem]">
+              <table className="w-full min-w-[480px] text-sm text-left">
+                <thead className="sticky top-0 z-10 bg-white text-xs uppercase text-lavender-700 border-b border-cream-200">
+                  <tr>
+                    <th className="py-2.5 pr-3 font-semibold">Category</th>
+                    <th className="py-2.5 pr-3 w-24 font-semibold">Type</th>
+                    <th className="py-2.5 pr-3 w-56 font-semibold hidden md:table-cell">Slug</th>
+                    <th className="py-2.5 w-16 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cream-100">
+                  {taxonomy.categories.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-xs text-lavender-700">No active categories.</td>
+                    </tr>
+                  )}
+                  {taxonomy.categories.map((c) => (
+                    <tr key={c._id} className={`transition-colors hover:bg-cream-50 ${c.isFrozen ? 'opacity-60' : ''}`}>
+                      <td className="py-2.5 pr-3">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-semibold text-purple-950 truncate">{c.name}</span>
+                          {c.isFrozen && <span className="shrink-0 px-1.5 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-[10px] font-bold uppercase text-amber-800">frozen</span>}
+                        </div>
+                        {c.description && <div className="text-xs text-lavender-700 truncate max-w-[22rem]">{c.description}</div>}
+                      </td>
+                      <td className="py-2.5 pr-3">
+                        <span className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
+                          c.type === 'service'
+                            ? 'bg-lavender-100 text-lavender-700 border-lavender-200'
+                            : 'bg-cream-50 text-purple-900 border-cream-200'
+                        }`}>
+                          {formatEnum(c.type)}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-3 hidden md:table-cell">
+                        <span className="font-mono text-xs text-lavender-600 whitespace-nowrap">/{c.slug}</span>
+                      </td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${c.name}`}
+                          aria-expanded={taxMenu?.category?._id === c._id}
+                          onClick={(e) => {
+                            if (taxMenu?.category?._id === c._id) {
+                              setTaxMenu(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const width = 176;
+                            setTaxMenu({
+                              category: c,
+                              top: Math.min(rect.bottom + 6, window.innerHeight - 170),
+                              left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
+                            });
+                          }}
+                          className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
+
+            {taxMenu && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setTaxMenu(null)} />
+                <div
+                  className="fixed z-50 w-44 bg-white border border-cream-200 rounded-xl shadow-lg py-1 text-sm"
+                  style={{ top: taxMenu.top, left: taxMenu.left }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTaxonomyEdit({ _id: taxMenu.category._id, name: taxMenu.category.name, description: taxMenu.category.description || '' });
+                      setTaxMenu(null);
+                    }}
+                    className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { const cat = taxMenu.category; setTaxMenu(null); freezeCategory(cat); }}
+                    className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50"
+                  >
+                    {taxMenu.category.isFrozen ? 'Unfreeze' : 'Freeze'}
+                  </button>
+                  <div className="my-1 border-t border-cream-100" />
+                  <button
+                    type="button"
+                    onClick={() => { const cat = taxMenu.category; setTaxMenu(null); retireCategory(cat); }}
+                    className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </>
+            )}
           </Card>
         </div>
       )}
@@ -1253,6 +1892,115 @@ export default function AdminDashboardPage() {
               ))}
             </Card>
           </div>
+        </div>
+      )}
+
+      {/* COMPANY INQUIRIES MONITOR */}
+      {tab === 'inquiries' && (
+        <div className="space-y-6">
+          {!inquiriesData ? (
+            <div className="space-y-3"><div className="skeleton h-24 rounded-2xl" /><div className="skeleton h-48 rounded-2xl" /></div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                {[
+                  { label: 'Total inquiries', value: inquiriesData.total },
+                  ...['new', 'contacted', 'won', 'lost'].map((status) => ({
+                    label: formatEnum(status),
+                    value: inquiriesData.statusBreakdown.find((s) => s._id === status)?.count || 0
+                  }))
+                ].map((stat) => (
+                  <div key={stat.label} className="bg-ink-900 border border-white/10 rounded-2xl p-4">
+                    <div className="text-xs text-ink-200">{stat.label}</div>
+                    <div className="text-2xl font-bold text-sand-50 mt-1 tabular-nums">{stat.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              <section className="bg-ink-900 border border-white/10 rounded-2xl">
+                <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+                  <h2 className="font-semibold text-sand-50">Inquiries by company</h2>
+                  <span className="text-xs text-ink-200/70">{filteredInquiryCompanies.length} of {inquiriesData.byCompany.length}</span>
+                </div>
+                {filteredInquiryCompanies.length === 0 ? (
+                  <div className="px-5 py-8 text-center text-sm text-ink-200/60">No companies match your search.</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-sm text-left">
+                      <thead className="text-xs uppercase text-ink-200/70 border-b border-white/10">
+                        <tr>
+                          <th className="py-2.5 pl-5 pr-4">Company</th>
+                          <th className="py-2.5 pr-4">Inquiries</th>
+                          <th className="py-2.5 pr-4">New</th>
+                          <th className="py-2.5 pr-4">Won</th>
+                          <th className="py-2.5 pr-5">Last received</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/10">
+                        {filteredInquiryCompanies.map((row) => (
+                          <tr
+                            key={row.companyId}
+                            onClick={() => openCompanyDetail(row.companyId)}
+                            className="cursor-pointer transition-colors hover:bg-white/5"
+                          >
+                            <td className="py-3 pl-5 pr-4">
+                              <div className="font-semibold text-sand-50">{row.name}</div>
+                              <div className="text-xs text-ink-200/70">{row.email || '—'}</div>
+                            </td>
+                            <td className="py-3 pr-4 font-semibold text-sand-50 tabular-nums">{row.count}</td>
+                            <td className="py-3 pr-4 text-ink-200 tabular-nums">{row.newCount}</td>
+                            <td className="py-3 pr-4 text-ink-200 tabular-nums">{row.wonCount}</td>
+                            <td className="py-3 pr-5 text-xs text-ink-200/70">
+                              {row.lastAt ? new Date(row.lastAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+
+              <section className="bg-ink-900 border border-white/10 rounded-2xl">
+                <div className="px-5 py-4 border-b border-white/10">
+                  <h2 className="font-semibold text-sand-50">Recent inquiries</h2>
+                </div>
+                <div className="divide-y divide-white/10">
+                  {inquiriesData.inquiries.map((inq) => (
+                    <div key={inq._id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenInquiryId(openInquiryId === inq._id ? null : inq._id)}
+                        className="w-full text-left px-5 py-3.5 hover:bg-white/5 transition-colors"
+                      >
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="font-semibold text-sand-50 text-sm">{inq.subject}</span>
+                          <span className="text-xs text-ink-200/70">{inq.companyId?.name || 'Removed company'} · {inq.buyerName} ({inq.buyerEmail})</span>
+                          <span className={`ml-auto px-2 py-0.5 rounded-full border text-[11px] font-semibold ${INQUIRY_STATUS_CLS[inq.status] || 'border-white/20 text-ink-200'}`}>
+                            {formatEnum(inq.status)}
+                          </span>
+                          <span className="text-xs text-ink-200/60 w-full sm:w-auto sm:ml-2">
+                            {new Date(inq.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </span>
+                        </div>
+                      </button>
+                      {openInquiryId === inq._id && (
+                        <div className="px-5 pb-4 text-sm space-y-2">
+                          <p className="text-ink-200 whitespace-pre-line">{inq.message}</p>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-200/70">
+                            <span>Phone: {inq.buyerPhone}</span>
+                            <span>Country: {inq.buyerCountry}</span>
+                            <span>Preferred contact: {formatEnum(inq.preferredContactMethod)}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {!inquiriesData.inquiries.length && <div className="px-5 py-8 text-center text-sm text-ink-200/60">No inquiries received yet.</div>}
+                </div>
+              </section>
+            </>
+          )}
         </div>
       )}
 
@@ -1440,7 +2188,8 @@ export default function AdminDashboardPage() {
 
           {renderUserTable('Company accounts', usersList.filter((u) => u.companyId || u.role === 'company_user'))}
           {renderUserTable('Buyer accounts', usersList.filter((u) => !u.companyId && u.role === 'buyer'))}
-          {renderUserTable('GSHA staff', usersList.filter((u) => !u.companyId && !['buyer', 'company_user'].includes(u.role)))}
+          {renderUserTable('Job seeker accounts', usersList.filter((u) => !u.companyId && u.role === 'job_seeker'))}
+          {renderUserTable('GSHA staff', usersList.filter((u) => !u.companyId && !['buyer', 'company_user', 'job_seeker'].includes(u.role)))}
         </div>
       )}
 

@@ -10,6 +10,7 @@ import VerificationBadge from '../components/VerificationBadge';
 import Reveal from '../components/Reveal';
 import LandingSearch from '../components/LandingSearch';
 import { GSHA_FAQS } from './FaqPage';
+import { jobTypeLabel, postedAgo } from '../utils/jobs';
 
 const FEATURED_SERVICES = [
   { label: 'Web Development',       slug: 'web-development',        Icon: Globe,       keywords: 'React, Laravel, Next.js' },
@@ -31,6 +32,7 @@ export default function HomePage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [activeHowStep, setActiveHowStep] = useState(0);
+  const [latestJobs, setLatestJobs] = useState([]);
   const carouselRef = useRef(null);
 
   const totalSlides = companies.length > 0 ? Math.min(3, companies.length) + 1 : 0;
@@ -104,6 +106,9 @@ export default function HomePage() {
       })
       .catch(() => {})
       .finally(() => setLoadingCompanies(false));
+    apiFetch('/jobs?limit=3')
+      .then((d) => setLatestJobs(d.jobs || []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -273,6 +278,50 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ─── LATEST JOBS ──────────────────────────── */}
+      {latestJobs.length > 0 && (
+        <Reveal>
+          <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div className="flex items-end justify-between gap-4 mb-5 sm:mb-6">
+              <div>
+                <h2 className="font-display text-xl sm:text-3xl font-medium text-ink-900 tracking-tight">Latest jobs</h2>
+                <p className="text-xs sm:text-sm text-muted-600 mt-1">Free for candidates - GSHA never charges job seekers.</p>
+              </div>
+              <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rust-700 hover:text-rust-800 transition-colors duration-150 shrink-0">
+                All jobs <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {latestJobs.map((job) => {
+                const company = job.companyId || {};
+                return (
+                  <Link
+                    key={job._id}
+                    to={`/jobs/${job._id}`}
+                    className="group bg-white border border-sand-200 hover:border-rust-300 hover:shadow-card rounded-xl p-4 transition-all duration-150 flex flex-col"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-9 h-9 ${company.logoUrl ? 'rounded-full' : 'rounded-lg'} bg-ink-900 text-sand-50 text-[10px] font-bold flex items-center justify-center shrink-0 overflow-hidden`}>
+                        {company.logoUrl ? <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" /> : (company.name || 'C').slice(0, 2).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-muted-700 truncate">{company.name || 'Company'}</div>
+                        <div className="text-[11px] text-muted-600 inline-flex items-center gap-1"><MapPin className="w-3 h-3" strokeWidth={1.5} />{job.location}</div>
+                      </div>
+                    </div>
+                    <div className="mt-3 font-semibold text-sm text-ink-900 group-hover:text-rust-700 transition-colors line-clamp-2 leading-snug">{job.title}</div>
+                    <div className="mt-auto pt-3 flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-sand-50 border border-sand-200 text-[10px] font-semibold text-ink-900">{jobTypeLabel(job.jobType)}</span>
+                      <span className="text-[10px] text-muted-600">{postedAgo(job.createdAt)}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        </Reveal>
+      )}
 
       {/* ─── SERVICE CATEGORIES ───────────────────── */}
       <Reveal>
