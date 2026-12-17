@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import OtpTimer, { useOtpCountdown, OTP_EXPIRY_SECONDS } from '../components/OtpTimer';
+import OtpInput from '../components/OtpInput';
 import { PAGE_CONTAINER } from '../utils/layout';
 
 const COMPANY_DEMO_ACCOUNTS = [
@@ -143,8 +144,7 @@ function FormCard({ title, subtitle, children, maxWidth = 'max-w-md' }) {
 function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLabel, redirectTo }) {
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
-  const [digits, setDigits] = useState(['', '', '', '', '', '']);
-  const inputRefs = useRef([]);
+  const [otp, setOtp] = useState('');
   const [devOtp, setDevOtp] = useState(initialDevOtp || '');
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
@@ -154,8 +154,6 @@ function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLa
     initialExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString()
   );
   const { expired, clock } = useOtpCountdown(expiresAt);
-
-  const otp = digits.join('');
 
   async function verifyCode(code) {
     if (loading || code.length !== 6) return;
@@ -187,45 +185,6 @@ function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLa
     await verifyCode(otp);
   }
 
-  function handleDigitChange(idx, value) {
-    const clean = value.replace(/\D/g, '');
-    if (!clean) {
-      const next = [...digits];
-      next[idx] = '';
-      setDigits(next);
-      return;
-    }
-    if (clean.length > 1) {
-      const pasted = clean.slice(0, 6).split('');
-      const next = ['', '', '', '', '', ''];
-      pasted.forEach((d, i) => { next[i] = d; });
-      setDigits(next);
-      const joined = next.join('');
-      if (joined.length === 6) {
-        verifyCode(joined);
-      } else {
-        inputRefs.current[Math.min(pasted.length, 5)]?.focus();
-      }
-      return;
-    }
-    const next = [...digits];
-    next[idx] = clean;
-    setDigits(next);
-    if (idx < 5) {
-      inputRefs.current[idx + 1]?.focus();
-    }
-    const joined = next.join('');
-    if (joined.length === 6) {
-      verifyCode(joined);
-    }
-  }
-
-  function handleKeyDown(idx, e) {
-    if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-  }
-
   async function handleResend() {
     if (resending || !expired) return;
     setError('');
@@ -239,8 +198,7 @@ function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLa
       setInfo(res.message);
       toast.success(res.message);
       setExpiresAt(res.otpExpiresAt || new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000).toISOString());
-      setDigits(['', '', '', '', '', '']);
-      inputRefs.current[0]?.focus();
+      setOtp('');
       if (res.devOtp) setDevOtp(res.devOtp);
     } catch (err) {
       setError(err.message);
@@ -267,22 +225,12 @@ function OtpVerificationStep({ email, initialDevOtp, initialExpiresAt, accountLa
       <form onSubmit={handleVerify} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-2">6-Digit OTP Code</label>
-          <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
-            {digits.map((d, idx) => (
-              <input
-                key={idx}
-                ref={(el) => { inputRefs.current[idx] = el; }}
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={d}
-                onChange={(e) => handleDigitChange(idx, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(idx, e)}
-                aria-label={`OTP digit ${idx + 1}`}
-                className="w-full h-12 sm:h-14 border border-cream-200 rounded-xl text-center font-mono text-xl font-bold bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
-              />
-            ))}
-          </div>
+          <OtpInput
+            value={otp}
+            onChange={setOtp}
+            onComplete={(code) => verifyCode(code)}
+            disabled={loading}
+          />
           <OtpTimer expiresAt={expiresAt} />
         </div>
 
@@ -450,23 +398,19 @@ function ForgotPasswordFlow({ initialEmail = '', onBack, onSuccess }) {
           )}
           <form onSubmit={verifyOtp} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1.5">Password Reset Code</label>
-              <input
-                type="text"
-                autoComplete="one-time-code"
-                maxLength={128}
-                required
+              <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-2">Password Reset Code</label>
+              <OtpInput
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.trim())}
-                placeholder="Enter the code from your email"
-                className="w-full border border-cream-200 rounded-xl px-4 py-3 text-center font-mono text-base font-bold tracking-wider bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                onChange={setOtp}
+                disabled={loading}
+                ariaLabelPrefix="Reset code digit"
               />
-              <p className="text-[11px] text-lavender-600 mt-1.5">Paste the code exactly as it appears in the email.</p>
+              <p className="text-[11px] text-lavender-600 mt-1.5">Enter the 6-digit code exactly as it appears in the email.</p>
               <OtpTimer expiresAt={expiresAt} />
             </div>
             <button
               type="submit"
-              disabled={loading || expired || otp.length < 4}
+              disabled={loading || expired || otp.length !== 6}
               className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-50"
             >
               {loading ? 'Confirming…' : expired ? 'Code Expired' : 'Confirm Email & Continue'}

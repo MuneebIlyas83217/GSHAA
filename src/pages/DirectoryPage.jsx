@@ -160,7 +160,7 @@ export default function DirectoryPage() {
 
       <div className="space-y-5">
         {/* Search + filters + sort bar */}
-        <div className="bg-white border border-cream-200 rounded-xl p-3 sm:p-3.5 shadow-card">
+        <div className="relative bg-white border border-cream-200 rounded-xl p-3 sm:p-3.5 shadow-card">
           <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 text-lavender-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -174,7 +174,7 @@ export default function DirectoryPage() {
             </div>
 
             {/* Filters dropdown */}
-            <div className="relative shrink-0" ref={filtersRef}>
+            <div className="shrink-0" ref={filtersRef}>
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
@@ -196,14 +196,14 @@ export default function DirectoryPage() {
               </button>
 
               {filtersOpen && (
-                <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[min(92vw,680px)] bg-white border border-cream-200 rounded-2xl shadow-lg p-4 z-50">
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-cream-200 rounded-2xl shadow-lg p-4 z-50">
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="font-semibold text-purple-950 text-sm flex items-center gap-2">
                       <SlidersHorizontal className="w-4 h-4 text-purple-700" strokeWidth={1.5} /> Filters
                     </h2>
                     <button type="button" onClick={clearFilters} className="text-xs text-purple-700 hover:text-purple-600 font-semibold">Reset</button>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto">
                     <SelectField
                       label="Service Line"
                       value={service}

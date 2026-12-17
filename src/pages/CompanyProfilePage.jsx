@@ -371,9 +371,9 @@ export default function CompanyProfilePage() {
               <h2 className="text-base font-semibold text-purple-950 mb-4 flex items-center gap-2">
                 <Package className="w-4 h-4 text-ink-900" /> Software Products
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
                 {(products || []).map(prod => (
-                  <div key={prod._id} className="border border-cream-200 rounded-xl p-4 flex flex-col justify-between">
+                  <div key={prod._id} className="shrink-0 snap-start w-[85%] sm:w-auto border border-cream-200 rounded-xl p-4 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <h3 className="font-bold text-purple-950">{prod.name}</h3>
@@ -418,7 +418,7 @@ export default function CompanyProfilePage() {
           {company.teamMembers?.length > 0 && (
             <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-lg font-semibold text-purple-950 mb-4">Meet the Team</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
                 {company.teamMembers.map((member, idx) => {
                   const name = teamFullName(member);
                   const memberSocials = TEAM_SOCIALS.filter(([key]) => member.socialLinks?.[key]);
@@ -426,7 +426,7 @@ export default function CompanyProfilePage() {
                     <Link
                       key={idx}
                       to={`/company/${company.slug}/team/${memberSlug(member)}`}
-                      className="border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3 hover:border-lavender-400 hover:shadow-card transition-all"
+                      className="shrink-0 snap-start w-[85%] sm:w-auto border border-cream-200 rounded-xl p-4 bg-cream-50/40 flex flex-col gap-3 hover:border-lavender-400 hover:shadow-card transition-all"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
@@ -475,9 +475,9 @@ export default function CompanyProfilePage() {
           {company.portfolio?.length > 0 && (
             <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">
               <h2 className="text-lg font-semibold text-purple-950 mb-4">Portfolio</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 md:grid md:grid-cols-2 md:overflow-visible md:pb-0">
                 {company.portfolio.map((item, idx) => (
-                  <div key={item.id || idx} className="border border-cream-200 rounded-xl p-4 bg-cream-50/40">
+                  <div key={item.id || idx} className="shrink-0 snap-start w-[85%] md:w-auto border border-cream-200 rounded-xl p-4 bg-cream-50/40">
                     <div className="font-semibold text-purple-950">{item.title}</div>
                     {item.client && <div className="text-xs text-lavender-700 mt-0.5">Client: {item.client}</div>}
                     {item.summary && <p className="text-sm text-purple-900 mt-2">{item.summary}</p>}
