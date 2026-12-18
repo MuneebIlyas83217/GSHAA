@@ -507,6 +507,24 @@ html.dark .text-amber-700 {
   color: #042436;
 }
 
+/* Solid action buttons keep light text on their own background in light mode. */
+.admin-console.admin-light button.bg-rust-700,
+.admin-console.admin-light a.bg-rust-700,
+.admin-console.admin-light button.bg-rust-600,
+.admin-console.admin-light button.bg-purple-700,
+.admin-console.admin-light a.bg-purple-700,
+.admin-console.admin-light button.bg-sage-600,
+.admin-console.admin-light button.bg-rose-700,
+.admin-console.admin-light button.bg-lavender-600 {
+  color: #ffffff !important;
+}
+
+/* Rust accent text needs a darker shade on light surfaces. */
+.admin-console.admin-light [class*="text-rust-400"],
+.admin-console.admin-light [class*="text-rust-300"] {
+  color: #a0401d !important;
+}
+
 .admin-light .bg-ink-950 {
   background-color: #fdf9f1 !important;
 }

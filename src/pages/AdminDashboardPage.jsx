@@ -41,6 +41,51 @@ const DetailField = ({ label, full = false, children }) => (
   </label>
 );
 
+// Human-readable labels for the audit log entries.
+const AUDIT_ACTION_LABELS = {
+  PLATFORM_SEEDED: 'Platform seeded',
+  COMPANY_REGISTERED: 'Company registered',
+  COMPANY_DELETED: 'Company deleted',
+  COMPANY_PROFILE_UPDATED: 'Company profile updated',
+  COMPANY_UPDATED_BY_ADMIN: 'Company edited by admin',
+  LISTING_APPROVE: 'Listing approved',
+  LISTING_REJECT: 'Listing rejected',
+  LISTING_MORE_INFO: 'More information requested',
+  LISTING_APPROVE_EDITS: 'Profile edits approved',
+  LISTING_REJECT_EDITS: 'Profile edits rejected',
+  MEMBERSHIP_SYNCED: 'Membership updated',
+  REPORT_DISMISS: 'Report dismissed',
+  REPORT_TAKEDOWN: 'Report takedown enforced',
+  REPORT_RESTORE_APPEAL: 'Appeal upheld, listing restored',
+  REPORT_UPHOLD_APPEAL: 'Appeal rejected',
+  CATEGORY_CREATED: 'Category created',
+  CATEGORY_UPDATED: 'Category updated',
+  CATEGORY_MERGED: 'Categories merged',
+  CATEGORY_RETIRED: 'Category removed',
+  CATEGORY_FROZEN: 'Category frozen',
+  CATEGORY_UNFROZEN: 'Category unfrozen',
+  CONTROLLED_LIST_ADDED: 'List item added',
+  TEAM_MEMBER_ADDED: 'Team member added',
+  TEAM_MEMBER_UPDATED: 'Team member updated',
+  TEAM_MEMBER_REMOVED: 'Team member removed',
+  USER_DELETED: 'User account deleted',
+  JOB_POSTED: 'Job posted',
+  JOB_UPDATED: 'Job updated',
+  JOB_APPROVED: 'Job approved',
+  JOB_REJECTED: 'Job rejected',
+  JOB_CHANGES_REQUESTED: 'Job changes requested',
+  JOB_CLOSED: 'Job closed',
+  JOB_RENEWED: 'Job renewed',
+  JOB_REPORTED: 'Job reported',
+  JOB_APPLICATION_UPDATED: 'Applicant status updated',
+  JOB_SEEKER_SUSPENDED: 'Job seeker suspended',
+  JOB_SEEKER_REINSTATED: 'Job seeker reinstated',
+  VERIFICATION_APPROVED: 'Verification approved',
+  VERIFICATION_REJECTED: 'Verification rejected'
+};
+
+const auditActionLabel = (action) => AUDIT_ACTION_LABELS[action] || formatEnum(String(action || '').toLowerCase());
+
 const ROLE_TABS = {
   super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'users', 'deletions'],
   moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions'],
@@ -144,6 +189,8 @@ export default function AdminDashboardPage() {
   const [companyDetail, setCompanyDetail] = useState(null);
   const [modMenuId, setModMenuId] = useState(null);
   const [memberMenu, setMemberMenu] = useState(null);
+  const [decisionModal, setDecisionModal] = useState(null);
+  const [decisionReason, setDecisionReason] = useState('');
   const [taxMenu, setTaxMenu] = useState(null);
   const [taxonomyEdit, setTaxonomyEdit] = useState(null);
   const [companyEdit, setCompanyEdit] = useState(null);
@@ -377,19 +424,53 @@ export default function AdminDashboardPage() {
     }
   }, [tab, user?.role]);
 
+  const DECISION_COPY = {
+    reject: { title: 'Reject listing', confirmLabel: 'Reject listing', tone: 'danger' },
+    more_info: { title: 'Request more information', confirmLabel: 'Request info', tone: 'warn' },
+    reject_edits: { title: 'Reject profile edits', confirmLabel: 'Reject edits', tone: 'danger' }
+  };
+
   async function decideListing(id, decision) {
-    let reason = '';
-    if (decision === 'reject' || decision === 'more_info' || decision === 'reject_edits') {
-      reason = window.prompt('Enter reason (required for audit trail):') || '';
-      if (!reason.trim()) return;
+    if (DECISION_COPY[decision]) {
+      setDecisionReason('');
+      setDecisionModal({
+        target: 'listing',
+        id,
+        decision,
+        ...DECISION_COPY[decision],
+        description: 'The reason is emailed to the company and kept in the admin-only moderation history.'
+      });
+      return;
     }
     try {
       await apiFetch(`/admin/listings/${id}/decide`, {
         method: 'POST',
-        body: JSON.stringify({ decision, reason })
+        body: JSON.stringify({ decision, reason: '' })
       });
       setMsg({ type: 'success', text: `Action "${decision}" recorded in audit log.` });
       loadTab('moderation');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  }
+
+  async function submitDecision(e) {
+    e.preventDefault();
+    const reason = decisionReason.trim();
+    if (!reason || !decisionModal) return;
+    const modal = decisionModal;
+    setDecisionModal(null);
+    setDecisionReason('');
+    try {
+      if (modal.target === 'listing') {
+        await apiFetch(`/admin/listings/${modal.id}/decide`, { method: 'POST', body: JSON.stringify({ decision: modal.decision, reason }) });
+        setMsg({ type: 'success', text: `Action "${modal.decision}" recorded in audit log.` });
+        loadTab('moderation');
+      } else {
+        await apiFetch(`/admin/jobs/${modal.id}/decide`, { method: 'POST', body: JSON.stringify({ decision: modal.decision, reason }) });
+        setMsg({ type: 'success', text: `Job ${modal.decision === 'reject' ? 'rejected' : 'returned for changes'}.` });
+        loadTab('jobs');
+      }
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     }
@@ -424,14 +505,22 @@ export default function AdminDashboardPage() {
   }
 
   async function decideJob(id, decision) {
-    let reason = '';
     if (decision !== 'approve') {
-      reason = window.prompt('Enter reason (required for audit trail):') || '';
-      if (!reason.trim()) return;
+      setDecisionReason('');
+      setDecisionModal({
+        target: 'job',
+        id,
+        decision,
+        title: decision === 'reject' ? 'Reject job' : 'Request changes',
+        confirmLabel: decision === 'reject' ? 'Reject job' : 'Request changes',
+        tone: decision === 'reject' ? 'danger' : 'warn',
+        description: 'The reason is emailed to the company and recorded in the audit log.'
+      });
+      return;
     }
     try {
-      await apiFetch(`/admin/jobs/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason }) });
-      setMsg({ type: 'success', text: `Job ${decision === 'approve' ? 'approved and now live' : decision === 'reject' ? 'rejected' : 'returned for changes'}.` });
+      await apiFetch(`/admin/jobs/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, reason: '' }) });
+      setMsg({ type: 'success', text: 'Job approved and now live.' });
       loadTab('jobs');
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
@@ -906,7 +995,7 @@ export default function AdminDashboardPage() {
                 key={stat.label}
                 type="button"
                 onClick={stat.onClick}
-                className="text-left bg-ink-900 border border-white/10 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+                className="text-left bg-white border border-cream-200 rounded-2xl p-5 hover:border-rust-500/60 transition-colors shadow-card"
               >
                 <div className="flex items-center gap-2 text-sm text-ink-200">
                   {stat.dot && <span className="w-2 h-2 rounded-full bg-rust-500 shrink-0" />}
@@ -961,7 +1050,7 @@ export default function AdminDashboardPage() {
               {auditLogs.slice(0, 4).map((log) => (
                 <div key={log._id} className="flex flex-wrap items-start justify-between gap-2 px-5 py-3.5">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-sand-50">{formatEnum(String(log.action || '').toLowerCase())}</div>
+                    <div className="text-sm font-semibold text-sand-50">{auditActionLabel(log.action)}</div>
                     <div className="text-xs text-ink-200/70 truncate">{log.actorEmail}</div>
                   </div>
                   <div className="text-xs text-ink-200/60 whitespace-nowrap shrink-0">
@@ -1322,7 +1411,7 @@ export default function AdminDashboardPage() {
                   <Search className="w-4 h-4 text-lavender-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input type="search" value={jobSeekerSearch} onChange={(e) => setJobSeekerSearch(e.target.value)} placeholder="Name, email, city or skill" className="border border-cream-200 rounded-xl pl-9 pr-3 py-2 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500" />
                 </div>
-                <button type="submit" className="px-3.5 py-2 bg-ink-900 hover:bg-ink-800 text-sand-50 text-xs font-semibold rounded-xl transition-colors">Search</button>
+                <button type="submit" className="px-3.5 py-2 bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold rounded-xl transition-colors">Search</button>
               </form>
             </div>
             {jobSeekers.length === 0 ? (
@@ -1646,7 +1735,7 @@ export default function AdminDashboardPage() {
                       <button type="submit" disabled={companySaving} className="px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40">
                         {companySaving ? 'Saving…' : 'Save changes'}
                       </button>
-                      <button type="button" onClick={() => setCompanyEdit(null)} className="px-4 py-2 border border-white/20 text-sand-100 hover:bg-white/5 text-xs font-semibold rounded-lg transition-colors">
+                      <button type="button" onClick={() => setCompanyEdit(null)} className="px-4 py-2 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">
                         Cancel
                       </button>
                     </div>
@@ -1680,6 +1769,25 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 )}
+                {c.moderationHistory?.length > 0 && (
+                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5">
+                    <h3 className="font-semibold text-sand-50 mb-3">
+                      Moderation history <span className="text-xs font-normal text-ink-200">(admin only)</span>
+                    </h3>
+                    <div className="space-y-2.5">
+                      {[...c.moderationHistory].reverse().map((entry, idx) => (
+                        <div key={idx} className="text-xs border-l-2 border-rust-500/60 pl-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-sand-50">{formatEnum(entry.action)}</span>
+                            {entry.createdAt && <span className="text-ink-200/60">{new Date(entry.createdAt).toLocaleString()}</span>}
+                            {entry.actorEmail && <span className="text-ink-200/60">by {entry.actorEmail}</span>}
+                          </div>
+                          {entry.reason && <p className="text-ink-200 mt-0.5 break-words">{entry.reason}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               </>
             );
@@ -1699,7 +1807,7 @@ export default function AdminDashboardPage() {
                   <option value="service">Service Line</option>
                   <option value="product">Product Category</option>
                 </select>
-                <button type="submit" className="bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold px-4 py-2 rounded-xl transition-colors">Create Category</button>
+                <button type="submit" className="bg-rust-700 hover:bg-rust-600 text-white font-semibold px-4 py-2 rounded-xl transition-colors">Create Category</button>
               </form>
             </Card>
 
@@ -1741,7 +1849,7 @@ export default function AdminDashboardPage() {
                 />
                 <div className="flex gap-2">
                   <button type="submit" className="bg-purple-700 hover:bg-purple-600 text-white font-semibold px-3.5 py-2 rounded-xl transition-colors">Save changes</button>
-                  <button type="button" onClick={() => setTaxonomyEdit(null)} className="border border-cream-200 text-purple-900 font-semibold px-3.5 py-2 rounded-xl hover:bg-cream-50 transition-colors">Cancel</button>
+                  <button type="button" onClick={() => setTaxonomyEdit(null)} className="bg-lavender-600 hover:bg-lavender-700 text-white font-semibold px-3.5 py-2 rounded-xl transition-colors">Cancel</button>
                 </div>
               </form>
             )}
@@ -1857,7 +1965,7 @@ export default function AdminDashboardPage() {
           <h2 className="font-semibold text-purple-950">Bulk Import Software Houses (CSV)</h2>
           <p className="text-xs text-lavender-700">Required columns: <code className="font-mono bg-cream-100 px-1.5 py-0.5 rounded">name,email</code>. Optional: <code className="font-mono bg-cream-100 px-1.5 py-0.5 rounded">city,website,teamSizeBand,membershipStatus,tagline</code></p>
           <textarea rows={6} value={csvText} onChange={(e) => setCsvText(e.target.value)} className={`${InputCls} font-mono text-xs`} />
-          <button onClick={runCsvImport} className="bg-ink-900 hover:bg-ink-800 text-sand-50 font-semibold px-5 py-2.5 rounded-xl transition-colors">Validate & Import CSV</button>
+          <button onClick={runCsvImport} className="bg-rust-700 hover:bg-rust-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors">Validate & Import CSV</button>
         </Card>
       )}
 
@@ -2023,7 +2131,7 @@ export default function AdminDashboardPage() {
                 <tr key={log._id}>
                   <td className="py-2.5 pr-3 whitespace-nowrap text-lavender-700">{new Date(log.createdAt).toLocaleString()}</td>
                   <td className="py-2.5 pr-3 text-purple-900">{log.actorEmail} ({formatEnum(log.actorRole)})</td>
-                  <td className="py-2.5 pr-3 font-semibold text-purple-700">{log.action}</td>
+                  <td className="py-2.5 pr-3 font-semibold text-purple-700">{auditActionLabel(log.action)}</td>
                   <td className="py-2.5 pr-3 text-purple-900">{log.targetType}</td>
                   <td className="py-2.5 text-lavender-800">{log.reason}</td>
                 </tr>
@@ -2246,6 +2354,53 @@ export default function AdminDashboardPage() {
         </Card>
       )}
             </div>
+
+            {decisionModal && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-ink-950/70 backdrop-blur-sm" onClick={() => setDecisionModal(null)} aria-hidden="true" />
+                <form
+                  onSubmit={submitDecision}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="decision-modal-title"
+                  className="relative w-full max-w-md bg-white border border-cream-200 rounded-2xl shadow-xl p-6 space-y-4 text-left"
+                >
+                  <div>
+                    <h2 id="decision-modal-title" className="text-lg font-semibold text-purple-950">{decisionModal.title}</h2>
+                    <p className="text-xs text-lavender-700 mt-1">{decisionModal.description}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="decision-reason" className="block text-xs font-semibold text-purple-900 mb-1.5">
+                      Reason <span className="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="decision-reason"
+                      autoFocus
+                      required
+                      rows={4}
+                      maxLength={500}
+                      value={decisionReason}
+                      onChange={(e) => setDecisionReason(e.target.value)}
+                      placeholder="Explain clearly so the company understands what to fix…"
+                      className={InputCls}
+                    />
+                    <div className="text-right text-[11px] text-lavender-600 mt-1 tabular-nums">{decisionReason.length}/500</div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setDecisionModal(null)} className="px-4 py-2 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-sm font-semibold text-white transition-colors">
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!decisionReason.trim()}
+                      className={`px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-40 ${decisionModal.tone === 'danger' ? 'bg-rose-700 hover:bg-rose-800' : 'bg-rust-700 hover:bg-rust-600'}`}
+                    >
+                      {decisionModal.confirmLabel}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </div>
         </div>
       </div>

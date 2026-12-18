@@ -55,12 +55,22 @@ export default function TeamMemberPage() {
   return (
     <div className={`${PAGE_CONTAINER} py-8 animate-fadein`}>
       {/* Breadcrumb */}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-lavender-700 mb-5">
-        <Link to="/directory" className="hover:text-purple-700 transition-colors">Directory</Link>
-        <span>/</span>
-        <Link to={`/company/${company.slug}`} className="hover:text-purple-700 transition-colors">{company.name}</Link>
-        <span>/</span>
-        <span className="text-purple-950 font-medium">{name}</span>
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-lavender-700 min-w-0">
+          <Link to="/directory" className="hover:text-purple-700 transition-colors">Directory</Link>
+          <span>/</span>
+          <Link to={`/company/${company.slug}`} className="hover:text-purple-700 transition-colors">{company.name}</Link>
+          <span>/</span>
+          <span className="text-purple-950 font-medium truncate">{name}</span>
+        </div>
+        <Link
+          to={`/company/${company.slug}`}
+          aria-label={`Back to ${company.name}`}
+          title="Back to company"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-cream-200 bg-white text-purple-900 hover:bg-cream-50 hover:border-lavender-400 transition-colors shrink-0"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+        </Link>
       </div>
 
       {/* Header card */}
@@ -94,15 +104,6 @@ export default function TeamMemberPage() {
                 )}
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5 shrink-0">
-            <Link
-              to={`/company/${company.slug}`}
-              className="btn-press inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap"
-            >
-              <ArrowLeft className="w-4 h-4 shrink-0" /> Back to company
-            </Link>
           </div>
         </div>
       </div>

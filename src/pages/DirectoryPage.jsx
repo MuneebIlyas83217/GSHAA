@@ -136,6 +136,44 @@ export default function DirectoryPage() {
     </div>
   );
 
+  // Compact pill filter used in the mobile row.
+  const PillSelect = ({ label, value, onChange, options }) => (
+    <div className={`relative shrink-0 rounded-full border transition-colors ${value ? 'bg-ink-900 text-sand-50 border-ink-900' : 'bg-white text-purple-900 border-cream-200'}`}>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+        className="appearance-none bg-transparent rounded-full pl-3.5 pr-7 py-2 text-xs font-semibold focus:outline-none max-w-[12rem]"
+      >
+        <option value="">{label}</option>
+        {options.map((o) =>
+          typeof o === 'string'
+            ? <option key={o} value={o}>{o}</option>
+            : <option key={o.value} value={o.value}>{o.label}</option>
+        )}
+      </select>
+      <ChevronDown className="w-3 h-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+    </div>
+  );
+
+  const serviceOptions = (() => {
+    const list = taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }));
+    const qaIdx = list.findIndex(o => o.value === 'qa-software-testing' || /\bqa\b/i.test(o.label));
+    if (qaIdx > -1 && list.length >= 3) {
+      const [qa] = list.splice(qaIdx, 1);
+      list.splice(2, 0, qa);
+    }
+    return list;
+  })();
+  const productOptions = taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }));
+  const teamSizeOptions = ['1-10', '11-50', '51-200', '201-500', '500+'].map(b => ({ value: b, label: `${b} employees` }));
+  const verificationOptions = [
+    { value: 'association_member', label: 'Association Member' },
+    { value: 'business_verified',  label: 'Business Verified' },
+    { value: 'email_verified',     label: 'Email Verified' },
+    { value: 'unverified',         label: 'Unverified' },
+  ];
+
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadein">
       {/* Page header */}
@@ -173,8 +211,8 @@ export default function DirectoryPage() {
               />
             </div>
 
-            {/* Filters dropdown */}
-            <div className="shrink-0" ref={filtersRef}>
+            {/* Filters dropdown (desktop / tablet) */}
+            <div className="hidden sm:block shrink-0" ref={filtersRef}>
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
@@ -208,22 +246,14 @@ export default function DirectoryPage() {
                       label="Service Line"
                       value={service}
                       onChange={setService}
-                      options={(() => {
-                        const list = taxonomy.serviceCategories.filter(c => c.parentId).map(c => ({ value: c.slug, label: c.name }));
-                        const qaIdx = list.findIndex(o => o.value === 'qa-software-testing' || /\bqa\b/i.test(o.label));
-                        if (qaIdx > -1 && list.length >= 3) {
-                          const [qa] = list.splice(qaIdx, 1);
-                          list.splice(2, 0, qa);
-                        }
-                        return list;
-                      })()}
+                      options={serviceOptions}
                       placeholder="All Services"
                     />
                     <SelectField
                       label="Product Category"
                       value={productCategory}
                       onChange={setProductCategory}
-                      options={taxonomy.productCategories.map(c => ({ value: c.name, label: c.name }))}
+                      options={productOptions}
                       placeholder="All Product Categories"
                     />
                     <SelectField
@@ -244,19 +274,14 @@ export default function DirectoryPage() {
                       label="Team Size"
                       value={teamSize}
                       onChange={setTeamSize}
-                      options={['1-10', '11-50', '51-200', '201-500', '500+'].map(b => ({ value: b, label: `${b} employees` }))}
+                      options={teamSizeOptions}
                       placeholder="Any Size"
                     />
                     <SelectField
                       label="Verification Level"
                       value={verificationLevel}
                       onChange={setVerificationLevel}
-                      options={[
-                        { value: 'association_member', label: 'Association Member' },
-                        { value: 'business_verified',  label: 'Business Verified' },
-                        { value: 'email_verified',     label: 'Email Verified' },
-                        { value: 'unverified',         label: 'Unverified' },
-                      ]}
+                      options={verificationOptions}
                       placeholder="Any Level"
                     />
                   </div>
@@ -285,6 +310,16 @@ export default function DirectoryPage() {
                 </button>
               )}
             </div>
+          </div>
+
+          {/* Mobile: filter pills row */}
+          <div className="flex sm:hidden items-center gap-2 overflow-x-auto no-scrollbar mt-2.5 pt-2.5 border-t border-cream-100">
+            <PillSelect label="Service" value={service} onChange={setService} options={serviceOptions} />
+            <PillSelect label="Product" value={productCategory} onChange={setProductCategory} options={productOptions} />
+            <PillSelect label="Industry" value={industry} onChange={setIndustry} options={taxonomy.industries} />
+            <PillSelect label="Technology" value={technology} onChange={setTechnology} options={taxonomy.technologies} />
+            <PillSelect label="Team Size" value={teamSize} onChange={setTeamSize} options={teamSizeOptions} />
+            <PillSelect label="Verification" value={verificationLevel} onChange={setVerificationLevel} options={verificationOptions} />
           </div>
         </div>
 

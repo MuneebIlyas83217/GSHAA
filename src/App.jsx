@@ -54,6 +54,11 @@ function AppLayout() {
   // Admin console and company dashboard are standalone app surfaces: no public header/footer.
   const isBareLayout = pathname.startsWith('/admin') || pathname.startsWith('/dashboard');
 
+  // They also manage their own theme, so the site-wide dark mode must not leak in.
+  useEffect(() => {
+    if (isBareLayout) document.documentElement.classList.remove('dark');
+  }, [pathname, isBareLayout]);
+
   return (
     <div className="min-h-screen flex flex-col">
       {!isBareLayout && <Navbar />}
