@@ -44,15 +44,22 @@ export async function apiFetch(path, options = {}) {
   }
 
   let res;
+  const url = apiUrl(path);
   try {
-    res = await fetch(apiUrl(path), {
+    res = await fetch(url, {
       ...options,
       headers
     });
-  } catch {
-    // Network-level failure (server down, offline, DNS): fetch rejects with a
-    // generic "Failed to fetch"; give the user something actionable instead.
-    throw new Error('Could not reach the GSHA server. Check your connection and try again.');
+  } catch (err) {
+    // Distinguish offline, aborted/timeout, CORS/proxy, and general network errors.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('You appear to be offline. Please check your internet connection and try again.');
+    }
+    if (err?.name === 'AbortError') {
+      throw new Error(`The request to ${path} timed out. The server took too long to respond—please try again.`);
+    }
+    const detail = err?.message ? ` (${err.message})` : '';
+    throw new Error(`Unable to connect to the server at ${url}${detail}. This may be a network, CORS, or server timeout issue.`);
   }
 
   const contentType = res.headers.get('content-type') || '';
@@ -66,7 +73,10 @@ export async function apiFetch(path, options = {}) {
       );
     }
     if (!res.ok) {
-      throw new Error(`Request failed (${res.status})`);
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        throw new Error(`The server returned HTTP ${res.status} (service unavailable or timed out) for ${path}. Please try again in a moment.`);
+      }
+      throw new Error(`Request to ${path} failed with HTTP ${res.status}.`);
     }
     return body;
   }
@@ -74,7 +84,9 @@ export async function apiFetch(path, options = {}) {
   const data = await res.json();
 
   if (!res.ok) {
-    const message = typeof data === 'object' && data?.error ? data.error : `Request failed (${res.status})`;
+    const message = typeof data === 'object' && data?.error
+      ? data.error
+      : `Request to ${path} failed with HTTP ${res.status}.`;
     throw new Error(message);
   }
   return data;

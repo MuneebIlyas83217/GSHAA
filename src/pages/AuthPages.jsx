@@ -774,7 +774,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('buyer')}
-          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-cream-50 text-ink-900 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm looking for one
@@ -782,7 +782,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
         <button
           type="button"
           onClick={() => switchAccountType('company')}
-          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-cream-50 text-ink-900 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-150 ${!isBuyer ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-ink-900 hover:bg-cream-50'
             }`}
         >
           I'm a software house
@@ -815,7 +815,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
             <FormInput label="Buyer Email" type="email" required {...FB('email')} placeholder="you@example.com" />
             <p className="text-[11px] text-lavender-700">We&apos;ll email you a 6-digit code to verify your address. You can enable password login later from your profile.</p>
           
-            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
+            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-60">
               {loading ? 'Creating account…' : 'Create account'}
             </button>
               <label className="flex items-start gap-2 text-xs text-lavender-700 cursor-pointer">
@@ -838,7 +838,7 @@ export function RegisterPage({ defaultType = 'buyer' }) {
           <p className="text-[11px] text-lavender-700 text-left">
             Every member gets an equal listing. No fees for placement, no rankings.
           </p>
-          <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors mt-1 disabled:opacity-60">
+          <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm mt-1 disabled:opacity-60">
             {loading ? 'Creating account…' : 'Create account'}
           </button>
           <label className="flex items-start gap-2.5 text-xs text-lavender-700 cursor-pointer pt-1">

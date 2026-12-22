@@ -82,7 +82,7 @@ export default function RegisterJobSeekerPage() {
                 <Link to="/page/privacy" className="text-purple-700 underline underline-offset-2">Privacy Policy</Link>, including how my profile and CV are shared with companies I apply to.
               </span>
             </label>
-            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-60">
+            <button type="submit" disabled={loading} className="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors text-sm disabled:opacity-60">
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
