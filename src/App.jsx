@@ -10,6 +10,7 @@ import HomePage from './pages/HomePage';
 import DirectoryPage from './pages/DirectoryPage';
 import CompanyProfilePage from './pages/CompanyProfilePage';
 import { LoginPage, RegisterCompanyPage, RegisterBuyerPage, VerifyEmailPage } from './pages/AuthPages';
+import VerifyPhonePage from './pages/VerifyPhonePage';
 import CompanyDashboardPage from './pages/CompanyDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import ContentPageView from './pages/ContentPageView';
@@ -90,6 +91,14 @@ function AppLayout() {
           <Route path="/register-company" element={<RegisterCompanyPage />} />
           <Route path="/register-buyer" element={<RegisterBuyerPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route
+            path="/verify-phone"
+            element={
+              <ProtectedRoute requireCompany>
+                <VerifyPhonePage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/shortlist" element={<ShortlistPage />} />
           <Route
             path="/profile"

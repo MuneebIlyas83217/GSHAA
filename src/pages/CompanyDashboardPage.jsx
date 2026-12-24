@@ -4,13 +4,14 @@ import {
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import VerificationBadge from '../components/VerificationBadge';
 import { PAGE_CONTAINER } from '../utils/layout';
 import { compressImage, isOversizedDataUrl } from '../utils/image';
 import PasswordSettings from '../components/PasswordSettings';
 import LanguageMultiSelect from '../components/LanguageMultiSelect';
+import CompanyVerificationPanel from '../components/CompanyVerificationPanel';
 import {
   JOB_CATEGORIES, JOB_TYPE_OPTIONS, WORK_MODE_OPTIONS, EXPERIENCE_OPTIONS,
   JOB_STATUS_LABELS, JOB_STATUS_CLS, APPLICATION_STATUS_OPTIONS, APPLICATION_STATUS_CLS,
@@ -47,12 +48,14 @@ const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-s
 
 export default function CompanyDashboardPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState('profile');
   const [company, setCompany] = useState(null);
   const [products, setProducts] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [verifications, setVerifications] = useState([]);
   const [reports, setReports] = useState([]);
+  const [verifyStatus, setVerifyStatus] = useState(null);
   const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], technologies: [], industries: [] });
   const [msg, setMsgState] = useState({ type: '', text: '' });
 
@@ -103,6 +106,11 @@ export default function CompanyDashboardPage() {
       setReports(rep.reports || []);
       setTaxonomy(tax);
       setJobs(myJobs.jobs || []);
+      if (prof.company?._id) {
+        apiFetch(`/verification/status/${prof.company._id}`)
+          .then((res) => setVerifyStatus(res.verification || null))
+          .catch(() => {});
+      }
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     }
@@ -535,6 +543,70 @@ export default function CompanyDashboardPage() {
         </Card>
       )}
 
+      {/* Missing Verification Required Banner */}
+      {(() => {
+        const phoneVerified = Boolean(verifyStatus?.phoneVerification?.verified);
+        const locationVerified = verifyStatus?.modules?.location?.status === 'pass';
+        const hasDocs = verifications.length > 0 || verifyStatus?.modules?.registration?.status === 'pass';
+        const missingItems = [];
+        if (!phoneVerified) missingItems.push('Phone number OTP verification (+92)');
+        if (!locationVerified) missingItems.push('Office area & city confirmation');
+        if (!company.website?.trim()) missingItems.push('Company website URL');
+        if (verifyStatus?.aiAnalysis?.missingDetails?.length > 0) {
+          for (const d of verifyStatus.aiAnalysis.missingDetails) {
+            if (!missingItems.includes(d)) missingItems.push(d);
+          }
+        }
+        const goToPhoneOtp = () => {
+          const qs = company.phone ? `?phone=${encodeURIComponent(company.phone)}` : '';
+          navigate(`/verify-phone${qs}`);
+        };
+        if (company.verificationStatus === 'verified' || missingItems.length === 0) return null;
+        return (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-5 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-amber-950">
+                    Missing Verification Information Required
+                  </h3>
+                  <p className="text-xs text-amber-800 mt-0.5">
+                    Complete these items to strengthen your verification score and qualify for automatic listing approval.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {!phoneVerified && (
+                  <button
+                    type="button"
+                    onClick={goToPhoneOtp}
+                    className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rust-700 hover:bg-rust-800 text-white text-xs font-semibold"
+                  >
+                    Verify your phone number
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTab('verification')}
+                  className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100/60 text-amber-950 text-xs font-semibold"
+                >
+                  Open Verification Tab
+                </button>
+              </div>
+            </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-amber-900 pt-1">
+              {missingItems.slice(0, 6).map((item, idx) => (
+                <li key={idx} className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
+
       {/* Pending edits alert */}
       {company.hasPendingEdits && (
         <div className="bg-lavender-100 border border-lavender-300 text-purple-900 rounded-xl p-4 mb-5 flex items-center gap-3 text-sm">
@@ -699,9 +771,38 @@ export default function CompanyDashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               {[['name','Company Name'],['tagline','Tagline'],['website','Website URL'],['phone','Phone'],['whatsapp','WhatsApp (digits + country code)']].map(([key, label]) => (
                 <div key={key}>
-                  <label className="block text-xs font-medium text-lavender-700 mb-1.5">{label}</label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block text-xs font-medium text-lavender-700">{label}</label>
+                    {key === 'phone' && (
+                      verifyStatus?.phoneVerification?.verified ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sage-800 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full">
+                          <CheckCircle2 className="w-3 h-3" /> Verified
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/verify-phone${company.phone ? `?phone=${encodeURIComponent(company.phone)}` : ''}`)}
+                          className="text-[11px] font-semibold text-rust-700 hover:text-rust-800 underline underline-offset-2"
+                        >
+                          Verify your phone number
+                        </button>
+                      )
+                    )}
+                  </div>
                   <input type="text" className={InputCls} value={company[key] || ''}
                     onChange={e => setCompany({ ...company, [key]: e.target.value })} maxLength={key === 'tagline' ? 120 : undefined} />
+                  {key === 'phone' && !verifyStatus?.phoneVerification?.verified && (
+                    <div className="flex items-center justify-between gap-2 mt-1.5">
+                      <span className="text-[11px] text-amber-800">Phone OTP not verified yet.</span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/verify-phone${company.phone ? `?phone=${encodeURIComponent(company.phone)}` : ''}`)}
+                        className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rust-700 hover:bg-rust-800 text-white text-[11px] font-semibold shrink-0"
+                      >
+                        Send OTP
+                      </button>
+                    </div>
+                  )}
                   {key === 'tagline' && (
                     <div className="flex items-center justify-between text-[11px] text-lavender-500 mt-1">
                       <span>Maximum 120 characters</span>
@@ -1771,7 +1872,19 @@ export default function CompanyDashboardPage() {
 
       {/* ── TAB: VERIFICATION ── */}
       {tab === 'verification' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="space-y-6">
+          <CompanyVerificationPanel
+            company={company}
+            onUpdated={(v) => {
+              setVerifyStatus(v || null);
+              setCompany((prev) => (prev ? {
+                ...prev,
+                verificationScore: v?.score ?? prev.verificationScore,
+                verificationStatus: v?.overallStatus || prev.verificationStatus
+              } : prev));
+            }}
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <form noValidate onSubmit={uploadVerification}>
             <Card className="p-6 space-y-4 h-fit">
               <h2 className="font-semibold text-purple-950 flex items-center gap-2 text-sm">
@@ -1829,6 +1942,7 @@ export default function CompanyDashboardPage() {
               )))
             }
           </Card>
+          </div>
         </div>
       )}
 

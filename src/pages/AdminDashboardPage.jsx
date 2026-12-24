@@ -6,6 +6,7 @@ import {
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
+import AdminVerificationPanel from '../components/AdminVerificationPanel';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '' }) => (
@@ -18,6 +19,40 @@ const formatEnum = (val) => {
   return String(val)
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
+const formatLocation = (loc, fallbackCity = '') => {
+  const city = String(loc?.city || fallbackCity || '').trim();
+  const area = String(loc?.area || '').trim();
+  const rawAddress = String(loc?.address || '').trim();
+
+  // Split address segments, dedupe case-insensitively, and remove city so it always appears at the end
+  const seen = new Set();
+  const parts = [];
+  const pushUnique = (val) => {
+    const clean = String(val || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase().replace(/\./g, '');
+    if (seen.has(key)) return;
+    seen.add(key);
+    parts.push(clean);
+  };
+
+  if (rawAddress) {
+    rawAddress.split(',').forEach((seg) => {
+      const s = seg.trim();
+      if (!s) return;
+      if (city && s.toLowerCase() === city.toLowerCase()) return;
+      pushUnique(s);
+    });
+  }
+  if (area && !(city && area.toLowerCase() === city.toLowerCase())) {
+    pushUnique(area);
+  }
+  if (city) {
+    pushUnique(city);
+  }
+  return parts.join(', ') || '—';
 };
 
 const InputCls = 'w-full border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500 focus:border-transparent placeholder-lavender-400';
@@ -340,6 +375,9 @@ export default function AdminDashboardPage() {
   }
 
   function selectTab(id, filter) {
+    setCompanyDetail(null);
+    setModMenuId(null);
+    setMemberMenu(null);
     setTab(id);
     if (id === 'moderation') setModFilter(filter || 'all');
   }
@@ -1139,7 +1177,7 @@ export default function AdminDashboardPage() {
                             <div><strong>Membership:</strong> {formatEnum(c.membershipStatus)}</div>
                             <div className="sm:col-span-2">
                               <strong>Location:</strong>{' '}
-                              {[c.locations?.[0]?.address, c.locations?.[0]?.area, c.city].filter(Boolean).join(', ') || '—'}
+                              {formatLocation(c.locations?.[0], c.city)}
                             </div>
                           </div>
                           {c.tagline && <div><strong>Tagline:</strong> {c.tagline}</div>}
@@ -1215,6 +1253,10 @@ export default function AdminDashboardPage() {
               </div>
             )}
           </Card>
+
+          {(modFilter === 'all' || modFilter === 'verification') && (
+            <AdminVerificationPanel isConflict={isConflict} />
+          )}
 
           <Card className={`p-6 ${modFilter === 'all' || modFilter === 'verification' ? '' : 'hidden'}`}>
             <h2 className="font-semibold text-purple-950 mb-3">Business Verification Queue ({queue.pendingVerifications.length})</h2>
@@ -1620,7 +1662,7 @@ export default function AdminDashboardPage() {
                     <div className="mt-4 space-y-1.5 text-xs text-ink-200 break-words">
                       <div>Email: {c.email || '—'}</div>
                       <div>Phone: {c.phone || '—'}</div>
-                      <div>Location: {[c.locations?.[0]?.address, c.locations?.[0]?.area, c.city].filter(Boolean).join(', ') || '—'}</div>
+                      <div>Location: {formatLocation(c.locations?.[0], c.city)}</div>
                       <div>Website: {c.website || '—'}</div>
                       <div>Joined: {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</div>
                       <div>Owner: {ceoDisplay || '---'}</div>
