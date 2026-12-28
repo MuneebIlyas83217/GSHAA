@@ -575,3 +575,9 @@ html.dark .text-amber-700 {
   display: none;
 }
 
+
+/* Hide built-in Edge/Chromium password reveal eye so custom toggle never shows two icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

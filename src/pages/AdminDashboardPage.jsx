@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
-  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical, Inbox, Briefcase
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical, Inbox, Briefcase, ChevronDown, Settings
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
@@ -122,12 +123,12 @@ const AUDIT_ACTION_LABELS = {
 const auditActionLabel = (action) => AUDIT_ACTION_LABELS[action] || formatEnum(String(action || '').toLowerCase());
 
 const ROLE_TABS = {
-  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'users', 'deletions'],
-  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions'],
-  governance_committee: ['overview', 'moderation', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions'],
-  membership_officer: ['overview', 'memberships', 'import', 'analytics'],
-  content_editor: ['overview', 'content', 'team', 'taxonomy'],
-  auditor: ['overview', 'audit', 'analytics', 'inquiries', 'jobs'],
+  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'users', 'deletions', 'settings'],
+  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions', 'settings'],
+  governance_committee: ['overview', 'moderation', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions', 'settings'],
+  membership_officer: ['overview', 'memberships', 'import', 'analytics', 'settings'],
+  content_editor: ['overview', 'content', 'team', 'taxonomy', 'settings'],
+  auditor: ['overview', 'audit', 'analytics', 'inquiries', 'jobs', 'settings'],
 };
 
 const ALL_TABS = [
@@ -144,6 +145,7 @@ const ALL_TABS = [
   { id: 'team', label: 'Team Members', Icon: UserPlus },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
   { id: 'deletions', label: 'Deletion Requests', Icon: Users },
+  { id: 'settings', label: 'Settings', Icon: Settings },
 ];
 
 // Sidebar structure for the console shell.
@@ -219,7 +221,12 @@ export default function AdminDashboardPage() {
   const [modFilter, setModFilter] = useState('all');
   const [companySearch, setCompanySearch] = useState('');
   const [teamMembers, setTeamMembers] = useState([]);
-  const [teamForm, setTeamForm] = useState({ name: '', role: '', description: '', photoUrl: '' });
+  const [editingTeamId, setEditingTeamId] = useState(null);
+  const EMPTY_TEAM_FORM = {
+    name: '', role: '', company: '', description: '', photoUrl: '',
+    socialLinks: { linkedin: '', facebook: '', twitter: '', github: '', instagram: '', website: '' }
+  };
+  const [teamForm, setTeamForm] = useState(EMPTY_TEAM_FORM);
   const [teamBusy, setTeamBusy] = useState(false);
   const [companyDetail, setCompanyDetail] = useState(null);
   const [modMenuId, setModMenuId] = useState(null);
@@ -238,14 +245,15 @@ export default function AdminDashboardPage() {
 
   async function openCompanyDetail(id) {
     setMemberMenu(null);
-    setCompanyEdit(null);
     setCompanyDetail({ loading: true });
     try {
       const d = await apiFetch(`/admin/companies/${id}`);
       setCompanyDetail(d);
+      if (d?.company) startCompanyEdit(d.company);
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
       setCompanyDetail(null);
+      setCompanyEdit(null);
     }
   }
 
@@ -287,12 +295,86 @@ export default function AdminDashboardPage() {
       github: c.socialLinks?.github || '',
       twitter: c.socialLinks?.twitter || '',
       facebook: c.socialLinks?.facebook || '',
-      instagram: c.socialLinks?.instagram || ''
+      instagram: c.socialLinks?.instagram || '',
+      teamMembers: (c.teamMembers || []).map((m) => ({
+        firstName: m.firstName || '',
+        lastName: m.lastName || '',
+        role: m.role || '',
+        favoriteProject: m.favoriteProject || '',
+        photoUrl: m.photoUrl || '',
+        bio: m.bio || '',
+        longBio: m.longBio || '',
+        tags: Array.isArray(m.tags) ? m.tags : [],
+        featured: Boolean(m.featured),
+        socialLinks: {
+          linkedin: m.socialLinks?.linkedin || '',
+          facebook: m.socialLinks?.facebook || '',
+          twitter: m.socialLinks?.twitter || '',
+          github: m.socialLinks?.github || '',
+          instagram: m.socialLinks?.instagram || '',
+          website: m.socialLinks?.website || ''
+        }
+      }))
     });
   }
 
   function setEditField(field, value) {
     setCompanyEdit((prev) => (prev ? { ...prev, [field]: value } : prev));
+  }
+
+  function updateTeamMember(index, field, value) {
+    setCompanyEdit((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.teamMembers || [])];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, teamMembers: next };
+    });
+  }
+
+  function updateTeamMemberSocial(index, network, value) {
+    setCompanyEdit((prev) => {
+      if (!prev) return prev;
+      const next = [...(prev.teamMembers || [])];
+      next[index] = {
+        ...next[index],
+        socialLinks: { ...(next[index].socialLinks || {}), [network]: value }
+      };
+      return { ...prev, teamMembers: next };
+    });
+  }
+
+  function addCompanyTeamMember() {
+    setCompanyEdit((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        teamMembers: [
+          ...(prev.teamMembers || []),
+          {
+            firstName: '',
+            lastName: '',
+            role: '',
+            favoriteProject: '',
+            photoUrl: '',
+            bio: '',
+            longBio: '',
+            tags: [],
+            featured: false,
+            socialLinks: { linkedin: '', facebook: '', twitter: '', github: '', instagram: '', website: '' }
+          }
+        ]
+      };
+    });
+  }
+
+  function removeCompanyTeamMember(index) {
+    setCompanyEdit((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        teamMembers: (prev.teamMembers || []).filter((_, i) => i !== index)
+      };
+    });
   }
 
   async function saveCompanyEdit(e) {
@@ -328,7 +410,8 @@ export default function AdminDashboardPage() {
             twitter: companyEdit.twitter,
             facebook: companyEdit.facebook,
             instagram: companyEdit.instagram
-          }
+          },
+          teamMembers: companyEdit.teamMembers || []
         })
       });
       setMsg({ type: 'success', text: 'Company details updated.' });
@@ -340,6 +423,10 @@ export default function AdminDashboardPage() {
     }
   }
   const [adminTheme, setAdminTheme] = useState(() => (localStorage.getItem('gsha_admin_theme') === 'light' ? 'light' : 'dark'));
+  const [openNavGroups, setOpenNavGroups] = useState({ Review: true });
+  const toggleNavGroup = (label) => {
+    setOpenNavGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
   const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwdBusy, setPwdBusy] = useState(false);
 
@@ -686,14 +773,46 @@ export default function AdminDashboardPage() {
     }
   }
 
+  function startEditTeamMember(m) {
+    setEditingTeamId(m._id);
+    setTeamForm({
+      name: m.name || '',
+      role: m.role || '',
+      company: m.company || '',
+      description: m.description || '',
+      photoUrl: m.photoUrl || '',
+      socialLinks: {
+        linkedin: m.socialLinks?.linkedin || '',
+        facebook: m.socialLinks?.facebook || '',
+        twitter: m.socialLinks?.twitter || '',
+        github: m.socialLinks?.github || '',
+        instagram: m.socialLinks?.instagram || '',
+        website: m.socialLinks?.website || ''
+      }
+    });
+  }
+
+  function cancelEditTeamMember() {
+    setEditingTeamId(null);
+    setTeamForm(EMPTY_TEAM_FORM);
+  }
+
   async function addTeamMember(e) {
     e.preventDefault();
     setTeamBusy(true);
     try {
-      const res = await apiFetch('/admin/team', { method: 'POST', body: JSON.stringify(teamForm) });
-      setTeamMembers((prev) => [...prev, res.member]);
-      setTeamForm({ name: '', role: '', description: '', photoUrl: '' });
-      setMsg({ type: 'success', text: `${res.member.name} added to the About Us team section.` });
+      if (editingTeamId) {
+        const res = await apiFetch(`/admin/team/${editingTeamId}`, { method: 'PUT', body: JSON.stringify(teamForm) });
+        setTeamMembers((prev) => prev.map((m) => (m._id === editingTeamId ? res.member : m)));
+        setEditingTeamId(null);
+        setTeamForm(EMPTY_TEAM_FORM);
+        setMsg({ type: 'success', text: `${res.member.name} updated.` });
+      } else {
+        const res = await apiFetch('/admin/team', { method: 'POST', body: JSON.stringify(teamForm) });
+        setTeamMembers((prev) => [...prev, res.member]);
+        setTeamForm(EMPTY_TEAM_FORM);
+        setMsg({ type: 'success', text: `${res.member.name} added to the About Us team section.` });
+      }
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
     } finally {
@@ -902,49 +1021,91 @@ export default function AdminDashboardPage() {
             </button>
           </div>
 
-          <nav className="flex-1 space-y-5">
-            {navGroups.map((group, gi) => (
-              <div key={`${group.label || 'main'}-${gi}`}>
-                {group.label && (
-                  <div className="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-200/50">{group.label}</div>
-                )}
-                <div className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const active = tab === item.id && (item.id !== 'moderation' || modFilter === (item.filter || 'all'));
-                    const count = item.badge ? queueCounts[item.badge] : 0;
-                    const Icon = item.Icon;
-                    return (
-                      <button
-                        key={`${item.id}-${item.filter || 'main'}`}
-                        type="button"
-                        onClick={() => selectTab(item.id, item.filter)}
-                        aria-current={active ? 'page' : undefined}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
-                          active ? 'bg-white/10 text-sand-50' : 'text-ink-200/80 hover:bg-white/5 hover:text-sand-50'
-                        }`}
-                      >
-                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-rust-400' : 'text-ink-200/60'}`} />
-                        <span className="flex-1 min-w-0 truncate">{item.label}</span>
-                        {count > 0 && (
-                          <span className="admin-count-badge shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rust-700 text-sand-50 text-[11px] font-bold flex items-center justify-center tabular-nums">{count}</span>
+          <nav className="flex-1 space-y-2">
+            {navGroups.map((group, gi) => {
+              const isCollapsible = Boolean(group.label);
+              const hasActiveItem = group.items.some((item) => tab === item.id && (item.id !== 'moderation' || modFilter === (item.filter || 'all')));
+              const isOpen = !isCollapsible || Boolean(openNavGroups[group.label]) || hasActiveItem;
+              const groupCount = group.items.reduce((sum, item) => sum + (item.badge ? (queueCounts[item.badge] || 0) : 0), 0);
+
+              return (
+                <div key={`${group.label || 'main'}-${gi}`}>
+                  {isCollapsible && (
+                    <button
+                      type="button"
+                      onClick={() => toggleNavGroup(group.label)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider text-ink-200/60 hover:text-sand-50 hover:bg-white/5 transition-colors"
+                    >
+                      <span className="truncate">{group.label}</span>
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        {!isOpen && groupCount > 0 && (
+                          <span className="min-w-[1.15rem] h-4 px-1 rounded-full bg-rust-700 text-sand-50 text-[10px] font-bold flex items-center justify-center tabular-nums">
+                            {groupCount}
+                          </span>
                         )}
-                      </button>
-                    );
-                  })}
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                      </span>
+                    </button>
+                  )}
+                  {isOpen && (
+                    <div className={`space-y-0.5 ${isCollapsible ? 'mt-0.5 pl-1' : ''}`}>
+                      {group.items.map((item) => {
+                        const active = tab === item.id && (item.id !== 'moderation' || modFilter === (item.filter || 'all'));
+                        const count = item.badge ? queueCounts[item.badge] : 0;
+                        const Icon = item.Icon;
+                        return (
+                          <button
+                            key={`${item.id}-${item.filter || 'main'}`}
+                            type="button"
+                            onClick={() => selectTab(item.id, item.filter)}
+                            aria-current={active ? 'page' : undefined}
+                            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
+                              active ? 'bg-white/10 text-sand-50' : 'text-ink-200/80 hover:bg-white/5 hover:text-sand-50'
+                            }`}
+                          >
+                            <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-rust-400' : 'text-ink-200/60'}`} />
+                            <span className="flex-1 min-w-0 truncate">{item.label}</span>
+                            {count > 0 && (
+                              <span className="admin-count-badge shrink-0 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rust-700 text-sand-50 text-[11px] font-bold flex items-center justify-center tabular-nums">{count}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </nav>
 
-          <div className="mt-6 pt-4 border-t border-white/10 flex items-center gap-3 px-1">
+          <div className="mt-4 pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => selectTab('settings')}
+              aria-current={tab === 'settings' ? 'page' : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
+                tab === 'settings' ? 'bg-white/10 text-sand-50' : 'text-ink-200/80 hover:bg-white/5 hover:text-sand-50'
+              }`}
+            >
+              <Settings className={`w-4 h-4 shrink-0 ${tab === 'settings' ? 'text-rust-400' : 'text-ink-200/60'}`} />
+              <span>Settings</span>
+            </button>
+          </div>
+
+          <Link
+            to="/profile"
+            className="mt-3 pt-4 border-t border-white/10 flex items-center gap-3 px-2 py-2 -mx-1 rounded-xl hover:bg-white/5 transition-colors"
+            title="Open profile settings"
+          >
             <div className="w-9 h-9 rounded-full bg-rust-700 text-sand-50 font-bold flex items-center justify-center shrink-0">
               {(user?.name || 'G').charAt(0).toUpperCase()}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold truncate">{user?.name}</div>
               <div className="text-xs text-ink-200/60 truncate">{formatEnum(user?.role)}</div>
             </div>
-          </div>
+          </Link>
         </aside>
 
         {/* Main */}
@@ -1014,38 +1175,192 @@ export default function AdminDashboardPage() {
             <div className="admin-tab-content pb-10" data-detail={companyDetail ? 'true' : 'false'}>
 
       {/* OVERVIEW */}
-      {tab === 'overview' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {[
-              { label: 'Pending listings', value: queueCounts.pendingListings, note: queueCounts.pendingListings ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingListings > 0, onClick: () => selectTab('moderation', 'listings') },
-              { label: 'Pending edits', value: queueCounts.pendingEdits, note: queueCounts.pendingEdits ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingEdits > 0, onClick: () => selectTab('moderation', 'edits') },
-              { label: 'Verification queue', value: queueCounts.pendingVerifications, note: queueCounts.pendingVerifications ? 'Waiting for review' : 'All clear', dot: queueCounts.pendingVerifications > 0, onClick: () => selectTab('moderation', 'verification') },
-              { label: 'Open reports', value: queueCounts.reports, note: queueCounts.reports ? 'Needs a decision' : 'All clear', dot: queueCounts.reports > 0, onClick: () => selectTab('moderation', 'reports') },
-              { label: 'Paid members', value: paidMembers, note: `of ${memberships.length} companies`, onClick: () => selectTab('memberships') },
-              { label: 'Companies', value: memberships.length, note: `${emailVerifiedCompanies} email verified`, onClick: () => selectTab('memberships') },
-              { label: 'Pending jobs', value: queue.jobStats?.pendingJobs ?? 0, note: (queue.jobStats?.pendingJobs ?? 0) ? 'Waiting for review' : 'All clear', dot: (queue.jobStats?.pendingJobs ?? 0) > 0, onClick: () => selectTab('jobs') },
-              { label: 'Live jobs', value: queue.jobStats?.liveJobs ?? 0, note: 'Accepting applications', onClick: () => selectTab('jobs') },
-              { label: 'Applications this week', value: queue.jobStats?.applicationsThisWeek ?? 0, note: 'Last 7 days', onClick: () => selectTab('jobs') },
-              { label: 'Job seekers', value: queue.jobStats?.jobSeekers ?? 0, note: 'Registered candidates', onClick: () => selectTab('jobs') }
-            ].map((stat) => (
-              <button
-                key={stat.label}
-                type="button"
-                onClick={stat.onClick}
-                className="text-left bg-white border border-cream-200 rounded-2xl p-5 hover:border-rust-500/60 transition-colors shadow-card"
-              >
-                <div className="flex items-center gap-2 text-sm text-ink-200">
-                  {stat.dot && <span className="w-2 h-2 rounded-full bg-rust-500 shrink-0" />}
-                  <span className="truncate">{stat.label}</span>
-                </div>
-                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">{stat.value}</div>
-                <div className="text-xs text-ink-200/60 mt-1">{stat.note}</div>
-              </button>
-            ))}
-          </div>
+      {tab === 'overview' && (() => {
+        const pendingListingsCount = queueCounts.pendingListings ?? 0;
+        const pendingVerificationsCount = queueCounts.pendingVerifications ?? 0;
+        const pendingEditsCount = queueCounts.pendingEdits ?? 0;
+        const reportsCount = queueCounts.reports ?? 0;
+        const pendingJobsCount = queue.jobStats?.pendingJobs ?? 0;
+        const totalWaiting = pendingListingsCount + pendingVerificationsCount + pendingEditsCount + reportsCount + pendingJobsCount;
 
-          <section className="bg-ink-900 border border-white/10 rounded-2xl">
+        // Real oldest waiting age across pending queues
+        const waitingDates = [
+          ...(queue.pendingListings || []).map((c) => c.createdAt),
+          ...(queue.pendingVerifications || []).map((v) => v.createdAt),
+          ...(queue.reports || []).map((r) => r.createdAt)
+        ]
+          .filter(Boolean)
+          .map((d) => new Date(d).getTime())
+          .filter((t) => Number.isFinite(t));
+        const oldestDays = waitingDates.length
+          ? Math.max(0, Math.floor((Date.now() - Math.min(...waitingDates)) / (1000 * 60 * 60 * 24)))
+          : null;
+
+        // Real moderation decisions in the last 7 days from audit logs
+        const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const reviewedThisWeek = (auditLogs || []).filter((log) => {
+          const ts = new Date(log.createdAt || log.timestamp || 0).getTime();
+          return ts >= weekAgo && /^(LISTING_|VERIFICATION_|REPORT_|JOB_)/.test(String(log.action || ''));
+        }).length;
+
+        const totalCompanies = memberships.length;
+        const verifiedCompanies = memberships.filter((c) =>
+          ['business_verified', 'association_member'].includes(c.verificationLevel) || c.verificationStatus === 'verified'
+        ).length;
+        const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+        const newCompanies30d = memberships.filter((c) => {
+          const ts = new Date(c.createdAt || 0).getTime();
+          return Number.isFinite(ts) && ts >= monthAgo;
+        }).length;
+        const totalInquiries = queue.inquiriesCount ?? analytics?.totalInquiries ?? 0;
+
+        const queueChips = [
+          { label: 'Listings', count: pendingListingsCount, onClick: () => selectTab('moderation', 'listings') },
+          { label: 'Verification', count: pendingVerificationsCount, onClick: () => selectTab('moderation', 'verification') },
+          { label: 'Edits', count: pendingEditsCount, onClick: () => selectTab('moderation', 'edits') },
+          { label: 'Reports', count: reportsCount, onClick: () => selectTab('moderation', 'reports') },
+          { label: 'Jobs', count: pendingJobsCount, onClick: () => selectTab('jobs') }
+        ];
+
+        const firstActiveQueue = () => {
+          if (pendingListingsCount > 0) return selectTab('moderation', 'listings');
+          if (pendingVerificationsCount > 0) return selectTab('moderation', 'verification');
+          if (pendingEditsCount > 0) return selectTab('moderation', 'edits');
+          if (reportsCount > 0) return selectTab('moderation', 'reports');
+          if (pendingJobsCount > 0) return selectTab('jobs');
+          return selectTab('moderation', 'all');
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* Row 1: Needs your review (2 cols) + Oldest waiting + Reviewed this week */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+              <div className="lg:col-span-2 bg-ink-900 border border-white/15 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-ink-200/80">
+                    {totalWaiting > 0 && <span className="w-2 h-2 rounded-full bg-rust-500 shrink-0" />}
+                    <span>Needs your review</span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline gap-2.5 mt-2">
+                    <span className="text-4xl font-bold text-sand-50 tabular-nums leading-none">{totalWaiting}</span>
+                    <span className="text-sm text-ink-200/70">
+                      {totalWaiting === 1 ? 'item waiting across all queues' : 'items waiting across all queues'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {queueChips.map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={chip.onClick}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                          chip.count > 0
+                            ? 'border-rust-500/80 text-sand-50 bg-rust-700/10 hover:bg-rust-700/20'
+                            : 'border-white/15 text-ink-200/70 hover:text-sand-50 hover:border-white/30'
+                        }`}
+                      >
+                        <span>{chip.label}</span>
+                        <span className={`font-semibold tabular-nums ${chip.count > 0 ? 'text-rust-300' : 'text-ink-200/50'}`}>
+                          {chip.count}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={firstActiveQueue}
+                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-rust-700 hover:bg-rust-600 text-white text-sm font-semibold transition-colors shadow-sm"
+                  >
+                    Start reviewing
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-ink-900 border border-white/15 rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="text-sm text-ink-200/80">Oldest waiting</div>
+                  <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">
+                    {oldestDays === null ? 'All clear' : oldestDays === 0 ? 'Today' : `${oldestDays} ${oldestDays === 1 ? 'day' : 'days'}`}
+                  </div>
+                </div>
+                <div className="text-xs text-ink-200/60 mt-4">Aim to decide within 2 working days</div>
+              </div>
+
+              <div className="bg-ink-900 border border-white/15 rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="text-sm text-ink-200/80">Reviewed this week</div>
+                  <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">{reviewedThisWeek}</div>
+                </div>
+                <div className="text-xs text-ink-200/60 mt-4">Moderation decisions in the last 7 days</div>
+              </div>
+            </div>
+
+            {/* Row 2: 4 KPI Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <button
+                type="button"
+                onClick={() => selectTab('memberships')}
+                className="text-left bg-ink-900 border border-white/15 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+              >
+                <div className="text-sm text-ink-200/80">Verified by GSHA</div>
+                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">
+                  {verifiedCompanies} <span className="text-xl font-semibold text-ink-200/60">of {totalCompanies}</span>
+                </div>
+                <div className="text-xs text-ink-200/60 mt-1.5">{emailVerifiedCompanies} have verified email</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => selectTab('memberships')}
+                className="text-left bg-ink-900 border border-white/15 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+              >
+                <div className="text-sm text-ink-200/80">Paid members</div>
+                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">
+                  {paidMembers} <span className="text-xl font-semibold text-ink-200/60">of {totalCompanies}</span>
+                </div>
+                <div className="text-xs text-ink-200/60 mt-1.5">Active GSHA membership</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => selectTab('inquiries')}
+                className="text-left bg-ink-900 border border-white/15 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+              >
+                <div className="text-sm text-ink-200/80">Buyer inquiries</div>
+                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">{totalInquiries}</div>
+                <div className="text-xs text-ink-200/60 mt-1.5">Total directory inquiries</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => selectTab('memberships')}
+                className="text-left bg-ink-900 border border-white/15 rounded-2xl p-5 hover:border-rust-500/60 transition-colors"
+              >
+                <div className="text-sm text-ink-200/80">New companies</div>
+                <div className="text-3xl font-bold text-sand-50 mt-2 tabular-nums">{newCompanies30d}</div>
+                <div className="text-xs text-ink-200/60 mt-1.5">Last 30 days</div>
+              </button>
+            </div>
+
+            {/* Row 3: Compact Jobs Summary Strip */}
+            <button
+              type="button"
+              onClick={() => selectTab('jobs')}
+              className="w-full text-left bg-ink-900 border border-white/15 rounded-2xl px-5 py-3.5 hover:border-rust-500/60 transition-colors flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+            >
+              <span className="text-ink-200/70 font-medium">Jobs</span>
+              <span className="text-sand-50 font-semibold tabular-nums">{queue.jobStats?.liveJobs ?? 0} live</span>
+              <span className="text-sand-50 font-semibold tabular-nums">{queue.jobStats?.applicationsThisWeek ?? 0} applications this week</span>
+              <span className="text-sand-50 font-semibold tabular-nums">
+                {queue.jobStats?.jobSeekers ?? 0} {(queue.jobStats?.jobSeekers ?? 0) === 1 ? 'job seeker' : 'job seekers'}
+              </span>
+            </button>
+
+            <section className="bg-ink-900 border border-white/15 rounded-2xl">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
               <h2 className="font-semibold text-sand-50">Needs attention</h2>
               <button type="button" onClick={() => selectTab('moderation', 'all')} className="text-sm font-medium text-rust-400 hover:text-rust-300 whitespace-nowrap">Open all queues</button>
@@ -1100,111 +1415,101 @@ export default function AdminDashboardPage() {
             </div>
           </section>
         </div>
-      )}
+        );
+      })()}
 
       {/* MODERATION QUEUE */}
       {tab === 'moderation' && (
         <div className="space-y-6">
           <Card className={`p-6 ${modFilter === 'all' || modFilter === 'listings' ? '' : 'hidden'}`}>
-            <h2 className="font-semibold text-purple-950 mb-3">Pending Company Listings ({queue.pendingListings.length})</h2>
+            <h2 className="font-semibold text-purple-950 mb-4">Pending Company Listings ({queue.pendingListings.length})</h2>
             {queue.pendingListings.length === 0 ? (
               <p className="text-xs text-lavender-700">No pending listings.</p>
             ) : (
-              <div className="space-y-3">
-                {queue.pendingListings.map((c) => {
-                  const conflict = isConflict(c._id);
-                  const isOpen = expandedModId === `listing-${c._id}`;
-                  const ceo = (c.teamMembers || []).find((m) => /ceo|chief executive|founder|owner|chair/i.test(m.role || '')) || c.teamMembers?.[0];
-                  const ceoName = ceo ? `${ceo.firstName || ''} ${ceo.lastName || ''}`.trim() : '';
-                  return (
-                    <div
-                      key={c._id}
-                      onClick={() => openCompanyDetail(c._id)}
-                      className="border border-cream-200 rounded-xl p-4 space-y-3 cursor-pointer transition-colors hover:border-rust-500/50 hover:bg-cream-50/40"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-full bg-purple-900 text-cream-50 font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                            {c.logoUrl ? (
-                              <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" />
-                            ) : (
-                              (c.name || 'C').slice(0, 2).toUpperCase()
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-purple-950 break-words">{c.name} {c.city && <span className="text-xs font-normal text-lavender-700">({c.city})</span>}</div>
-                            <div className="text-xs text-lavender-700 break-words">{c.email} {c.website ? `· ${c.website}` : ''}</div>
-                            {ceoName && (
-                              <div className="text-xs text-lavender-700">
-                                CEO: {ceoName}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead>
+                    <tr className="border-b border-cream-200 text-xs font-semibold uppercase tracking-wider text-lavender-700">
+                      <th className="py-3 pr-4">Company Name</th>
+                      <th className="py-3 pr-4">Date</th>
+                      <th className="py-3 pr-4">Status</th>
+                      <th className="py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-cream-100">
+                    {queue.pendingListings.map((c) => {
+                      const conflict = isConflict(c._id);
+                      const createdDate = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—';
+                      const statusCls = c.listingStatus === 'more_info_requested'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : c.listingStatus === 'rejected'
+                          ? 'bg-rose-50 text-rose-800 border-rose-200'
+                          : 'bg-lavender-100 text-purple-900 border-lavender-200';
+                      return (
+                        <tr
+                          key={c._id}
+                          onClick={() => openCompanyDetail(c._id)}
+                          className="cursor-pointer hover:bg-cream-50/60 transition-colors"
+                        >
+                          <td className="py-3 pr-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-full bg-purple-900 text-cream-50 font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                                {c.logoUrl ? (
+                                  <img src={c.logoUrl} alt={c.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  (c.name || 'C').slice(0, 2).toUpperCase()
+                                )}
                               </div>
-                            )}
-                            {conflict && <div className="text-xs text-rose-700 font-semibold mt-1">Conflict of Interest: Your affiliated company</div>}
-                          </div>
-                        </div>
-                        <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            aria-label={`Actions for ${c.name}`}
-                            aria-expanded={modMenuId === `listing-${c._id}`}
-                            onClick={() => setModMenuId(modMenuId === `listing-${c._id}` ? null : `listing-${c._id}`)}
-                            className="p-2 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                          {modMenuId === `listing-${c._id}` && (
-                            <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm">
-                              <button type="button" onClick={() => { setModMenuId(null); window.open(`/company/${c.slug}`, '_blank'); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View company page ↗</button>
-                              <button type="button" onClick={() => { setModMenuId(null); openCompanyDetail(c._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View details</button>
-                              <div className="my-1 border-t border-cream-100" />
-                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'approve'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Approve</button>
-                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'more_info'); }} className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50 disabled:opacity-40">Request info</button>
-                              <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'reject'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Reject</button>
+                              <div className="min-w-0">
+                                <div className="font-semibold text-purple-950 truncate">{c.name}</div>
+                                <div className="text-xs text-lavender-700 truncate">{c.city || '—'}{c.email ? ` · ${c.email}` : ''}</div>
+                                {conflict && <div className="text-[11px] text-rose-700 font-semibold">Conflict of interest</div>}
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
-                      {isOpen && (
-                        <div className="pt-3 border-t border-cream-200 space-y-3 text-xs text-purple-900 bg-cream-50/60 p-3 rounded-lg">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div><strong>Email:</strong> {c.email || '—'}</div>
-                            <div><strong>Phone:</strong> {c.phone || '—'}</div>
-                            <div><strong>WhatsApp:</strong> {c.whatsapp || '—'}</div>
-                            <div><strong>Website:</strong> {c.website || '—'}</div>
-                            <div><strong>Team Size:</strong> {c.teamSizeBand || '—'}</div>
-                            <div><strong>Business Since:</strong> {c.foundingYear || '—'}</div>
-                            <div><strong>Verification:</strong> {formatEnum(c.verificationLevel)}</div>
-                            <div><strong>Membership:</strong> {formatEnum(c.membershipStatus)}</div>
-                            <div className="sm:col-span-2">
-                              <strong>Location:</strong>{' '}
-                              {formatLocation(c.locations?.[0], c.city)}
+                          </td>
+                          <td className="py-3 pr-4 text-xs text-lavender-700 whitespace-nowrap tabular-nums">
+                            {createdDate}
+                          </td>
+                          <td className="py-3 pr-4 whitespace-nowrap">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusCls}`}>
+                              {formatEnum(c.listingStatus || 'pending_review')}
+                            </span>
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                            <div className="relative inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openCompanyDetail(c._id)}
+                                className="px-3 py-1.5 rounded-lg border border-cream-200 text-xs font-semibold text-purple-950 hover:bg-cream-50 transition-colors"
+                              >
+                                View
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${c.name}`}
+                                aria-expanded={modMenuId === `listing-${c._id}`}
+                                onClick={() => setModMenuId(modMenuId === `listing-${c._id}` ? null : `listing-${c._id}`)}
+                                className="p-1.5 rounded-lg border border-cream-200 text-purple-900 hover:bg-cream-50 transition-colors"
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </button>
+                              {modMenuId === `listing-${c._id}` && (
+                                <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-cream-200 rounded-xl shadow-lg py-1 z-30 text-sm text-left">
+                                  <button type="button" onClick={() => { setModMenuId(null); window.open(`/company/${c.slug}`, '_blank'); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View company page ↗</button>
+                                  <button type="button" onClick={() => { setModMenuId(null); openCompanyDetail(c._id); }} className="w-full text-left px-4 py-2 text-purple-950 hover:bg-cream-50">View details</button>
+                                  <div className="my-1 border-t border-cream-100" />
+                                  <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'approve'); }} className="w-full text-left px-4 py-2 text-sage-800 hover:bg-sage-50 disabled:opacity-40">Approve</button>
+                                  <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'more_info'); }} className="w-full text-left px-4 py-2 text-purple-900 hover:bg-cream-50 disabled:opacity-40">Request info</button>
+                                  <button type="button" disabled={conflict} onClick={() => { setModMenuId(null); decideListing(c._id, 'reject'); }} className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40">Reject</button>
+                                </div>
+                              )}
                             </div>
-                          </div>
-                          {c.tagline && <div><strong>Tagline:</strong> {c.tagline}</div>}
-                          {c.description && <div className="whitespace-pre-line"><strong>Description:</strong> {c.description}</div>}
-                          {c.services?.length > 0 && (
-                            <div><strong>Services:</strong> {c.services.map((s) => s.name).join(', ')}</div>
-                          )}
-                          {c.technologies?.length > 0 && (
-                            <div><strong>Technologies:</strong> {c.technologies.join(', ')}</div>
-                          )}
-                          {c.industries?.length > 0 && (
-                            <div><strong>Industries:</strong> {c.industries.join(', ')}</div>
-                          )}
-                          {c.socialLinks && Object.values(c.socialLinks).some(Boolean) && (
-                            <div>
-                              <strong>Social:</strong>{' '}
-                              {Object.entries(c.socialLinks).filter(([, v]) => v).map(([k, v]) => `${k === 'twitter' ? 'X' : k}: ${v}`).join(' · ')}
-                            </div>
-                          )}
-                          {c.portfolio?.length > 0 && <div><strong>Portfolio:</strong> {c.portfolio.length} item(s)</div>}
-                          {c.teamMembers?.length > 0 && <div><strong>Team members:</strong> {c.teamMembers.length}</div>}
-                          {c.ownerUserId && <div><strong>Owner account:</strong> {String(c.ownerUserId)}</div>}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </Card>
@@ -1682,11 +1987,16 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                {companyEdit ? (
+                {companyEdit && (
                   <form onSubmit={saveCompanyEdit} className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-semibold text-sand-50">Edit company details</h3>
-                      <p className="text-xs text-ink-200/70">Saved changes are recorded in the audit log.</p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-semibold text-sand-50">Company details</h3>
+                        <p className="text-xs text-ink-200/70">Edit any field directly below and click Save changes. Saved changes are recorded in the audit log.</p>
+                      </div>
+                      <button type="submit" disabled={companySaving} className="px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40 shrink-0">
+                        {companySaving ? 'Saving…' : 'Save changes'}
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -1773,44 +2083,96 @@ export default function AdminDashboardPage() {
                       </DetailField>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      <button type="submit" disabled={companySaving} className="px-4 py-2 bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40">
+                    {/* Editable Team Members Section */}
+                    <div className="pt-5 border-t border-white/10 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="font-semibold text-sand-50">Team Members ({(companyEdit.teamMembers || []).length})</h4>
+                          <p className="text-xs text-ink-200/70">Add, edit, or remove team member profiles shown under Meet Our Team.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={addCompanyTeamMember}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 text-xs font-semibold text-sand-50 hover:bg-white/10 transition-colors"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" /> Add team member
+                        </button>
+                      </div>
+
+                      {(companyEdit.teamMembers || []).length === 0 ? (
+                        <p className="text-xs text-ink-200/70">No team members yet.</p>
+                      ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                          {(companyEdit.teamMembers || []).map((member, idx) => (
+                            <div key={idx} className="border border-white/10 rounded-xl p-4 bg-white/5 space-y-3 text-xs">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-11 h-11 rounded-full bg-rust-700 text-sand-50 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                                    {member.photoUrl ? (
+                                      <img src={member.photoUrl} alt={member.firstName || 'Member'} className="w-full h-full object-cover object-top" />
+                                    ) : (
+                                      `${(member.firstName || 'T')[0]}${(member.lastName || 'M')[0]}`.toUpperCase()
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="font-semibold text-sand-50 truncate">
+                                      {`${member.firstName || ''} ${member.lastName || ''}`.trim() || `Team Member #${idx + 1}`}
+                                    </div>
+                                    <div className="text-[11px] text-ink-200/70 truncate">{member.role || 'Role not set'}</div>
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => removeCompanyTeamMember(idx)}
+                                  className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 text-[11px] font-semibold shrink-0"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" /> Remove
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <DetailField label="First name">
+                                  <input value={member.firstName} onChange={(e) => updateTeamMember(idx, 'firstName', e.target.value)} className={InputCls} />
+                                </DetailField>
+                                <DetailField label="Last name">
+                                  <input value={member.lastName} onChange={(e) => updateTeamMember(idx, 'lastName', e.target.value)} className={InputCls} />
+                                </DetailField>
+                                <DetailField label="Role / Title">
+                                  <input value={member.role} onChange={(e) => updateTeamMember(idx, 'role', e.target.value)} placeholder="e.g. Co-Founder & CEO" className={InputCls} />
+                                </DetailField>
+                                <DetailField label="Favorite project">
+                                  <input value={member.favoriteProject} onChange={(e) => updateTeamMember(idx, 'favoriteProject', e.target.value)} className={InputCls} />
+                                </DetailField>
+                                <DetailField label="Photo URL" full>
+                                  <input value={member.photoUrl} onChange={(e) => updateTeamMember(idx, 'photoUrl', e.target.value)} placeholder="https://..." className={InputCls} />
+                                </DetailField>
+                                <DetailField label="LinkedIn URL" full>
+                                  <input value={member.socialLinks?.linkedin || ''} onChange={(e) => updateTeamMemberSocial(idx, 'linkedin', e.target.value)} placeholder="https://linkedin.com/in/..." className={InputCls} />
+                                </DetailField>
+                                <DetailField label="Short bio" full>
+                                  <textarea rows={2} value={member.bio} onChange={(e) => updateTeamMember(idx, 'bio', e.target.value)} className={InputCls} />
+                                </DetailField>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                      <button type="submit" disabled={companySaving} className="px-5 py-2.5 bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40">
                         {companySaving ? 'Saving…' : 'Save changes'}
-                      </button>
-                      <button type="button" onClick={() => setCompanyEdit(null)} className="px-4 py-2 bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                        Cancel
                       </button>
                     </div>
                   </form>
-                ) : (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <h3 className="font-semibold text-sand-50">Identity &amp; Contact</h3>
-                      <button type="button" onClick={() => startCompanyEdit(c)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-rust-400 hover:text-rust-300">
-                        <PenLine className="w-3.5 h-3.5" /> Edit
-                      </button>
-                    </div>
-                    <Row label="Tagline" value={c.tagline} />
-                    <Row label="Description" value={c.description} />
-                    <Row label="Team size" value={c.teamSizeBand} />
-                    <Row label="Business since" value={c.foundingYear} />
-                    <Row label="Languages" value={c.languages?.join(', ')} />
-                    <Row label="Min. project" value={c.minProjectSize} />
-                    <Row label="Hourly rate" value={c.hourlyRate} />
-                  </div>
-
-                  <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
-                    <h3 className="font-semibold text-sand-50 mb-3">Services, Products &amp; Socials</h3>
-                    <Row label="Services" value={(c.services || []).map((s) => s.name).join(', ')} />
-                    <Row label="Industries" value={(c.industries || []).join(', ')} />
-                    <Row label="Technologies" value={(c.technologies || []).join(', ')} />
-                    <Row label="Products" value={(companyDetail.products || []).map((p) => p.name).join(', ')} />
-                    <Row label="Social links" value={Object.entries(c.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => `${k === 'twitter' ? 'X' : k}: ${v}`).join(' · ')} />
-                    <Row label="Documents" value={(companyDetail.verifications || []).map((v) => `${v.documentType} (${v.status})`).join(', ')} />
-                  </div>
-                </div>
                 )}
+
+                <div className="bg-ink-900 border border-white/10 rounded-2xl p-5 space-y-2">
+                  <h3 className="font-semibold text-sand-50 mb-3">Services, Products &amp; Documents</h3>
+                  <Row label="Services" value={(c.services || []).map((s) => s.name).join(', ')} />
+                  <Row label="Products" value={(companyDetail.products || []).map((p) => p.name).join(', ')} />
+                  <Row label="Documents" value={(companyDetail.verifications || []).map((v) => `${v.documentType} (${v.status})`).join(', ')} />
+                </div>
                 {c.moderationHistory?.length > 0 && (
                   <div className="bg-ink-900 border border-white/10 rounded-2xl p-5">
                     <h3 className="font-semibold text-sand-50 mb-3">
@@ -2231,7 +2593,9 @@ export default function AdminDashboardPage() {
       {tab === 'team' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="p-6">
-            <h2 className="font-semibold text-purple-950 mb-1">Add team member</h2>
+            <h2 className="font-semibold text-purple-950 mb-1">
+              {editingTeamId ? 'Edit team member' : 'Add team member'}
+            </h2>
             <p className="text-xs text-lavender-700 mb-4">
               Shown in the &quot;Meet our team&quot; section on the About Us page. The section stays hidden until someone is added.
             </p>
@@ -2250,10 +2614,29 @@ export default function AdminDashboardPage() {
               </div>
               <input type="text" required maxLength={80} placeholder="Full name" className={InputCls} value={teamForm.name} onChange={e => setTeamForm({ ...teamForm, name: e.target.value })} />
               <input type="text" maxLength={120} placeholder="Role (e.g. Chairperson)" className={InputCls} value={teamForm.role} onChange={e => setTeamForm({ ...teamForm, role: e.target.value })} />
+              <input type="text" maxLength={120} placeholder="Company (optional)" className={InputCls} value={teamForm.company} onChange={e => setTeamForm({ ...teamForm, company: e.target.value })} />
               <textarea rows={3} maxLength={300} placeholder="Short description" className={InputCls} value={teamForm.description} onChange={e => setTeamForm({ ...teamForm, description: e.target.value })} />
-              <button type="submit" disabled={teamBusy} className="bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
-                {teamBusy ? 'Adding…' : 'Add to team section'}
-              </button>
+              <div className="pt-2 border-t border-cream-200 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-700">Social Accounts (optional)</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input type="text" placeholder="LinkedIn URL" className={InputCls} value={teamForm.socialLinks?.linkedin || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), linkedin: e.target.value } })} />
+                  <input type="text" placeholder="Facebook URL" className={InputCls} value={teamForm.socialLinks?.facebook || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), facebook: e.target.value } })} />
+                  <input type="text" placeholder="X / Twitter URL" className={InputCls} value={teamForm.socialLinks?.twitter || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), twitter: e.target.value } })} />
+                  <input type="text" placeholder="Instagram URL" className={InputCls} value={teamForm.socialLinks?.instagram || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), instagram: e.target.value } })} />
+                  <input type="text" placeholder="GitHub URL" className={InputCls} value={teamForm.socialLinks?.github || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), github: e.target.value } })} />
+                  <input type="text" placeholder="Website URL" className={InputCls} value={teamForm.socialLinks?.website || ''} onChange={e => setTeamForm({ ...teamForm, socialLinks: { ...(teamForm.socialLinks || {}), website: e.target.value } })} />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="submit" disabled={teamBusy} className="bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
+                  {teamBusy ? (editingTeamId ? 'Saving…' : 'Adding…') : (editingTeamId ? 'Save changes' : 'Add to team section')}
+                </button>
+                {editingTeamId && (
+                  <button type="button" onClick={cancelEditTeamMember} className="px-4 py-2 rounded-xl border border-cream-200 hover:bg-cream-50 text-purple-950 text-xs font-semibold transition-colors">
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
           </Card>
 
@@ -2264,21 +2647,102 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="space-y-3">
                 {teamMembers.map((m) => (
-                  <div key={m._id} className="flex items-center gap-3 border border-cream-200 rounded-xl p-3">
+                  <div
+                    key={m._id}
+                    className={`flex items-center gap-3 border rounded-xl p-3 transition-colors ${editingTeamId === m._id ? 'border-rust-500 bg-rust-50/30' : 'border-cream-200 hover:border-lavender-300'}`}
+                  >
                     <div className="w-11 h-11 rounded-full bg-purple-900 text-cream-50 text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden">
-                      {m.photoUrl ? <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" /> : m.name.slice(0, 2).toUpperCase()}
+                      {m.photoUrl ? <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover object-top" /> : m.name.slice(0, 2).toUpperCase()}
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 cursor-pointer" onClick={() => startEditTeamMember(m)}>
                       <div className="font-semibold text-sm text-purple-950 truncate">{m.name}</div>
-                      <div className="text-xs text-lavender-700 truncate">{m.role || 'Team member'}</div>
+                      <div className="text-xs text-lavender-700 truncate">
+                        {[m.role || 'Team member', m.company].filter(Boolean).join(' · ')}
+                      </div>
                     </div>
-                    <button type="button" onClick={() => removeTeamMember(m)} aria-label={`Remove ${m.name}`} className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg shrink-0">
+                    <button type="button" onClick={() => startEditTeamMember(m)} aria-label={`Edit ${m.name}`} title="Edit member" className="p-2 text-purple-800 hover:bg-cream-100 rounded-lg shrink-0">
+                      <PenLine className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => removeTeamMember(m)} aria-label={`Remove ${m.name}`} title="Remove member" className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg shrink-0">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
               </div>
             )}
+          </Card>
+        </div>
+      )}
+
+      {/* SETTINGS */}
+      {tab === 'settings' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950">Appearance</h2>
+            <p className="text-xs text-lavender-700">Switch between Dark and Light mode for the admin console.</p>
+            <button
+              type="button"
+              onClick={toggleAdminTheme}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold transition-colors"
+            >
+              {adminTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {adminTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            </button>
+          </Card>
+
+          <Card className="p-6 space-y-4">
+            <h2 className="font-semibold text-purple-950">Security &amp; MFA</h2>
+            <p className="text-xs text-lavender-700">Signed in as <strong>{user?.email}</strong> ({formatEnum(user?.role)}).</p>
+            {allowedTabIds.includes('users') && (
+              <button
+                type="button"
+                onClick={() => selectTab('users')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-cream-200 hover:bg-cream-50 text-purple-950 text-xs font-semibold transition-colors"
+              >
+                <KeyRound className="w-4 h-4 text-rust-700" /> Open Roles &amp; MFA
+              </button>
+            )}
+          </Card>
+
+          <Card className="p-6 lg:col-span-2 space-y-4">
+            <h2 className="font-semibold text-purple-950">Change Password</h2>
+            <form onSubmit={changePassword} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="password"
+                required
+                placeholder="Current password"
+                className={InputCls}
+                value={pwdForm.currentPassword}
+                onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                placeholder="New password (min 8 chars)"
+                className={InputCls}
+                value={pwdForm.newPassword}
+                onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                placeholder="Confirm new password"
+                className={InputCls}
+                value={pwdForm.confirmPassword}
+                onChange={(e) => setPwdForm({ ...pwdForm, confirmPassword: e.target.value })}
+              />
+              <div className="sm:col-span-3">
+                <button
+                  type="submit"
+                  disabled={pwdBusy}
+                  className="bg-rust-700 hover:bg-rust-600 text-sand-50 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors disabled:opacity-40"
+                >
+                  {pwdBusy ? 'Updating…' : 'Update password'}
+                </button>
+              </div>
+            </form>
           </Card>
         </div>
       )}

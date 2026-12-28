@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, UserPlus, Camera, Star, Pencil, ExternalLink, Plus
+  Building2, Inbox, ShieldCheck, Package, Settings, Upload, Download, AlertTriangle, CheckCircle2, Trash2, Image as ImageIcon, BarChart3, Briefcase, Award, Copy, ChevronRight, ChevronDown, UserPlus, Camera, Star, Pencil, ExternalLink, Plus
 } from 'lucide-react';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
@@ -88,6 +88,10 @@ export default function CompanyDashboardPage() {
   const [jobApplicants, setJobApplicants] = useState(null);
   const [jobBusy, setJobBusy] = useState(false);
   const [applicantNote, setApplicantNote] = useState({});
+  const [openNavGroups, setOpenNavGroups] = useState({ Workspace: true });
+  const toggleNavGroup = (label) => {
+    setOpenNavGroups((prev) => ({ ...prev, [label]: !prev[prev] }));
+  };
 
   async function loadAll() {
     try {
@@ -650,29 +654,163 @@ export default function CompanyDashboardPage() {
         </div>
       </div>
 
-      {/* Sidebar + Content Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="hidden lg:block lg:col-span-3">
-          <Card className="p-2 space-y-1">
-            {tabs.map(({ id, label, Icon }) => {
-              const active = tab === id;
-              return (
+      {/* Top Summary Card Grid (matching Admin Dashboard layout) */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+        <div className="lg:col-span-2 bg-white border border-cream-200 rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-lavender-700">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${company.verificationStatus === 'verified' ? 'bg-sage-600' : 'bg-rust-600'}`} />
+              <span>{company.verificationStatus === 'verified' ? 'Verification complete' : 'Profile & verification progress'}</span>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-2.5 mt-2">
+              <span className="text-3xl font-bold text-purple-950 tabular-nums leading-none">
+                {verifyStatus?.score ?? company.verificationScore ?? 0}%
+              </span>
+              <span className="text-xs text-lavender-700">
+                verification · {profilePercent}% profile complete
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3.5">
+              {[
+                { label: 'Profile', count: `${completedTasks}/${profileTasks.length}`, onClick: () => setTab('profile'), active: completedTasks < profileTasks.length },
+                { label: 'Products', count: products.length, onClick: () => setTab('products'), active: false },
+                { label: 'Inquiries', count: inquiries.length, onClick: () => setTab('inquiries'), active: inquiries.length > 0 },
+                { label: 'Jobs', count: jobs.length, onClick: () => setTab('jobs'), active: false },
+              ].map((chip) => (
                 <button
-                  key={id}
+                  key={chip.label}
                   type="button"
-                  onClick={() => setTab(id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors text-left ${
-                    active
-                      ? 'bg-ink-900 text-sand-50 shadow-sm'
-                      : 'text-purple-950 hover:bg-cream-50'
+                  onClick={chip.onClick}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
+                    chip.active
+                      ? 'border-rust-500/70 bg-rust-50/50 text-purple-950 hover:bg-rust-50'
+                      : 'border-cream-200 bg-cream-50/50 text-lavender-700 hover:border-lavender-300 hover:text-purple-950'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sand-50' : 'text-sage-600'}`} />
-                    <span className="truncate">{label}</span>
-                  </span>
-                  <ChevronRight className={`w-4 h-4 shrink-0 ${active ? 'text-sand-200' : 'text-lavender-400'}`} />
+                  <span>{chip.label}</span>
+                  <span className="font-semibold tabular-nums text-rust-700">{chip.count}</span>
                 </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTab(company.verificationStatus === 'verified' ? 'profile' : 'verification')}
+              className="btn-press inline-flex items-center justify-center px-4 py-2 rounded-xl bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold transition-colors"
+            >
+              {company.verificationStatus === 'verified' ? 'Edit profile' : 'Complete verification'}
+            </button>
+            {company.slug && (
+              <Link
+                to={`/company/${company.slug}`}
+                target="_blank"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-cream-200 hover:bg-cream-50 text-purple-950 text-xs font-semibold transition-colors"
+              >
+                View public page <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setTab('inquiries')}
+          className="text-left bg-white border border-cream-200 rounded-2xl p-5 shadow-card hover:border-rust-500/60 transition-colors flex flex-col justify-between"
+        >
+          <div>
+            <div className="text-xs font-medium text-lavender-700">Buyer inquiries</div>
+            <div className="text-3xl font-bold text-purple-950 mt-2 tabular-nums">{inquiries.length}</div>
+          </div>
+          <div className="text-xs text-lavender-600 mt-4">Direct leads received</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('analytics')}
+          className="text-left bg-white border border-cream-200 rounded-2xl p-5 shadow-card hover:border-rust-500/60 transition-colors flex flex-col justify-between"
+        >
+          <div>
+            <div className="text-xs font-medium text-lavender-700">Listing status</div>
+            <div className="text-xl font-bold text-purple-950 mt-2 capitalize">
+              {String(company.listingStatus || 'pending_review').replace(/_/g, ' ')}
+            </div>
+          </div>
+          <div className="text-xs text-lavender-600 mt-4 tabular-nums">
+            {company.viewsCount ?? 0} profile view{(company.viewsCount ?? 0) === 1 ? '' : 's'}
+          </div>
+        </button>
+      </div>
+
+      {/* Sidebar + Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-6">
+          <Card className="p-3 space-y-2">
+            {[
+              {
+                label: 'Workspace',
+                items: [
+                  { id: 'profile', label: 'Profile Editor', Icon: Building2 },
+                  { id: 'verification', label: 'Verification', Icon: ShieldCheck },
+                  { id: 'inquiries', label: 'Inquiries', Icon: Inbox, count: inquiries.length },
+                  { id: 'jobs', label: 'Jobs', Icon: Briefcase, count: jobs.length },
+                ]
+              },
+              {
+                label: 'Showcase & Insights',
+                items: [
+                  { id: 'products', label: 'Products', Icon: Package, count: products.length },
+                  { id: 'portfolio', label: 'Portfolio', Icon: Briefcase },
+                  { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+                  { id: 'badges', label: 'Badges & Widgets', Icon: Award },
+                ]
+              }
+            ].map((group) => {
+              const hasActive = group.items.some((item) => tab === item.id);
+              const isOpen = Boolean(openNavGroups[group.label]) || hasActive;
+              return (
+                <div key={group.label}>
+                  <button
+                    type="button"
+                    onClick={() => toggleNavGroup(group.label)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider text-lavender-700 hover:bg-cream-50 hover:text-purple-950 transition-colors"
+                  >
+                    <span className="truncate">{group.label}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="space-y-0.5 mt-0.5 pl-1">
+                      {group.items.map(({ id, label, Icon, count }) => {
+                        const active = tab === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setTab(id)}
+                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors text-left ${
+                              active
+                                ? 'bg-ink-900 text-sand-50 shadow-sm'
+                                : 'text-purple-950 hover:bg-cream-50'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sand-50' : 'text-rust-700'}`} />
+                              <span className="truncate">{label}</span>
+                            </span>
+                            {typeof count === 'number' && count > 0 && (
+                              <span className={`min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center tabular-nums ${
+                                active ? 'bg-white/20 text-sand-50' : 'bg-cream-100 text-purple-900'
+                              }`}>
+                                {count}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
 
@@ -683,43 +821,79 @@ export default function CompanyDashboardPage() {
                 { id: 'sec-project-client', label: 'Project & Client', done: Boolean(company.minProjectSize || company.hourlyRate) },
                 { id: 'sec-locations', label: 'Locations', done: Boolean(company.locations?.[0]?.address || company.locations?.[0]?.area || company.city) },
                 { id: 'sec-project-client', label: 'Social Media', done: Boolean(company.socialLinks?.linkedin || company.socialLinks?.facebook) },
-                { id: 'sec-project-client', label: 'Customized URLs & Tracking', done: Boolean(company.utmTracking) },
                 { id: 'sec-services', label: 'Service Lines', done: Boolean(company.services?.length) },
                 { id: 'sec-industries', label: 'Industries', done: Boolean(company.industries?.length) },
-                { id: 'sec-project-client', label: 'Clients', done: Boolean(company.clientTypes?.length) },
-                { id: 'sec-project-client', label: 'Diversity Recognitions', done: Boolean(company.diversityRecognition) },
               ].filter((sec) => sec.done);
-
               if (!doneSections.length) return null;
+              const isOpen = Boolean(openNavGroups.ProfileSections);
               return (
-                <div className="pt-3 mt-2 border-t border-cream-200 px-2 pb-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-600 px-1.5 mb-1.5">
-                    Profile Sections
-                  </div>
-                  <div className="space-y-0.5">
-                    {doneSections.map((sec) => (
-                      <button
-                        key={sec.label}
-                        type="button"
-                        onClick={() => {
-                          setTab('profile');
-                          setTimeout(() => {
-                            document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }, 60);
-                        }}
-                        className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-sage-600" />
-                          <span className="truncate">{sec.label}</span>
-                        </span>
-                        <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
-                      </button>
-                    ))}
-                  </div>
+                <div className="pt-2 border-t border-cream-200">
+                  <button
+                    type="button"
+                    onClick={() => toggleNavGroup('ProfileSections')}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider text-lavender-700 hover:bg-cream-50 hover:text-purple-950 transition-colors"
+                  >
+                    <span className="truncate">Profile Sections</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="space-y-0.5 mt-0.5 pl-1">
+                      {doneSections.map((sec) => (
+                        <button
+                          key={sec.label}
+                          type="button"
+                          onClick={() => {
+                            setTab('profile');
+                            setTimeout(() => {
+                              document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 60);
+                          }}
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-purple-950 hover:bg-cream-50 transition-colors text-left"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-sage-600" />
+                            <span className="truncate">{sec.label}</span>
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-lavender-400" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })()}
+
+            <div className="pt-2 border-t border-cream-200">
+              <button
+                type="button"
+                onClick={() => setTab('settings')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors text-left ${
+                  tab === 'settings' ? 'bg-ink-900 text-sand-50 shadow-sm' : 'text-purple-950 hover:bg-cream-50'
+                }`}
+              >
+                <Settings className={`w-4 h-4 shrink-0 ${tab === 'settings' ? 'text-sand-50' : 'text-rust-700'}`} />
+                <span>Settings</span>
+              </button>
+            </div>
+
+            <Link
+              to="/profile"
+              title="Open account profile"
+              className="flex items-center gap-2.5 px-2.5 py-2.5 mt-1 border-t border-cream-200 rounded-xl hover:bg-cream-50 transition-colors"
+            >
+              <div className="w-8 h-8 rounded-full bg-rust-700 text-white font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                {company.logoUrl ? (
+                  <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+                ) : (
+                  (user?.name || company.name || 'C').charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-purple-950 truncate">{user?.name || company.name}</div>
+                <div className="text-[11px] text-lavender-600 truncate">Account profile</div>
+              </div>
+            </Link>
           </Card>
         </aside>
 

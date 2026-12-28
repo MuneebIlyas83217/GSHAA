@@ -1,8 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ShieldCheck, ArrowRight, CheckCircle2, FileText } from 'lucide-react';
+import { ShieldCheck, ArrowRight, CheckCircle2, FileText, Linkedin, Facebook, Github, Instagram, Globe } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import NotFoundPage from './NotFoundPage';
+import XIcon from '../components/XIcon';
+
+const TEAM_SOCIALS = [
+  ['linkedin', 'LinkedIn', Linkedin],
+  ['facebook', 'Facebook', Facebook],
+  ['twitter', 'X', XIcon],
+  ['github', 'GitHub', Github],
+  ['instagram', 'Instagram', Instagram],
+  ['website', 'Website', Globe]
+];
+
+function safeSocialUrl(raw) {
+  const value = String(raw || '').trim();
+  if (!value) return '';
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+}
 
 function renderInline(text) {
   // Parse **bold** segments into <strong> elements without raw HTML injection
@@ -32,26 +48,93 @@ function TeamSection() {
   if (!members?.length) return null;
 
   return (
-    <section className="mt-10" aria-labelledby="meet-our-team">
-      <h2 id="meet-our-team" className="text-xl sm:text-2xl font-semibold text-ink-900 tracking-tight mb-4">
-        Meet our team
-      </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {members.map((m) => (
-          <div key={m._id} className="bg-white border border-sand-200 rounded-2xl p-5 shadow-card flex flex-col items-center text-center">
-            <div className="w-20 h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-lg flex items-center justify-center shrink-0 overflow-hidden mb-3">
-              {m.photoUrl ? (
-                <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
-              ) : (
-                (m.name || 'TM').slice(0, 2).toUpperCase()
-              )}
-            </div>
-            <div className="font-semibold text-purple-950 break-words">{m.name}</div>
-            {m.role && <div className="text-[11px] font-semibold uppercase tracking-wide text-rust-700 mt-0.5">{m.role}</div>}
-            {m.description && <p className="text-xs text-lavender-700 leading-relaxed mt-2">{m.description}</p>}
-          </div>
-        ))}
+    <section className="mt-12" aria-labelledby="meet-our-team">
+      <div className="text-center mb-8">
+        <h2
+          id="meet-our-team"
+          className="text-xl sm:text-2xl font-bold uppercase tracking-wide text-purple-950"
+        >
+          Meet Our Team
+        </h2>
+        <div className="w-10 h-0.5 bg-rust-600/70 mx-auto mt-2.5 rounded-full" />
       </div>
+
+      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-5 sm:overflow-visible sm:pb-0">
+        {members.map((m) => {
+          const socials = TEAM_SOCIALS.filter(([key]) => m.socialLinks?.[key]);
+          return (
+            <Link
+              key={m._id}
+              to={`/team/${m._id}`}
+              className="group shrink-0 snap-center w-[195px] sm:w-auto flex flex-col items-center pb-1"
+            >
+              <div className="w-full h-60 sm:h-64 rounded-2xl bg-cream-200/70 overflow-hidden flex items-center justify-center">
+                {m.photoUrl ? (
+                  <img
+                    src={m.photoUrl}
+                    alt={m.name}
+                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                ) : (
+                  <span className="text-3xl font-bold text-purple-900/40 select-none">
+                    {(m.name || 'TM').slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="-mt-7 relative z-10 w-[86%] bg-white border border-cream-200/80 rounded-xl shadow-md px-3 py-2.5 text-center group-hover:border-lavender-400 transition-colors">
+                <div className="font-bold uppercase tracking-wide text-purple-950 text-xs truncate">
+                  {m.name}
+                </div>
+                <div className="w-6 h-0.5 bg-rust-500/50 mx-auto my-1 rounded-full" />
+                <div className="text-[11px] italic text-lavender-700 truncate">
+                  {m.role || 'Team Member'}
+                </div>
+                {m.company && (
+                  <div className="text-[10px] font-medium text-rust-700 truncate mt-0.5">
+                    {m.company}
+                  </div>
+                )}
+                {m.description && (
+                  <p className="text-[11px] text-lavender-700/90 leading-snug mt-1.5 line-clamp-2">
+                    {m.description}
+                  </p>
+                )}
+                {socials.length > 0 && (
+                  <div className="flex items-center justify-center gap-1.5 mt-2 pt-2 border-t border-cream-100">
+                    {socials.map(([key, label, Icon]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        title={label}
+                        aria-label={`${m.name} on ${label}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          window.open(safeSocialUrl(m.socialLinks[key]), '_blank', 'noopener,noreferrer');
+                        }}
+                        className="w-6 h-6 rounded-full border border-cream-200 bg-cream-50 hover:bg-rust-700 hover:border-rust-700 hover:text-white text-purple-900 flex items-center justify-center transition-colors"
+                      >
+                        <Icon className="w-3 h-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {members.length > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-5 sm:hidden" aria-hidden="true">
+          {members.map((m, idx) => (
+            <span
+              key={m._id || idx}
+              className={`w-2 h-2 rounded-full border ${idx === 0 ? 'border-purple-950 bg-purple-950/20' : 'border-lavender-400 bg-transparent'}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

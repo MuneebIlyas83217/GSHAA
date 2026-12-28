@@ -20,6 +20,7 @@ import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import TeamMemberPage from './pages/TeamMemberPage';
+import GshaTeamMemberPage from './pages/GshaTeamMemberPage';
 import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import JobSeekerPage from './pages/JobSeekerPage';
@@ -125,6 +126,7 @@ function AppLayout() {
             }
           />
           <Route path="/page/:slug" element={<ContentPageView />} />
+          <Route path="/team/:id" element={<GshaTeamMemberPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="*" element={<NotFoundPage />} />
