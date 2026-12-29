@@ -96,13 +96,22 @@ export default function HomePage() {
     setTilt({ rx: 0, ry: 0, active: false });
   }
 
+  // Fisher–Yates shuffle for equal, unbiased company visibility on the home page
+  function shuffleCompanies(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
   useEffect(() => {
     document.title = 'Gujranwala Software House Association — Verified Software Houses in Gujranwala';
     setLoadingCompanies(true);
-    apiFetch('/companies?limit=12&sort=alphabetical')
+    apiFetch('/companies?limit=50')
       .then((d) => {
-        const sorted = [...(d.companies || [])].sort((a, b) => a.name.localeCompare(b.name));
-        setCompanies(sorted);
+        setCompanies(shuffleCompanies(d.companies || []));
       })
       .catch(() => {})
       .finally(() => setLoadingCompanies(false));
@@ -110,6 +119,15 @@ export default function HomePage() {
       .then((d) => setLatestJobs(d.jobs || []))
       .catch(() => {});
   }, []);
+
+  // Periodically re-shuffle the listed companies every 8 seconds so every member gets equal exposure
+  useEffect(() => {
+    if (companies.length <= 1) return;
+    const rotateTimer = setInterval(() => {
+      setCompanies((prev) => shuffleCompanies(prev));
+    }, 8000);
+    return () => clearInterval(rotateTimer);
+  }, [companies.length]);
 
   useEffect(() => {
     if (companies.length <= 1) return;

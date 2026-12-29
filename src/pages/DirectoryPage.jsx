@@ -41,7 +41,7 @@ export default function DirectoryPage() {
   const [verificationLevel, setVerificationLevel] = useState(searchParams.get('verificationLevel') || '');
   const [sort, setSort]                     = useState(searchParams.get('sort') || 'alphabetical');
   const [page, setPage]                     = useState(1);
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 12;
   const [rotSeed, setRotSeed]               = useState(() => Math.floor(Math.random() * 100) + 1);
 
   const [taxonomy, setTaxonomy] = useState({ serviceCategories: [], productCategories: [], industries: [], technologies: [], locations: [] });

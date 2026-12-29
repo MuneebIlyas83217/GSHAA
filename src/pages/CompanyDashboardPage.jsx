@@ -13,6 +13,13 @@ import PasswordSettings from '../components/PasswordSettings';
 import LanguageMultiSelect from '../components/LanguageMultiSelect';
 import CompanyVerificationPanel from '../components/CompanyVerificationPanel';
 import {
+  SELECTION_LIMITS,
+  SERVICE_GROUPS,
+  INDUSTRY_DOMAINS,
+  TECHNOLOGY_GROUPS,
+  toSlug
+} from '../utils/taxonomyCatalog';
+import {
   JOB_CATEGORIES, JOB_TYPE_OPTIONS, WORK_MODE_OPTIONS, EXPERIENCE_OPTIONS,
   JOB_STATUS_LABELS, JOB_STATUS_CLS, APPLICATION_STATUS_OPTIONS, APPLICATION_STATUS_CLS,
   applicationStatusLabel, jobTypeLabel
@@ -1063,65 +1070,193 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          <Card id="sec-services" className="p-6 scroll-mt-24">
-            <h2 className="font-semibold text-purple-950 mb-1">Services Offered</h2>
-            <p className="text-xs text-lavender-700 mb-4">Select the primary software services your company provides.</p>
-            <div className="flex flex-wrap gap-2">
-              {(taxonomy.serviceCategories || []).filter((c) => !c.isRetired).map((cat) => {
-                const active = company.services?.some((s) => s.slug === cat.slug || s.name === cat.name);
-                return (
-                  <button
-                    type="button"
-                    key={cat._id || cat.slug}
-                    onClick={() => {
-                      const next = active
-                        ? (company.services || []).filter((s) => s.slug !== cat.slug && s.name !== cat.name)
-                        : [...(company.services || []), { categoryId: cat._id, name: cat.name, slug: cat.slug }];
-                      setCompany({ ...company, services: next });
-                    }}
-                    className={`tag border transition-colors ${
-                      active
-                        ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
-                        : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
+          <Card id="sec-services" className="p-6 scroll-mt-24 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-semibold text-purple-950">Services Offered</h2>
+                <p className="text-xs text-lavender-700 mt-0.5">
+                  Select up to {SELECTION_LIMITS.services} services and mark 1 as your <strong>Primary</strong> service.
+                </p>
+              </div>
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border tabular-nums ${
+                (company.services?.length || 0) >= SELECTION_LIMITS.services
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-cream-50 text-purple-950 border-cream-200'
+              }`}>
+                {company.services?.length || 0} / {SELECTION_LIMITS.services} selected
+              </span>
+            </div>
+
+            {(company.services || []).length > 0 && (
+              <div className="p-3.5 rounded-xl bg-cream-50 border border-cream-200 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-lavender-700">
+                  Selected Services (click star to set Primary)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(company.services || []).map((svc, idx) => {
+                    const isPrimary = Boolean(svc.isPrimary) || (idx === 0 && !(company.services || []).some((s) => s.isPrimary));
+                    return (
+                      <div
+                        key={svc.slug || svc.name}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${
+                          isPrimary
+                            ? 'bg-rust-700 text-white border-rust-700'
+                            : 'bg-white text-purple-950 border-cream-200'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          title={isPrimary ? 'Primary service' : 'Set as primary service'}
+                          onClick={() => {
+                            const next = (company.services || []).map((item, i) => ({ ...item, isPrimary: i === idx }));
+                            setCompany({ ...company, services: next });
+                          }}
+                          className="inline-flex items-center gap-1"
+                        >
+                          <Star className={`w-3.5 h-3.5 ${isPrimary ? 'fill-white text-white' : 'text-lavender-400 hover:text-amber-500'}`} />
+                          <span>{svc.name}</span>
+                          {isPrimary && <span className="text-[10px] uppercase tracking-wide opacity-90">· Primary</span>}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              {(taxonomy.serviceGroups || SERVICE_GROUPS).map((group) => (
+                <div key={group.name}>
+                  <div className="text-xs font-semibold text-purple-900 mb-2">{group.name}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((name) => {
+                      const slug = toSlug(name);
+                      const existing = (company.services || []).find((s) => s.slug === slug || s.name === name);
+                      const active = Boolean(existing);
+                      const atLimit = !active && (company.services?.length || 0) >= SELECTION_LIMITS.services;
+                      return (
+                        <button
+                          type="button"
+                          key={name}
+                          disabled={atLimit}
+                          onClick={() => {
+                            if (active) {
+                              let next = (company.services || []).filter((s) => s.slug !== slug && s.name !== name);
+                              if (next.length > 0 && !next.some((s) => s.isPrimary)) {
+                                next = next.map((s, i) => ({ ...s, isPrimary: i === 0 }));
+                              }
+                              setCompany({ ...company, services: next });
+                            } else {
+                              if ((company.services?.length || 0) >= SELECTION_LIMITS.services) {
+                                toast.error(`You can select up to ${SELECTION_LIMITS.services} services.`);
+                                return;
+                              }
+                              const matchedCat = (taxonomy.serviceCategories || []).find((c) => c.slug === slug || c.name === name);
+                              const next = [
+                                ...(company.services || []),
+                                {
+                                  categoryId: matchedCat?._id,
+                                  name,
+                                  slug,
+                                  isPrimary: (company.services?.length || 0) === 0
+                                }
+                              ];
+                              setCompany({ ...company, services: next });
+                            }
+                          }}
+                          className={`tag border transition-colors ${
+                            active
+                              ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
+                              : atLimit
+                                ? 'bg-cream-50 text-lavender-400 border-cream-200 cursor-not-allowed opacity-60'
+                                : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
+                          }`}
+                        >
+                          {name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </Card>
 
-          <Card className="p-6">
-            <h2 className="font-semibold text-purple-950 mb-4">Technologies</h2>
-            <div className="flex flex-wrap gap-2">
-              {taxonomy.technologies.map(tech => {
-                const active = company.technologies?.includes(tech);
-                return (
-                  <button type="button" key={tech} onClick={() => {
-                    const next = active ? company.technologies.filter(t => t !== tech) : [...(company.technologies||[]), tech];
-                    setCompany({ ...company, technologies: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'}`}>
-                    {tech}
-                  </button>
-                );
-              })}
+          <Card className="p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-semibold text-purple-950">Technology Stack</h2>
+                <p className="text-xs text-lavender-700 mt-0.5">
+                  Pick up to {SELECTION_LIMITS.technologies} core technologies and tools.
+                </p>
+              </div>
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border tabular-nums ${
+                (company.technologies?.length || 0) >= SELECTION_LIMITS.technologies
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-cream-50 text-purple-950 border-cream-200'
+              }`}>
+                {company.technologies?.length || 0} / {SELECTION_LIMITS.technologies} selected
+              </span>
             </div>
-            <div className="flex gap-2 mt-4">
+
+            <div className="space-y-4">
+              {(taxonomy.technologyGroups || TECHNOLOGY_GROUPS).map((group) => (
+                <div key={group.name}>
+                  <div className="text-xs font-semibold text-purple-900 mb-2">{group.name}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((tech) => {
+                      const active = company.technologies?.includes(tech);
+                      const atLimit = !active && (company.technologies?.length || 0) >= SELECTION_LIMITS.technologies;
+                      return (
+                        <button
+                          type="button"
+                          key={tech}
+                          disabled={atLimit}
+                          onClick={() => {
+                            if (active) {
+                              setCompany({ ...company, technologies: company.technologies.filter((t) => t !== tech) });
+                            } else {
+                              if ((company.technologies?.length || 0) >= SELECTION_LIMITS.technologies) {
+                                toast.error(`You can select up to ${SELECTION_LIMITS.technologies} core technologies.`);
+                                return;
+                              }
+                              setCompany({ ...company, technologies: [...(company.technologies || []), tech] });
+                            }
+                          }}
+                          className={`tag border transition-colors ${
+                            active
+                              ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
+                              : atLimit
+                                ? 'bg-cream-50 text-lavender-400 border-cream-200 cursor-not-allowed opacity-60'
+                                : 'bg-white text-purple-900 border-cream-200 hover:border-lavender-400'
+                          }`}
+                        >
+                          {tech}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-cream-200">
               <input
                 type="text"
-                placeholder="Add new technology…"
+                placeholder="Add custom technology…"
                 value={customTech}
                 onChange={(e) => setCustomTech(e.target.value)}
                 className={InputCls}
               />
               <Btn
                 variant="ghost"
+                disabled={(company.technologies?.length || 0) >= SELECTION_LIMITS.technologies}
                 onClick={() => {
                   const val = customTech.trim();
                   if (!val) return;
-                  if (!taxonomy.technologies.includes(val)) {
-                    setTaxonomy((prev) => ({ ...prev, technologies: [...prev.technologies, val] }));
+                  if ((company.technologies?.length || 0) >= SELECTION_LIMITS.technologies) {
+                    toast.error(`You can select up to ${SELECTION_LIMITS.technologies} core technologies.`);
+                    return;
                   }
                   if (!company.technologies?.includes(val)) {
                     setCompany({ ...company, technologies: [...(company.technologies || []), val] });
@@ -1134,34 +1269,74 @@ export default function CompanyDashboardPage() {
             </div>
           </Card>
 
-          <Card id="sec-industries" className="p-6 scroll-mt-24">
-            <h2 className="font-semibold text-purple-950 mb-4">Industries Served</h2>
+          <Card id="sec-industries" className="p-6 scroll-mt-24 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-semibold text-purple-950">Industry Domains (Verticals)</h2>
+                <p className="text-xs text-lavender-700 mt-0.5">
+                  Pick up to {SELECTION_LIMITS.industries} primary industry verticals.
+                </p>
+              </div>
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border tabular-nums ${
+                (company.industries?.length || 0) >= SELECTION_LIMITS.industries
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-cream-50 text-purple-950 border-cream-200'
+              }`}>
+                {company.industries?.length || 0} / {SELECTION_LIMITS.industries} selected
+              </span>
+            </div>
+
             <div className="flex flex-wrap gap-2">
-              {taxonomy.industries.map(ind => {
+              {(taxonomy.industries?.length ? taxonomy.industries : INDUSTRY_DOMAINS).map((ind) => {
                 const active = company.industries?.includes(ind);
+                const atLimit = !active && (company.industries?.length || 0) >= SELECTION_LIMITS.industries;
                 return (
-                  <button type="button" key={ind} onClick={() => {
-                    const next = active ? company.industries.filter(i => i !== ind) : [...(company.industries||[]), ind];
-                    setCompany({ ...company, industries: next });
-                  }} className={`tag border transition-colors ${active ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm' : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'}`}>
+                  <button
+                    type="button"
+                    key={ind}
+                    disabled={atLimit}
+                    onClick={() => {
+                      if (active) {
+                        setCompany({ ...company, industries: company.industries.filter((i) => i !== ind) });
+                      } else {
+                        if ((company.industries?.length || 0) >= SELECTION_LIMITS.industries) {
+                          toast.error(`You can select up to ${SELECTION_LIMITS.industries} industry domains.`);
+                          return;
+                        }
+                        setCompany({ ...company, industries: [...(company.industries || []), ind] });
+                      }
+                    }}
+                    className={`tag border transition-colors ${
+                      active
+                        ? 'bg-rust-700 text-sand-50 border-rust-700 shadow-sm'
+                        : atLimit
+                          ? 'bg-cream-50 text-lavender-400 border-cream-200 cursor-not-allowed opacity-60'
+                          : 'bg-white text-ink-900 border-cream-200 hover:border-ink-400'
+                    }`}
+                  >
                     {ind}
                   </button>
                 );
               })}
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-2 pt-2 border-t border-cream-200">
               <input
                 type="text"
-                placeholder="Add new industry…"
+                placeholder="Add custom industry…"
                 value={customIndustry}
                 onChange={(e) => setCustomIndustry(e.target.value)}
                 className={InputCls}
               />
               <Btn
                 variant="ghost"
+                disabled={(company.industries?.length || 0) >= SELECTION_LIMITS.industries}
                 onClick={() => {
                   const val = customIndustry.trim();
                   if (!val) return;
+                  if ((company.industries?.length || 0) >= SELECTION_LIMITS.industries) {
+                    toast.error(`You can select up to ${SELECTION_LIMITS.industries} industry domains.`);
+                    return;
+                  }
                   if (!taxonomy.industries.includes(val)) {
                     setTaxonomy((prev) => ({ ...prev, industries: [...prev.industries, val] }));
                   }
@@ -2200,6 +2375,10 @@ export default function CompanyDashboardPage() {
                 setMsg({ type: 'error', text: 'Project title is required.' });
                 return;
               }
+              if ((company.portfolio?.length || 0) >= SELECTION_LIMITS.portfolio) {
+                setMsg({ type: 'error', text: `You can add up to ${SELECTION_LIMITS.portfolio} portfolio case studies.` });
+                return;
+              }
               const nextPortfolio = [...(company.portfolio || []), { ...newPortfolio, id: Date.now() }];
               const updated = { ...company, portfolio: nextPortfolio };
               setCompany(updated);
@@ -2214,7 +2393,12 @@ export default function CompanyDashboardPage() {
             className="space-y-3"
           >
             <Card className="p-5 space-y-3">
-              <h2 className="font-semibold text-purple-950 text-sm">Add Case Study</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-semibold text-purple-950 text-sm">Add Case Study</h2>
+                <span className="text-[11px] font-semibold text-lavender-700 tabular-nums">
+                  {company.portfolio?.length || 0} / {SELECTION_LIMITS.portfolio}
+                </span>
+              </div>
               <input
                 type="text"
                 placeholder="Project Title *"
@@ -2243,7 +2427,11 @@ export default function CompanyDashboardPage() {
                 value={newPortfolio.summary}
                 onChange={(e) => setNewPortfolio({ ...newPortfolio, summary: e.target.value })}
               />
-              <Btn type="submit" variant="primary" className="w-full">Add Case Study</Btn>
+              <Btn type="submit" variant="primary" disabled={(company.portfolio?.length || 0) >= SELECTION_LIMITS.portfolio} className="w-full">
+                {(company.portfolio?.length || 0) >= SELECTION_LIMITS.portfolio
+                  ? `Limit reached (${SELECTION_LIMITS.portfolio} max)`
+                  : 'Add Case Study'}
+              </Btn>
             </Card>
           </form>
 
