@@ -438,6 +438,8 @@ export default function CompanyProfilePage() {
                           <img
                             src={member.photoUrl}
                             alt={name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                           />
                         ) : (
