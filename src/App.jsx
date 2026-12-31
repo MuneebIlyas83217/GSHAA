@@ -21,6 +21,9 @@ import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import TeamMemberPage from './pages/TeamMemberPage';
 import GshaTeamMemberPage from './pages/GshaTeamMemberPage';
+import CommitteePage from './pages/CommitteePage';
+import CommitteeDetailPage from './pages/CommitteeDetailPage';
+import EventCheckInPage from './pages/EventCheckInPage';
 import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import JobSeekerPage from './pages/JobSeekerPage';
@@ -127,6 +130,11 @@ function AppLayout() {
           />
           <Route path="/page/:slug" element={<ContentPageView />} />
           <Route path="/team/:id" element={<GshaTeamMemberPage />} />
+          <Route path="/announcements" element={<CommitteePage />} />
+          <Route path="/announcements/:id" element={<CommitteeDetailPage />} />
+          <Route path="/committee" element={<CommitteePage />} />
+          <Route path="/committee/:id" element={<CommitteeDetailPage />} />
+          <Route path="/committee/attend/:code" element={<EventCheckInPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="*" element={<NotFoundPage />} />

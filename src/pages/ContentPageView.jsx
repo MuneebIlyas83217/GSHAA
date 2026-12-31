@@ -65,7 +65,7 @@ function TeamSection() {
           return (
             <Link
               key={m._id}
-              to={`/team/${m._id}`}
+              to={`/team/${m.slug || m._id}`}
               className="group shrink-0 snap-center w-[195px] sm:w-auto flex flex-col items-center pb-1"
             >
               <div className="w-full h-60 sm:h-64 rounded-2xl bg-cream-200/70 overflow-hidden flex items-center justify-center">

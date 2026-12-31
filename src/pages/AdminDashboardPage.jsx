@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   Shield, Users, Layers, FileUp, BarChart3, History, FileText, KeyRound, AlertTriangle, CheckCircle2,
-  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical, Inbox, Briefcase, ChevronDown, Settings
+  LayoutGrid, Building2, PenLine, ShieldCheck, Flag, UserMinus, Search, ExternalLink, Sun, Moon, UserPlus, Trash2, MoreVertical, Inbox, Briefcase, ChevronDown, Settings, Megaphone
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiFetch, getToken, apiUrl } from '../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import AdminVerificationPanel from '../components/AdminVerificationPanel';
+import AdminCommitteePanel from '../components/AdminCommitteePanel';
 
 /* ─── Shared styled primitives ─── */
 const Card = ({ children, className = '' }) => (
@@ -123,11 +124,11 @@ const AUDIT_ACTION_LABELS = {
 const auditActionLabel = (action) => AUDIT_ACTION_LABELS[action] || formatEnum(String(action || '').toLowerCase());
 
 const ROLE_TABS = {
-  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'users', 'deletions', 'settings'],
-  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions', 'settings'],
-  governance_committee: ['overview', 'moderation', 'analytics', 'inquiries', 'jobs', 'audit', 'deletions', 'settings'],
+  super_admin: ['overview', 'moderation', 'memberships', 'taxonomy', 'import', 'analytics', 'inquiries', 'jobs', 'audit', 'content', 'team', 'committee', 'users', 'deletions', 'settings'],
+  moderator: ['overview', 'moderation', 'taxonomy', 'analytics', 'inquiries', 'jobs', 'audit', 'committee', 'deletions', 'settings'],
+  governance_committee: ['overview', 'moderation', 'analytics', 'inquiries', 'jobs', 'audit', 'committee', 'deletions', 'settings'],
   membership_officer: ['overview', 'memberships', 'import', 'analytics', 'settings'],
-  content_editor: ['overview', 'content', 'team', 'taxonomy', 'settings'],
+  content_editor: ['overview', 'content', 'team', 'committee', 'taxonomy', 'settings'],
   auditor: ['overview', 'audit', 'analytics', 'inquiries', 'jobs', 'settings'],
 };
 
@@ -143,6 +144,7 @@ const ALL_TABS = [
   { id: 'audit', label: 'Audit Log', Icon: History },
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
   { id: 'team', label: 'Team Members', Icon: UserPlus },
+  { id: 'committee', label: 'Website Committee', Icon: Megaphone },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
   { id: 'deletions', label: 'Deletion Requests', Icon: Users },
   { id: 'settings', label: 'Settings', Icon: Settings },
@@ -169,6 +171,7 @@ const NAV_GROUPS = [
       { id: 'import', label: 'Bulk import', Icon: FileUp },
       { id: 'content', label: 'Legal and policies', Icon: FileText },
       { id: 'team', label: 'Team members', Icon: UserPlus },
+      { id: 'committee', label: 'Website Committee', Icon: Megaphone },
     ],
   },
   {
@@ -2673,6 +2676,9 @@ export default function AdminDashboardPage() {
           </Card>
         </div>
       )}
+
+      {/* WEBSITE COMMITTEE (Announcements, Events & Attendance) */}
+      {tab === 'committee' && <AdminCommitteePanel />}
 
       {/* SETTINGS */}
       {tab === 'settings' && (

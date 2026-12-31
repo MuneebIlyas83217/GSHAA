@@ -448,6 +448,16 @@ export default function Navbar() {
               items={ABOUT_POLICY_LINKS}
             />
             <Link
+              to="/announcements"
+              className={`text-sm font-medium transition-colors duration-150 ${
+                location.pathname.startsWith('/announcements') || location.pathname.startsWith('/committee')
+                  ? 'text-purple-700 font-semibold'
+                  : 'text-lavender-700 hover:text-purple-950'
+              }`}
+            >
+              Announcements
+            </Link>
+            <Link
               to="/contact"
               className={`text-sm font-medium transition-colors duration-150 ${
                 location.pathname === '/contact'
@@ -629,6 +639,13 @@ export default function Navbar() {
               className="block px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
             >
               Jobs
+            </Link>
+
+            <Link
+              to="/announcements"
+              className="block px-3 py-2.5 text-sm font-semibold text-purple-950 hover:bg-cream-100 rounded-lg"
+            >
+              Announcements
             </Link>
 
             <Link
