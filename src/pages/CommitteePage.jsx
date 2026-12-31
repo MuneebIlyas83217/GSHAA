@@ -36,9 +36,6 @@ export default function CommitteePage() {
   return (
     <div className={`${PAGE_CONTAINER} pt-10 pb-16 animate-fadein`}>
       <div className="mb-8">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-rust-700 mb-2">
-          <Megaphone className="w-3.5 h-3.5" /> Website Committee
-        </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-purple-950">Announcements &amp; Events</h1>
         <p className="text-sm text-lavender-700 mt-1.5 max-w-2xl">
           Official updates, PDFs, and upcoming events from GSHA. Click any tile to view full details, download attachments, or apply for an event.

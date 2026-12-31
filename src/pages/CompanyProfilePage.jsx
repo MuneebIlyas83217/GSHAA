@@ -415,70 +415,83 @@ export default function CompanyProfilePage() {
               )}
             </section>
           )}
-          {company.teamMembers?.length > 0 && (
-            <section className="bg-white border border-cream-200 rounded-2xl p-6 sm:p-8 shadow-card">
-              <div className="text-center mb-8">
-                <h2 className="text-xl sm:text-2xl font-bold tracking-wide uppercase text-purple-950">
-                  Meet Our Team
-                </h2>
-                <div className="w-10 h-0.5 bg-rust-600/70 mx-auto mt-2.5 rounded-full" />
-              </div>
+          {company.teamMembers?.length > 0 && (() => {
+            const founder =
+              company.teamMembers.find((m) => /\b(ceo|chief executive|founder|co-founder|owner)\b/i.test(m.role || '')) ||
+              company.teamMembers[0];
+            const name = teamFullName(founder);
+            const memberSocials = TEAM_SOCIALS.filter(([key]) => founder.socialLinks?.[key]);
+            const founderTags = Array.isArray(founder.tags) ? founder.tags.filter(Boolean).slice(0, 5) : [];
+            return (
+              <section className="bg-white border border-cream-200 rounded-2xl p-5 sm:p-6 shadow-card">
+                <h2 className="text-lg font-semibold text-purple-950 mb-4">Our Founder</h2>
+                <Link
+                  to={`/company/${company.slug}/team/${memberSlug(founder)}`}
+                  className="group border border-cream-200 rounded-2xl p-5 bg-cream-50/40 flex flex-col md:flex-row md:items-center gap-5 md:gap-0 hover:border-lavender-400 hover:shadow-card transition-all"
+                >
+                  {/* Left column: Avatar + Identity + Socials */}
+                  <div className="flex items-center gap-4 md:w-[40%] md:shrink-0 md:pr-6 md:border-r md:border-cream-200">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-900 text-cream-50 font-semibold text-lg flex items-center justify-center shrink-0 overflow-hidden ring-4 ring-white shadow-sm">
+                      {founder.photoUrl ? (
+                        <img src={founder.photoUrl} alt={name} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
+                      ) : (
+                        name.slice(0, 2).toUpperCase()
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-purple-950 text-base sm:text-lg leading-tight truncate">{name}</div>
+                      {founder.role && <div className="text-xs text-lavender-700 mt-0.5 truncate">{founder.role}</div>}
+                      {(memberSocials.length > 0 || founder.favoriteProject) && (
+                        <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                          {memberSocials.map(([key, _label, Icon]) => (
+                            <span
+                              key={key}
+                              title={key}
+                              role="link"
+                              tabIndex={0}
+                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.open(founder.socialLinks[key], '_blank', 'noopener,noreferrer'); }}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); window.open(founder.socialLinks[key], '_blank', 'noopener,noreferrer'); } }}
+                              className="w-6 h-6 rounded-md bg-white border border-cream-200 text-rust-700 flex items-center justify-center cursor-pointer hover:bg-rust-700 hover:border-rust-700 hover:text-white transition-colors"
+                            >
+                              <Icon className="w-3.5 h-3.5" />
+                            </span>
+                          ))}
+                          {founder.favoriteProject && (
+                            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cream-100 border border-cream-200 text-purple-900 truncate max-w-[180px]">
+                              {founder.favoriteProject}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-5 sm:overflow-visible sm:pb-0">
-                {company.teamMembers.map((member, idx) => {
-                  const name = teamFullName(member);
-                  return (
-                    <Link
-                      key={idx}
-                      to={`/company/${company.slug}/team/${memberSlug(member)}`}
-                      className="group shrink-0 snap-center w-[195px] sm:w-auto flex flex-col items-center pb-1"
-                    >
-                      <div className="w-full h-60 sm:h-64 rounded-2xl bg-cream-200/70 overflow-hidden flex items-center justify-center">
-                        {member.photoUrl ? (
-                          <img
-                            src={member.photoUrl}
-                            alt={name}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
-                          />
-                        ) : (
-                          <span className="text-3xl font-bold text-purple-900/40 select-none">
-                            {name.slice(0, 2).toUpperCase()}
+                  {/* Right column: Bio + Tags + View Full Profile */}
+                  <div className="flex-1 min-w-0 md:pl-6 flex flex-col gap-3">
+                    {founder.bio && (
+                      <p className="text-sm text-purple-900/90 leading-relaxed line-clamp-3">
+                        {founder.bio}
+                      </p>
+                    )}
+                    {founderTags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {founderTags.map((tag) => (
+                          <span key={tag} className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-cream-200 text-purple-900">
+                            {tag}
                           </span>
-                        )}
+                        ))}
                       </div>
-                      <div className="-mt-7 relative z-10 w-[86%] bg-white border border-cream-200/80 rounded-xl shadow-md px-3 py-2.5 text-center group-hover:border-lavender-400 transition-colors">
-                        <div className="font-bold uppercase tracking-wide text-purple-950 text-xs truncate">
-                          {name}
-                        </div>
-                        <div className="w-6 h-0.5 bg-rust-500/50 mx-auto my-1 rounded-full" />
-                        <div className="text-[11px] italic text-lavender-700 truncate">
-                          {member.role || 'Team Member'}
-                        </div>
-                        {member.bio && (
-                          <p className="text-[11px] text-lavender-700/90 leading-snug mt-1.5 line-clamp-2">
-                            {member.bio}
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {company.teamMembers.length > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-5 sm:hidden" aria-hidden="true">
-                  {company.teamMembers.map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`w-2 h-2 rounded-full border ${idx === 0 ? 'border-purple-950 bg-purple-950/20' : 'border-lavender-400 bg-transparent'}`}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+                    )}
+                    <div className="pt-2.5 border-t border-cream-200 mt-auto">
+                      <span className="text-xs font-semibold text-rust-700 group-hover:underline">
+                        View full profile →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </section>
+            );
+          })()}
 
           {company.portfolio?.length > 0 && (
             <div className="bg-white border border-cream-200 rounded-2xl p-6 shadow-card">

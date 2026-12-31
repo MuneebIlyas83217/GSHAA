@@ -1001,7 +1001,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className={`admin-console ${adminTheme === 'dark' ? 'admin-dark' : 'admin-light'} min-h-screen bg-ink-950 text-sand-50`}>
-      <div className="mx-auto max-w-[1600px] lg:flex">
+      <div className="w-full lg:flex">
         {/* Sidebar */}
         <aside className="hidden lg:flex lg:flex-col lg:w-72 shrink-0 bg-ink-900 border-r border-white/10 h-screen sticky top-0 overflow-y-auto px-4 py-6">
           <div className="px-2 mb-7 flex items-start justify-between gap-2">
