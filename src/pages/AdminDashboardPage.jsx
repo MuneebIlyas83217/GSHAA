@@ -144,7 +144,7 @@ const ALL_TABS = [
   { id: 'audit', label: 'Audit Log', Icon: History },
   { id: 'content', label: 'Legal & Policies', Icon: FileText },
   { id: 'team', label: 'Team Members', Icon: UserPlus },
-  { id: 'committee', label: 'Website Committee', Icon: Megaphone },
+  { id: 'committee', label: 'Events Management', Icon: Megaphone },
   { id: 'users', label: 'Roles & MFA', Icon: KeyRound },
   { id: 'deletions', label: 'Deletion Requests', Icon: Users },
   { id: 'settings', label: 'Settings', Icon: Settings },
@@ -171,7 +171,7 @@ const NAV_GROUPS = [
       { id: 'import', label: 'Bulk import', Icon: FileUp },
       { id: 'content', label: 'Legal and policies', Icon: FileText },
       { id: 'team', label: 'Team members', Icon: UserPlus },
-      { id: 'committee', label: 'Website Committee', Icon: Megaphone },
+      { id: 'committee', label: 'Events Management', Icon: Megaphone },
     ],
   },
   {
