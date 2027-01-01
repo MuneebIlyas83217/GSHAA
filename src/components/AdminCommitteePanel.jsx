@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Megaphone, Calendar, Users, PenLine, Trash2, CheckCircle2, RefreshCw, X, Paperclip, FileText, Copy, QrCode, Download, ArrowLeft, ExternalLink, Clock, MapPin
+  Megaphone, Calendar, Users, PenLine, Trash2, CheckCircle2, RefreshCw, X, Paperclip, FileText, Copy, QrCode, Download, ArrowLeft, ExternalLink, Clock, MapPin, Search, Send, Image as ImageIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, apiUrl, getToken } from '../utils/api';
@@ -99,6 +99,9 @@ export default function AdminCommitteePanel() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [attendanceView, setAttendanceView] = useState(null); // { event, records }
   const [attLoading, setAttLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [listFilter, setListFilter] = useState('all'); // all | event | announcement | published | draft
+  const [dragActive, setDragActive] = useState(false);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -149,9 +152,8 @@ export default function AdminCommitteePanel() {
     }
   }
 
-  function handleSelectAttachments(e) {
-    const files = Array.from(e.target.files || []);
-    e.target.value = '';
+  function addAttachmentFiles(rawFiles) {
+    const files = Array.from(rawFiles || []);
     if (!files.length) return;
 
     const valid = files.filter((f) => {
@@ -173,6 +175,17 @@ export default function AdminCommitteePanel() {
       return;
     }
     setPendingFiles((prev) => [...prev, ...valid]);
+  }
+
+  function handleSelectAttachments(e) {
+    addAttachmentFiles(e.target.files);
+    e.target.value = '';
+  }
+
+  function handleDropAttachments(e) {
+    e.preventDefault();
+    setDragActive(false);
+    addAttachmentFiles(e.dataTransfer?.files);
   }
 
   async function uploadPendingFiles(itemId) {
@@ -234,25 +247,25 @@ export default function AdminCommitteePanel() {
     setForm(EMPTY_FORM);
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function saveItem(statusOverride) {
     if (!form.title.trim()) {
       toast.error('Title is required.');
       return;
     }
+    const payload = statusOverride ? { ...form, status: statusOverride } : form;
     setSaving(true);
     try {
       let savedItem;
       if (editingId) {
         const res = await apiFetch(`/committee/admin/items/${editingId}`, {
           method: 'PUT',
-          body: JSON.stringify(form)
+          body: JSON.stringify(payload)
         });
         savedItem = res.item;
       } else {
         const res = await apiFetch('/committee/admin/items', {
           method: 'POST',
-          body: JSON.stringify(form)
+          body: JSON.stringify(payload)
         });
         savedItem = res.item;
       }
@@ -261,7 +274,13 @@ export default function AdminCommitteePanel() {
         await uploadPendingFiles(savedItem._id);
       }
 
-      toast.success(editingId ? 'Updated successfully.' : `${form.type === 'event' ? 'Event' : 'Announcement'} published.`);
+      toast.success(
+        editingId
+          ? 'Updated successfully.'
+          : payload.status === 'draft'
+          ? 'Saved as draft.'
+          : `${payload.type === 'event' ? 'Event' : 'Announcement'} published.`
+      );
       resetForm();
       await loadItems();
     } catch (err) {
@@ -269,6 +288,11 @@ export default function AdminCommitteePanel() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    await saveItem();
   }
 
   async function handleDelete(item) {
@@ -655,32 +679,58 @@ export default function AdminCommitteePanel() {
     );
   }
 
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const activePostsCount = items.filter((i) => i.status === 'published').length;
+  const upcomingEventsCount = items.filter(
+    (i) => i.type === 'event' && (!i.eventDate || new Date(i.eventDate) >= now)
+  ).length;
+  const totalAttendeesCount = items.reduce((sum, i) => sum + (Number(i.attendedCount) || 0), 0);
+
+  const filteredItems = items.filter((item) => {
+    if (listFilter === 'event' && item.type !== 'event') return false;
+    if (listFilter === 'announcement' && item.type !== 'announcement') return false;
+    if (listFilter === 'published' && item.status !== 'published') return false;
+    if (listFilter === 'draft' && item.status !== 'draft') return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const hay = `${item.title || ''} ${item.summary || ''} ${item.location || ''} ${item.speaker?.name || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Create / Edit Form */}
         <form onSubmit={handleSubmit} className="lg:col-span-5 bg-white border border-cream-200 rounded-2xl p-6 shadow-card space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-purple-950">
-              {editingId ? 'Edit Event / Announcement' : 'New Announcement or Event'}
-            </h2>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-semibold text-purple-950 text-base">
+                {editingId ? 'Edit Event / Announcement' : 'New Announcement or Event'}
+              </h2>
+              <p className="text-xs text-lavender-600 mt-0.5">
+                Publish updates or upcoming events to /announcements
+              </p>
+            </div>
             {editingId && (
-              <button type="button" onClick={resetForm} className="text-xs text-lavender-700 hover:text-purple-950 font-medium">
+              <button type="button" onClick={resetForm} className="text-xs text-lavender-700 hover:text-purple-950 font-medium shrink-0">
                 Cancel
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-rust-50/70 border border-rust-100">
             {[['announcement', 'Announcement', Megaphone], ['event', 'Event', Calendar]].map(([val, label, Icon]) => (
               <button
                 key={val}
                 type="button"
                 onClick={() => setForm((p) => ({ ...p, type: val }))}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   form.type === val
-                    ? 'bg-rust-700 text-white border-rust-700'
-                    : 'bg-cream-50 text-purple-950 border-cream-200 hover:bg-cream-100'
+                    ? 'bg-rust-700 text-white shadow-sm'
+                    : 'text-purple-950 hover:bg-white/70'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" /> {label}
@@ -688,33 +738,44 @@ export default function AdminCommitteePanel() {
             ))}
           </div>
 
-          <input
-            type="text"
-            required
-            maxLength={160}
-            placeholder="Title *"
-            className={INPUT_CLS}
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-          />
+          <div>
+            <label className="block text-xs font-semibold text-purple-950 mb-1">
+              Title <span className="text-rust-700">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={160}
+              placeholder="Enter post or event title…"
+              className={INPUT_CLS}
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
 
-          <input
-            type="text"
-            maxLength={300}
-            placeholder="Short summary (shown on tile)"
-            className={INPUT_CLS}
-            value={form.summary}
-            onChange={(e) => setForm({ ...form, summary: e.target.value })}
-          />
+          <div>
+            <label className="block text-xs font-semibold text-purple-950 mb-1">Short Summary</label>
+            <input
+              type="text"
+              maxLength={300}
+              placeholder="A brief one-sentence overview shown on listings…"
+              className={INPUT_CLS}
+              value={form.summary}
+              onChange={(e) => setForm({ ...form, summary: e.target.value })}
+            />
+          </div>
 
-          <textarea
-            rows={4}
-            maxLength={4000}
-            placeholder="Full details / agenda…"
-            className={INPUT_CLS}
-            value={form.body}
-            onChange={(e) => setForm({ ...form, body: e.target.value })}
-          />
+          <div>
+            <label className="block text-xs font-semibold text-purple-950 mb-1">Full Details &amp; Agenda</label>
+            <textarea
+              rows={4}
+              maxLength={4000}
+              placeholder="Write detailed description, agenda, or event details here…"
+              className={INPUT_CLS}
+              value={form.body}
+              onChange={(e) => setForm({ ...form, body: e.target.value })}
+            />
+          </div>
 
           {form.type === 'event' && (
             <div className="space-y-3 pt-2 border-t border-cream-200">
@@ -848,17 +909,26 @@ export default function AdminCommitteePanel() {
           {/* Attachments (PDFs & Images) */}
           <div className="pt-2 border-t border-cream-200 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-lavender-700 inline-flex items-center gap-1">
-                <Paperclip className="w-3.5 h-3.5" /> Attachments (PDF / Images)
+              <span className="text-xs font-semibold text-purple-950 inline-flex items-center gap-1.5">
+                Attachments &amp; Media
               </span>
               <span className="text-[11px] text-lavender-600 tabular-nums">
-                {existingAttachments.length + pendingFiles.length} / 6
+                {existingAttachments.length + pendingFiles.length}/6
               </span>
             </div>
 
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-900 border border-dashed border-lavender-300 bg-cream-50/70 hover:bg-cream-100 rounded-xl px-3.5 py-2 cursor-pointer transition-colors">
-              <Paperclip className="w-3.5 h-3.5 text-rust-700" />
-              Attach PDF or image files (max 5 MB each)
+            <label
+              onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={handleDropAttachments}
+              className={`flex items-center gap-2 text-xs font-medium rounded-xl px-3.5 py-3 border border-dashed cursor-pointer transition-colors ${
+                dragActive
+                  ? 'border-rust-700 bg-rust-50 text-rust-800'
+                  : 'border-cream-300 bg-cream-50/70 hover:bg-cream-100 text-lavender-800'
+              }`}
+            >
+              <Paperclip className="w-4 h-4 text-rust-700 shrink-0" />
+              <span>Drag and drop or browse files (PDF, PNG, JPG up to 5 MB each)</span>
               <input
                 type="file"
                 multiple
@@ -983,88 +1053,171 @@ export default function AdminCommitteePanel() {
             })()}
           </div>
 
-          {form.imageUrl && (
-            <div className="relative rounded-xl border border-cream-200 bg-cream-50 p-2">
-              <div className="text-[11px] font-medium text-lavender-700 mb-1.5">Cover image preview</div>
-              <div className="bg-white rounded-lg p-1.5 flex items-center justify-center">
+          {/* Cover Image */}
+          <div className="space-y-2 pt-2 border-t border-cream-200">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-purple-950">Cover Image</span>
+              {form.imageUrl && (
+                <button type="button" onClick={() => setForm({ ...form, imageUrl: '' })} className="text-xs font-semibold text-rose-700 hover:underline">
+                  Remove cover
+                </button>
+              )}
+            </div>
+            {form.imageUrl && (
+              <div className="rounded-xl border border-cream-200 bg-cream-50 p-1.5 flex items-center justify-center">
                 <img
                   src={form.imageUrl}
                   alt="Cover preview"
-                  className="w-auto max-w-full max-h-48 rounded-md object-contain block"
+                  className="w-auto max-w-full max-h-48 rounded-lg object-contain block"
                 />
               </div>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label className="text-xs font-semibold text-purple-900 border border-cream-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-cream-50">
-              {form.imageUrl ? 'Change cover image' : 'Upload cover image'}
+            )}
+            <label className="flex items-center gap-2 text-xs font-medium text-lavender-800 border border-cream-200 bg-cream-50/60 hover:bg-cream-100 rounded-xl px-3.5 py-2.5 cursor-pointer transition-colors">
+              <ImageIcon className="w-4 h-4 text-lavender-600 shrink-0" />
+              <span>{form.imageUrl ? 'Change cover image' : 'Upload Cover Image (16:9 ratio recommended)'}</span>
               <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={handleImageUpload} className="hidden" />
             </label>
-            {form.imageUrl && (
-              <button type="button" onClick={() => setForm({ ...form, imageUrl: '' })} className="text-xs font-semibold text-rose-700">
-                Remove cover
-              </button>
-            )}
-            <select
-              className="border border-cream-200 rounded-xl px-3 py-2 text-xs bg-white text-purple-950"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-            >
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-            </select>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
-          >
-            {saving ? 'Saving…' : editingId ? 'Save changes' : `Publish ${form.type === 'event' ? 'Event' : 'Announcement'}`}
-          </button>
+          {/* Bottom action bar matching reference */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-cream-100">
+            <select
+              className="border border-cream-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white text-purple-950"
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              aria-label="Post status"
+            >
+              <option value="published">● Published</option>
+              <option value="draft">○ Draft</option>
+            </select>
+
+            <div className="flex items-center gap-2">
+              {!editingId && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveItem('draft')}
+                  className="px-3.5 py-2 rounded-xl border border-cream-200 bg-white hover:bg-cream-50 text-purple-950 text-xs font-semibold transition-colors disabled:opacity-50"
+                >
+                  Save Draft
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rust-700 hover:bg-rust-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+                {saving ? 'Saving…' : editingId ? 'Save changes' : `Publish ${form.type === 'event' ? 'Event' : 'Announcement'}`}
+              </button>
+            </div>
+          </div>
         </form>
 
         {/* List of Announcements & Events */}
-        <div className="lg:col-span-7 bg-white border border-cream-200 rounded-2xl p-6 shadow-card space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="lg:col-span-7 bg-white border border-cream-200 rounded-2xl p-6 shadow-card space-y-5">
+          {/* Toolbar header */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-purple-950">Events &amp; Announcements ({items.length})</h2>
-              <p className="text-xs text-lavender-700">Published items appear as tiles on /announcements.</p>
+              <h2 className="font-semibold text-purple-950 text-base">Events &amp; Announcements</h2>
+              <p className="text-xs text-lavender-600">({items.length} total)</p>
             </div>
-            <button
-              type="button"
-              onClick={loadItems}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-200 text-xs font-semibold text-purple-950 hover:bg-cream-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-lavender-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search for posts"
+                  className="w-40 sm:w-44 border border-cream-200 rounded-lg pl-8 pr-2.5 py-1.5 text-xs bg-white text-purple-950 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+                />
+              </div>
+              <select
+                value={listFilter}
+                onChange={(e) => setListFilter(e.target.value)}
+                aria-label="Filter posts"
+                className="border border-cream-200 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white text-purple-950 focus:outline-none focus:ring-2 focus:ring-lavender-500"
+              >
+                <option value="all">Filter by: All</option>
+                <option value="event">Events only</option>
+                <option value="announcement">Announcements</option>
+                <option value="published">Published</option>
+                <option value="draft">Drafts</option>
+              </select>
+              <button
+                type="button"
+                onClick={loadItems}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cream-200 text-xs font-semibold text-purple-950 hover:bg-cream-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+              </button>
+            </div>
+          </div>
+
+          {/* 3 KPI Stat Cards */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-cream-50/70 border border-cream-200 rounded-xl p-3.5">
+              <div className="text-[11px] font-medium text-lavender-700">Active Posts</div>
+              <div className="text-xl sm:text-2xl font-bold text-purple-950 tabular-nums mt-0.5">{activePostsCount}</div>
+            </div>
+            <div className="bg-cream-50/70 border border-cream-200 rounded-xl p-3.5">
+              <div className="text-[11px] font-medium text-lavender-700">Upcoming Events</div>
+              <div className="text-xl sm:text-2xl font-bold text-purple-950 tabular-nums mt-0.5">{upcomingEventsCount}</div>
+            </div>
+            <div className="bg-cream-50/70 border border-cream-200 rounded-xl p-3.5">
+              <div className="text-[11px] font-medium text-lavender-700">Total Attendees</div>
+              <div className="text-xl sm:text-2xl font-bold text-purple-950 tabular-nums mt-0.5">{totalAttendeesCount}</div>
+            </div>
           </div>
 
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-xl" />)}
             </div>
-          ) : items.length === 0 ? (
-            <p className="text-xs text-lavender-700">No announcements or events created yet.</p>
+          ) : filteredItems.length === 0 ? (
+            <p className="text-xs text-lavender-700 py-6 text-center">
+              {items.length === 0 ? 'No announcements or events created yet.' : 'No posts match your search or filter.'}
+            </p>
           ) : (
             <div className="space-y-3">
-              {items.map((item) => {
+              {filteredItems.map((item) => {
                 const firstImage = (item.attachments || []).find(isImageAttachment);
                 const thumbUrl = item.imageUrl || (firstImage ? apiUrl(`/committee/${item._id}/attachments/${firstImage._id}`) : '');
+                const dateObj = item.eventDate ? new Date(item.eventDate) : null;
+                const dayNum = dateObj ? String(dateObj.getDate()).padStart(2, '0') : '';
+                const monthShort = dateObj ? dateObj.toLocaleDateString(undefined, { month: 'short' }).toUpperCase() : '';
                 return (
                 <div
                   key={item._id}
                   onClick={() => openDetail(item)}
-                  className="border border-cream-200 hover:border-lavender-400 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors"
+                  className="border border-cream-200 hover:border-lavender-400 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors"
                 >
-                  {thumbUrl && (
-                    <div className="w-16 h-16 rounded-lg border border-cream-200 bg-cream-50 overflow-hidden shrink-0 flex items-center justify-center">
-                      <img src={thumbUrl} alt={item.title} className="w-full h-full object-cover block" />
-                    </div>
-                  )}
+                  {/* Thumbnail with corner badge */}
+                  <div className="relative w-16 h-16 shrink-0">
+                    {thumbUrl ? (
+                      <div className="w-16 h-16 rounded-xl border border-cream-200 bg-cream-50 overflow-hidden">
+                        <img src={thumbUrl} alt={item.title} className="w-full h-full object-cover block" />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl border border-cream-200 bg-cream-50 flex items-center justify-center text-rust-700">
+                        {item.type === 'event' ? <Calendar className="w-6 h-6" strokeWidth={1.6} /> : <Megaphone className="w-6 h-6" strokeWidth={1.6} />}
+                      </div>
+                    )}
+                    {item.type === 'event' && dateObj ? (
+                      <div className="absolute -bottom-1 -right-1 bg-white border border-cream-200 rounded-md px-1 py-0.5 text-center shadow-sm leading-none">
+                        <div className="text-[10px] font-bold text-purple-950 tabular-nums">{dayNum}</div>
+                        <div className="text-[8px] font-semibold text-rust-700">{monthShort}</div>
+                      </div>
+                    ) : item.type === 'announcement' ? (
+                      <div className="absolute -bottom-1 -right-1 bg-white border border-cream-200 rounded-md p-1 shadow-sm text-rust-700">
+                        <Megaphone className="w-2.5 h-2.5" strokeWidth={2} />
+                      </div>
+                    ) : null}
+                  </div>
+
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase ${
                         item.type === 'event'
                           ? 'bg-rust-50 text-rust-800 border-rust-200'
@@ -1072,11 +1225,12 @@ export default function AdminCommitteePanel() {
                       }`}>
                         {item.type}
                       </span>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border capitalize ${
+                      <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border capitalize ${
                         item.status === 'published'
                           ? 'bg-sage-50 text-sage-800 border-sage-200'
                           : 'bg-cream-100 text-lavender-700 border-cream-200'
                       }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'published' ? 'bg-sage-600' : 'bg-lavender-400'}`} />
                         {item.status}
                       </span>
                       {item.attachments?.length > 0 && (
@@ -1086,19 +1240,31 @@ export default function AdminCommitteePanel() {
                       )}
                     </div>
                     <div className="font-semibold text-sm text-purple-950 truncate">{item.title}</div>
+                    <div className="text-[11px] text-lavender-600 mt-0.5 truncate">
+                      {item.eventDate
+                        ? `${new Date(item.eventDate).toLocaleDateString()}`
+                        : item.createdAt
+                        ? `Published ${new Date(item.createdAt).toLocaleDateString()}`
+                        : ''}
+                      {item.location ? ` · Venue: ${item.location}` : ''}
+                    </div>
                     {item.type === 'event' && (
-                      <div className="text-xs text-lavender-700 mt-0.5 tabular-nums">
-                        {item.eventDate ? `${new Date(item.eventDate).toLocaleDateString()} · ` : ''}
-                        Applied: <strong>{item.appliedCount || 0}</strong> · Attended: <strong>{item.attendedCount || 0}</strong>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-cream-50 border border-cream-200 text-purple-950 tabular-nums">
+                          <Users className="w-3 h-3 text-lavender-600" /> Applied: <strong>{item.appliedCount || 0}</strong>
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-cream-50 border border-cream-200 text-purple-950 tabular-nums">
+                          <Users className="w-3 h-3 text-rust-700" /> Attended: <strong>{item.attendedCount || 0}</strong>
+                        </span>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       onClick={() => openDetail(item)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-ink-900 text-sand-50 text-xs font-semibold hover:bg-rust-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cream-200 bg-white text-purple-950 text-xs font-semibold hover:bg-cream-50 hover:border-lavender-400 transition-colors"
                     >
                       {item.type === 'event' ? (
                         <><Users className="w-3.5 h-3.5" /> Attendance</>
